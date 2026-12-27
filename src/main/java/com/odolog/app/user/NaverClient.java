@@ -75,8 +75,8 @@ public class NaverClient implements SocialClient {
         try {
             TokenResponse token = requestToken(code, state);
             if (token == null || token.accessToken() == null) {
-                // 쓴 코드 같은 실패가 200 으로 와도 여기서 걸림. 설명 문구는 남기지 않음
-                log.warn("네이버 토큰 응답에 access_token 없음: {}", errorCode(token));
+                // 쓴 코드 같은 실패가 200 으로 와도 여기서 걸림
+                log.warn("네이버 토큰 응답에 access_token 없음: {}", reason(token));
                 return Optional.empty();
             }
             UserResponse user = requestUser(token.accessToken());
@@ -130,13 +130,16 @@ public class NaverClient implements SocialClient {
         return email;
     }
 
-    /** 오류 이름만. 모양이 다르면 버림 */
-    private static String errorCode(TokenResponse token) {
+    /** 오류 이름과 설명. 이름만으로는 키가 틀린 것과 코드가 틀린 것을 못 가름. 숫자가 섞인 설명은 코드·키일 수 있어 버림 */
+    private static String reason(TokenResponse token) {
         String error = token == null ? null : token.error();
-        return error != null && error.matches("[a-z_]{1,40}") ? error : "(코드 없음)";
+        String description = token == null ? null : token.errorDescription();
+        return (error != null && error.matches("[a-z_]{1,40}") ? error : "(코드 없음)")
+                + (description != null && description.matches("[A-Za-z_ /.,]{1,100}") ? " - " + description : "");
     }
 
-    private record TokenResponse(@JsonProperty("access_token") String accessToken, String error) {
+    private record TokenResponse(@JsonProperty("access_token") String accessToken, String error,
+                                 @JsonProperty("error_description") String errorDescription) {
     }
 
     private record UserResponse(@JsonProperty("response") Member member) {

@@ -101,12 +101,18 @@ class NaverClientTest {
     }
 
     @Test
-    @DisplayName("오류가 200 으로 와도, 장애여도 실패이고, 로그에는 오류 이름만 남는다")
+    @DisplayName("오류가 200 으로 와도, 장애여도 실패이고, 로그에 코드가 섞인 설명은 남지 않는다")
     void failures(CapturedOutput output) {
         naver.expect(requestTo(NaverClient.TOKEN_URL)).andRespond(
                 json("{\"error\":\"invalid_request\",\"error_description\":\"secret-code-1234\"}"));
         assertThat(client.fetchProfile("c", "s")).isEmpty();
         assertThat(output).contains("invalid_request").doesNotContain("secret-code-1234");
+
+        naver.reset();
+        naver.expect(requestTo(NaverClient.TOKEN_URL)).andRespond(
+                json("{\"error\":\"invalid_request\",\"error_description\":\"no valid data in session\"}"));
+        assertThat(client.fetchProfile("c", "s")).isEmpty();
+        assertThat(output).contains("invalid_request - no valid data in session");
 
         naver.reset();
         naver.expect(requestTo(NaverClient.TOKEN_URL)).andRespond(withStatus(HttpStatus.UNAUTHORIZED));
