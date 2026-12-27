@@ -334,14 +334,16 @@ final class OdoLogUITests: XCTestCase {
         wait(text("엔진오일"), "그 해의 정비")
         sleep(1)
         shot("report-top")
-        app.swipeUp()
-        sleep(1)
-        shot("report-bottom")
-        app.swipeDown()
+        // 버튼은 맨 위. tap 은 아래로만 찾음
         tap(app.buttons["PDF로 저장"], "PDF 버튼")
         wait(text("오도로그 20"), "PDF 미리보기의 제목", timeout: 20)
         sleep(2)
         shot("report-pdf")
+        app.buttons["닫기"].firstMatch.tap()
+        wait(app.buttons["PDF로 저장"], "닫으면 리포트로")
+        app.swipeUp()
+        sleep(1)
+        shot("report-bottom")
     }
 
     func test5_카카오를_연결하고_끊는다() {
