@@ -337,6 +337,11 @@ final class OdoLogUITests: XCTestCase {
         app.swipeUp()
         sleep(1)
         shot("report-bottom")
+        app.swipeDown()
+        tap(app.buttons["PDF로 저장"], "PDF 버튼")
+        wait(text("오도로그 20"), "PDF 미리보기의 제목", timeout: 20)
+        sleep(2)
+        shot("report-pdf")
     }
 
     func test5_카카오를_연결하고_끊는다() {

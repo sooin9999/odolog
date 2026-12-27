@@ -722,6 +722,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   셰이더는 글로 들어 있어 앱이 처음 쓸 때 기기에서 만든다(`CarLibrary`, 메인 밖) — `.metal` 파일로 두면 빌드하는 맥마다 Metal 도구를 따로 받아야 한다. `CarShader.Uniforms` 는 Swift 와 Metal 의 칸 순서가 같아야 한다.
   바뀌거나 도는 동안만 그린다. `CarView.gestureRecognizerShouldBegin` 은 바깥 스크롤의 손짓에도 불리므로 우리 것(`pan`)만 판단한다 — 다 막으면 차 위에서 화면이 스크롤되지 않는다
 - **내 차 사진**(`Features/Vehicles/VehiclePicture`): 차량 상세 맨 위. 올리는 길은 영수증 사진과 같다(`PhotoEncoder`). 못 받으면 차 그림
+- **연간 리포트 PDF**(`Features/Reports/ReportPDF`): 화면을 찍지 않고 종이용 조각을 따로 그린다 — 화면의 차트는 나타날 때 자라나서 빈 채로 찍힌다. 조각마다 높이를 재서 쪽을 나누고, `ImageRenderer` 는 앱의 환경을 물려받지 않아 언어·표기·밝은 색을 직접 준다. `scale` 을 1 로 두면 얇은 선이 사라진다. 리포트에 칸을 더하면 화면(`AnnualReportView`)·웹과 여기를 같이
 - **영수증 사진**(`Features/Photos`): 기록 수정 폼의 구역(`RecordPhotosSection`)이 고르는 즉시 올리고 지운다(기록 저장과 따로). `PhotosPicker` 로 고르고 `PhotoEncoder` 가 긴 변 2000px JPEG(2MB 이하)로 다시 그린다 — HEIC 도 여기서 JPEG 가 된다.
   등록 폼에서는 안내만(붙일 기록 id 가 아직 없다). 목록 행의 카메라 표시는 차량의 사진 목록 한 번으로 센다(`PhotosAPI.counts`)
 - **오프라인 저장**(`Features/Outbox`): 연결 없이 적은 **새** 주유·정비·지출만 기기의 줄(`outbox.json`)에 두고 연결되면 적은 순서대로 보낸다. 고치기·지우기·빠른 정비는 넣지 않는다.

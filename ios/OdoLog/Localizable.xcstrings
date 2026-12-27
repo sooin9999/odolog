@@ -17006,7 +17006,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ records not in %@ are left out of totals and charts."
+            "value" : "%2$@ records not in %1$@ are left out of totals and charts."
           }
         },
         "ja" : {
@@ -17034,7 +17034,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ records not in %@ are left out of total spending."
+            "value" : "%2$@ records not in %1$@ are left out of total spending."
           }
         },
         "ja" : {
@@ -17062,7 +17062,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ records not in %@ are left out of charging costs."
+            "value" : "%2$@ records not in %1$@ are left out of charging costs."
           }
         },
         "ja" : {
@@ -17445,34 +17445,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这是一次性事项，标为已完成后会从列表中消失。"
-          }
-        }
-      }
-    },
-    "한 해의 유지비, 주행 거리, 정비를 모아 봅니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A year of costs, distance and service in one place."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1年の維持費・走行距離・整備をまとめて確認できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한 해의 유지비, 주행 거리, 정비를 모아 봅니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "汇总一年的用车费用、行驶里程和保养。"
           }
         }
       }
@@ -21561,6 +21533,174 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳过了已有的 %@ 条记录。"
+          }
+        }
+      }
+    },
+    "한 해의 유지비, 주행 거리, 정비를 모아 봅니다.\nPDF로도 저장할 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A year of costs, distance and service in one place.\nYou can save it as a PDF."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1年の維持費・走行距離・整備をまとめて確認できます。\nPDFとしても保存できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 해의 유지비, 주행 거리, 정비를 모아 봅니다.\nPDF로도 저장할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汇总一年的用车费用、行驶里程和保养。\n也可以保存为 PDF。"
+          }
+        }
+      }
+    },
+    "PDF로 저장" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as PDF"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDFで保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF로 저장"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存为 PDF"
+          }
+        }
+      }
+    },
+    "PDF 만드는 중…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating PDF…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDFを作成中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF 만드는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在生成 PDF…"
+          }
+        }
+      }
+    },
+    "항목" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "項目"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항목"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
+          }
+        }
+      }
+    },
+    "오도로그" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OdoLog"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OdoLog"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오도로그"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OdoLog"
+          }
+        }
+      }
+    },
+    "기간 %@년" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@년"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@年"
           }
         }
       }

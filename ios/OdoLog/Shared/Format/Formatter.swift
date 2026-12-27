@@ -77,7 +77,8 @@ struct Formatter {
         let months = Int((Double(days) / 30.44).rounded())
         if months < 24 { return String(localized: "\(count(months))개월", bundle: .app) }
         // 반올림이 24개월에 닿는 716~729일도 2년(웹과 같음)
-        return String(localized: "\(count(max(2, days / 365)))년", bundle: .app)
+        // 연도의 "%@년" 과 키를 나눔. 영어는 연도가 숫자뿐이라 같이 쓰면 "3 left"
+        return String(localized: "기간 \(count(max(2, days / 365)))년", bundle: .app)
     }
 
     let language: AppLanguage

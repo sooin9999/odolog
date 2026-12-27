@@ -276,7 +276,7 @@ struct VehicleDetailView: View {
                         expenseCard(detail, vehicle: vehicle)
                     }
 
-                    Card(title: "연간 리포트", description: "한 해의 유지비, 주행 거리, 정비를 모아\u{00A0}봅니다.") {
+                    Card(title: "연간 리포트", description: "한 해의 유지비, 주행 거리, 정비를 모아\u{00A0}봅니다.\nPDF로도 저장할 수\u{00A0}있습니다.") {
                         NavigationLink {
                             AnnualReportView(vehicle: vehicle)
                         } label: {

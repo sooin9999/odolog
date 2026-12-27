@@ -756,7 +756,7 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `features/shares/` | 차량 공유 — 주인의 공유 카드, 공유받은 차의 그만두기, 수락 화면(`/vehicle-invitations/accept`) |
 | `features/photos/` | 영수증 사진(자기 라우트 없음). 기록 수정 폼의 사진 구역과 목록 행의 카메라 표시 |
 | `features/summary/` | 홈 대시보드와 차트(라이브러리 없이 HTML/CSS) |
-| `features/reports/` | 연간 리포트 화면(`/vehicles/:id/report?year=`)과 차량 상세의 카드. PDF 는 브라우저 인쇄 |
+| `features/reports/` | 연간 리포트 화면(`/vehicles/:id/report?year=`)과 차량 상세의 카드. PDF 는 브라우저 인쇄(iOS 앱은 `ReportPDF` 가 A4 로 직접 그림) |
 | `shared/api/` | `client.ts`(fetch 래퍼 — 쿠키 포함, CSRF 헤더, 오류를 `ApiError` 로, 401 전역 처리), `queryKeys.ts`(캐시 키와 "저장 뒤 다시 읽을 것") |
 | `shared/i18n/` | 사전 네 벌(`messages/ko.ts`·`en.ts`·`ja.ts`·`zh.ts` — 일본어·중국어는 고를 때 받음), 언어 표(`languages.ts`), `useI18n`(`t` 문구, `f` 숫자·날짜·거리·연비·금액 표기), `errorMessage`(오류 코드 → 문구) |
 | `shared/lib/` | 단위 변환(`units`), 통화 소수 자리(`money`), 표기(`format`), 상한(`limits` — 서버와 같은 숫자), 홈 화면 설치 상태(`install`), 훅(`useRecordList`·`useShownPage` 등) |

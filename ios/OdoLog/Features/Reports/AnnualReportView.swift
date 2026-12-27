@@ -1,6 +1,7 @@
+import QuickLook
 import SwiftUI
 
-/// 차 한 대의 한 해를 한 장으로(웹 AnnualReportPage). PDF 저장은 웹에만
+/// 차 한 대의 한 해를 한 장으로(웹 AnnualReportPage)
 struct AnnualReportView: View {
     let vehicle: VehicleResponse
 
@@ -8,6 +9,10 @@ struct AnnualReportView: View {
     @State private var loader = Loader<AnnualReport>()
     /// nil 이면 올해(사용자 시간대)
     @State private var chosenYear: Int?
+    /// 만든 PDF. 있으면 미리보기가 뜨고, 저장·인쇄·공유는 그 화면의 공유 버튼
+    @State private var pdf: URL?
+    @State private var making: Task<Void, Never>?
+    @State private var pdfFailed = false
 
     private var thisYear: Int { Int(f.todayString.prefix(4)) ?? 2026 }
     private var year: Int { chosenYear ?? thisYear }
@@ -20,11 +25,15 @@ struct AnnualReportView: View {
                 title: String(localized: "\(String(report.year))년 차량 리포트", bundle: .app),
                 description: "\(report.vehicle.manufacturer) \(report.vehicle.modelName)"
             ) {
-                yearMenu(report)
+                HStack(spacing: 8) {
+                    yearMenu(report)
+                    pdfButton(report)
+                }
             } content: {
                 VStack(alignment: .leading, spacing: 20) {
                     // 받아 둔 해가 있는 채로 다른 해를 못 받은 경우
                     if let error = loader.error { ErrorBox(message: error.displayMessage) }
+                    if pdfFailed { ErrorBox(message: String(localized: "파일을 만들지 못했습니다.", bundle: .app)) }
                     if report.recordCount == 0 {
                         Text("\(String(report.year))년에 적은 기록이\u{00A0}없습니다.")
                             .type(.body)
@@ -43,6 +52,26 @@ struct AnnualReportView: View {
         }
         .task(id: year) { await load() }
         .refreshable { await load() }
+        .quickLookPreview($pdf)
+        .onDisappear { making?.cancel() }
+    }
+
+    private func pdfButton(_ report: AnnualReport) -> some View {
+        Button {
+            pdfFailed = false
+            making = Task {
+                let url = await ReportPDF.make(report, formatter: f)
+                making = nil
+                guard !Task.isCancelled else { return }
+                pdf = url
+                pdfFailed = url == nil
+            }
+        } label: {
+            Label(making == nil ? "PDF로 저장" : "PDF 만드는 중…", systemImage: "arrow.down.doc")
+        }
+        .buttonStyle(.glass(.small))
+        // 해를 바꾸는 동안은 앞 해의 내용이라 막음
+        .disabled(making != nil || report.year != year)
     }
 
     private func load() async {
