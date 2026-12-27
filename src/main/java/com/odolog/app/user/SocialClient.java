@@ -15,6 +15,6 @@ public interface SocialClient {
     /** 사용자를 보낼 로그인 화면. state 는 돌아왔을 때 같은 브라우저인지 맞춰 볼 값 */
     URI authorizeUri(String state);
 
-    /** 인가 코드로 누구인지 확인. 쓴 코드·만료·그쪽 장애면 빈 값 */
-    Optional<SocialProfile> fetchProfile(String code);
+    /** 인가 코드로 누구인지 확인. 쓴 코드·만료·그쪽 장애면 빈 값. state 는 코드와 함께 돌아온 값(네이버가 다시 요구) */
+    Optional<SocialProfile> fetchProfile(String code, String state);
 }

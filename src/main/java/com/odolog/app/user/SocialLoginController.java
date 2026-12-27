@@ -217,7 +217,7 @@ public class SocialLoginController {
             return back(provider, state, "busy");
         }
 
-        Optional<SocialProfile> profile = clients.of(provider).fetchProfile(code);
+        Optional<SocialProfile> profile = clients.of(provider).fetchProfile(code, state);
         if (profile.isEmpty()) {
             return back(provider, state, "failed");
         }

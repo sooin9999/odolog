@@ -48,11 +48,11 @@ private struct SocialLoginButton: View {
                     Text(verbatim: title)
                         .type(.body)
                         .fontWeight(.medium)
-                        .foregroundStyle(provider == .kakao ? Odo.onKakao : Odo.onGoogle)
+                        .foregroundStyle(ink)
                 }
                 .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(provider == .kakao ? Odo.kakao : Odo.google, in: shape)
+                .background(fill, in: shape)
                 .overlay {
                     if provider == .google { shape.strokeBorder(Odo.googleBorder, lineWidth: 1) }
                 }
@@ -67,12 +67,29 @@ private struct SocialLoginButton: View {
         }
     }
 
-    /// 색·기호·12pt 모서리는 카카오와 구글이 정한 버튼 모양
+    /// 색·기호·12pt 모서리는 카카오·네이버·구글이 정한 버튼 모양
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 12, style: .continuous) }
+
+    private var fill: Color {
+        switch provider {
+        case .kakao: Odo.kakao
+        case .naver: Odo.naver
+        case .google: Odo.google
+        }
+    }
+
+    private var ink: Color {
+        switch provider {
+        case .kakao: Odo.onKakao
+        case .naver: Odo.onNaver
+        case .google: Odo.onGoogle
+        }
+    }
 
     @ViewBuilder private var mark: some View {
         switch provider {
         case .kakao: KakaoBubble().fill(.black)
+        case .naver: NaverMark().fill(Odo.onNaver).padding(2)
         case .google: Image(.googleMark).resizable()
         }
     }
@@ -384,6 +401,20 @@ private struct KakaoBubble: Shape {
         path.addCurve(to: CGPoint(x: 12, y: 18.8), control1: CGPoint(x: 10.96, y: 18.73), control2: CGPoint(x: 11.47, y: 18.8))
         path.addCurve(to: CGPoint(x: 22, y: 10.9), control1: CGPoint(x: 17.52, y: 18.8), control2: CGPoint(x: 22, y: 15.26))
         path.addCurve(to: CGPoint(x: 12, y: 3), control1: CGPoint(x: 22, y: 6.54), control2: CGPoint(x: 17.52, y: 3))
+        path.closeSubpath()
+        return path.applying(CGAffineTransform(scaleX: rect.width / 24, y: rect.height / 24))
+    }
+}
+
+/// 네이버의 N. 웹 SocialLoginButtons 와 같은 좌표
+private struct NaverMark: Shape {
+    nonisolated func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addLines([
+            CGPoint(x: 16.273, y: 12.845), CGPoint(x: 7.376, y: 0), CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 24),
+            CGPoint(x: 7.726, y: 24), CGPoint(x: 7.726, y: 11.156), CGPoint(x: 16.624, y: 24), CGPoint(x: 24, y: 24),
+            CGPoint(x: 24, y: 0), CGPoint(x: 16.273, y: 0),
+        ])
         path.closeSubpath()
         return path.applying(CGAffineTransform(scaleX: rect.width / 24, y: rect.height / 24))
     }

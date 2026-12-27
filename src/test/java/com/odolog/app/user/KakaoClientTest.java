@@ -70,7 +70,7 @@ class KakaoClientTest {
                 .andExpect(header("Authorization", "Bearer the-token"))
                 .andRespond(withSuccess(userJson("true", "true"), MediaType.APPLICATION_JSON));
 
-        assertThat(client.fetchProfile("the-code"))
+        assertThat(client.fetchProfile("the-code", "s"))
                 .contains(new SocialProfile(SocialProvider.KAKAO, "4123456789", "minsu@example.com"));
         kakao.verify();
     }
@@ -87,7 +87,7 @@ class KakaoClientTest {
         tokenSucceeds();
         kakao.expect(requestTo(KakaoClient.USER_URL)).andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
 
-        assertThat(client.fetchProfile("the-code")).contains(new SocialProfile(SocialProvider.KAKAO, "1", null));
+        assertThat(client.fetchProfile("the-code", "s")).contains(new SocialProfile(SocialProvider.KAKAO, "1", null));
         // 이유는 남기되 주소는 남기지 않음
         assertThat(output).contains("카카오 이메일을 쓸 수 없음").doesNotContain("a@b.com");
     }
@@ -100,7 +100,7 @@ class KakaoClientTest {
                 .body("{\"error\":\"invalid_grant\",\"error_code\":\"KOE320\","
                         + "\"error_description\":\"authorization code not found for code=the-code\"}"));
 
-        assertThat(client.fetchProfile("the-code")).isEmpty();
+        assertThat(client.fetchProfile("the-code", "s")).isEmpty();
         assertThat(output).contains("HTTP 400 KOE320").doesNotContain("the-code").doesNotContain("my-secret");
     }
 
@@ -108,21 +108,21 @@ class KakaoClientTest {
     @DisplayName("카카오에 연결하지 못하거나 사용자 조회가 실패하거나 답에 필요한 값이 없으면 빈 값이다")
     void failures() {
         kakao.expect(requestTo(KakaoClient.TOKEN_URL)).andRespond(withException(new IOException("timeout")));
-        assertThat(client.fetchProfile("c1")).isEmpty();
+        assertThat(client.fetchProfile("c1", "s")).isEmpty();
 
         kakao.reset();
         tokenSucceeds();
         kakao.expect(requestTo(KakaoClient.USER_URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
-        assertThat(client.fetchProfile("c2")).isEmpty();
+        assertThat(client.fetchProfile("c2", "s")).isEmpty();
 
         kakao.reset();
         kakao.expect(requestTo(KakaoClient.TOKEN_URL)).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
-        assertThat(client.fetchProfile("c3")).isEmpty();
+        assertThat(client.fetchProfile("c3", "s")).isEmpty();
 
         kakao.reset();
         tokenSucceeds();
         kakao.expect(requestTo(KakaoClient.USER_URL)).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
-        assertThat(client.fetchProfile("c4")).isEmpty();
+        assertThat(client.fetchProfile("c4", "s")).isEmpty();
     }
 
     @Test

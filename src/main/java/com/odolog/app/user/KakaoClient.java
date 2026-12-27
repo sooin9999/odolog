@@ -73,7 +73,7 @@ public class KakaoClient implements SocialClient {
     }
 
     @Override
-    public Optional<SocialProfile> fetchProfile(String code) {
+    public Optional<SocialProfile> fetchProfile(String code, String state) {
         try {
             TokenResponse token = requestToken(code);
             if (token == null || token.accessToken() == null) {

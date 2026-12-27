@@ -173,6 +173,12 @@
 켜졌는지는 `curl -s https://odolog.dev/api/auth/google` 가 `{"enabled":true,"app":true}`. nginx 의 화면 주소 목록에 `/signup/google` 이 있어야 처음 온 사람이 닉네임 화면을 본다(없으면 404).
 콘솔의 앱 게시 상태가 `테스트` 면 등록한 사람만 들어온다. `프로덕션` 이어야 누구나 된다.
 
+## 네이버 로그인
+
+`/etc/odolog/odolog.env` 의 `NAVER_CLIENT_ID`·`NAVER_CLIENT_SECRET` 으로 켠다. 비우면 네이버만 꺼진다. 네이버 개발자센터의 Callback URL 은 `https://odolog.dev/api/auth/naver/callback`, 받을 정보는 이메일 하나.
+켜졌는지는 `curl -s https://odolog.dev/api/auth/naver` 가 `{"enabled":true,"app":true}`. nginx 의 화면 주소 목록에 `/signup/naver` 가 있어야 한다.
+**켜기 전에 확인할 것 둘**: 네이버의 연락처 이메일을 바꿀 때 새 주소로 인증번호가 가는지(안 가면 `NaverClient.trustedEmail` 이 `@naver.com` 을 믿는 근거가 없으니 켜지 않는다), 그리고 네이버 검수를 통과했는지(그 전에는 등록한 아이디만 들어온다).
+
 ## 메일 발송 (Amazon SES 서울)
 
 `/etc/odolog/odolog.env` 의 `MAIL_HOST=email-smtp.ap-northeast-2.amazonaws.com`·`MAIL_PORT=587`·`MAIL_USERNAME`·`MAIL_PASSWORD`·`MAIL_FROM=no-reply@odolog.dev`.

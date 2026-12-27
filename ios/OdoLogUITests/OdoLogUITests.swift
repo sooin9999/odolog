@@ -533,7 +533,7 @@ final class OdoLogUITests: XCTestCase {
         secret.tap()
         secret.typeText("wrong-password")
         app.buttons["로그인"].firstMatch.tap()
-        wait(text("카카오 또는 구글로 가입했다면"), "켜진 두 곳을 모두 안내해야 함")
+        wait(text("카카오, 네이버 또는 구글로 가입했다면"), "켜진 곳을 모두 안내해야 함")
 
         tap(google, "Google 계정으로 로그인")
         allowLoginWindow()
@@ -557,6 +557,31 @@ final class OdoLogUITests: XCTestCase {
 
         tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
         tap(google, "Google 계정으로 로그인")
+        allowLoginWindow()
+        wait(app.tabBars.buttons["홈"], "두 번째부터는 바로 로그인", timeout: 15)
+    }
+
+    func test9_네이버로_가입하고_다시_들어온다() {
+        app.launch()
+        if app.tabBars.buttons["내 정보"].waitForExistence(timeout: 5) { logOut() }
+        let naver = app.buttons["네이버 로그인"].firstMatch
+        tap(naver, "로그인 화면의 네이버 버튼")
+        allowLoginWindow()
+        let nickname = app.textFields["닉네임"].firstMatch
+        wait(nickname, "처음 온 사람은 닉네임을 정해야 함")
+        nickname.tap()
+        nickname.typeText("네이버차주")
+        app.buttons["가입 완료"].tap()
+        wait(app.tabBars.buttons["홈"], "가입하면 바로 로그인", timeout: 15)
+
+        app.tabBars.buttons["내 정보"].tap()
+        tap(app.buttons["네이버 로그인"].firstMatch, "내 정보의 네이버 로그인")
+        wait(text("네이버 계정과 연결되어"), "네이버로 가입했으니 연결돼 있어야 함")
+        shot("naver-linked")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
+        tap(naver, "네이버 로그인")
         allowLoginWindow()
         wait(app.tabBars.buttons["홈"], "두 번째부터는 바로 로그인", timeout: 15)
     }

@@ -31,7 +31,7 @@ class FakeKakaoClient extends KakaoClient {
     }
 
     @Override
-    public Optional<SocialProfile> fetchProfile(String code) {
+    public Optional<SocialProfile> fetchProfile(String code, String state) {
         return Optional.of(new SocialProfile(SocialProvider.KAKAO, "fake-kakao", email));
     }
 }

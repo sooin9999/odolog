@@ -45,11 +45,11 @@ describe('ProfilePage', () => {
     expect(container.textContent).toBe('')
   })
 
-  it('계정 → 주소 → 비밀번호 → 카카오 → 구글 → 언어/단위 → 알림 → 화면 → 정비 종류 → 기록 → 탈퇴 순서', () => {
+  it('계정 → 주소 → 비밀번호 → 카카오 → 네이버 → 구글 → 언어/단위 → 알림 → 화면 → 정비 종류 → 기록 → 탈퇴 순서', () => {
     renderWithProviders(<ProfilePage />)
-    const order = [...document.querySelectorAll('p')].map((p) => p.textContent).filter((text) => /^[A-Z]\w+( kakao| google)?$/.test(text ?? ''))
+    const order = [...document.querySelectorAll('p')].map((p) => p.textContent).filter((text) => /^[A-Z]\w+( kakao| naver| google)?$/.test(text ?? ''))
     expect(order).toEqual([
-      'ProfileForm', 'EmailForm', 'PasswordForm', 'SocialSection kakao', 'SocialSection google', 'RegionForm', 'ReminderCard', 'AppearanceCard',
+      'ProfileForm', 'EmailForm', 'PasswordForm', 'SocialSection kakao', 'SocialSection naver', 'SocialSection google', 'RegionForm', 'ReminderCard', 'AppearanceCard',
       'CompanionForm',
       'CustomServiceTypes', 'ExportCard', 'WithdrawCard',
     ])

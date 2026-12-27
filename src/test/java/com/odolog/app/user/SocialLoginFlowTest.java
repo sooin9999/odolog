@@ -31,6 +31,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -81,6 +82,9 @@ class SocialLoginFlowTest {
 
     @MockitoBean
     private GoogleClient googleClient;
+
+    @MockitoBean
+    private NaverClient naverClient;
 
     @BeforeEach
     void setUp() {
@@ -135,7 +139,7 @@ class SocialLoginFlowTest {
         for (MockHttpServletRequestBuilder request : new MockHttpServletRequestBuilder[] {noCookie, different, missing}) {
             assertThat(location(perform(request))).isEqualTo(SCREEN + "/login?social=failed&via=kakao");
         }
-        verify(kakaoClient, never()).fetchProfile(any());
+        verify(kakaoClient, never()).fetchProfile(any(), any());
     }
 
     @ParameterizedTest
@@ -143,13 +147,13 @@ class SocialLoginFlowTest {
     @DisplayName("취소와 실패를 나눠 로그인 화면으로 돌려보낸다")
     void cancelledOrFailed(String query, String reason) throws Exception {
         assertThat(location(callback(query))).isEqualTo(SCREEN + "/login?social=" + reason + "&via=kakao");
-        verify(kakaoClient, never()).fetchProfile(any());
+        verify(kakaoClient, never()).fetchProfile(any(), any());
     }
 
     @Test
     @DisplayName("카카오가 답하지 않으면 로그인 화면으로 돌려보낸다")
     void kakaoDown() throws Exception {
-        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.empty());
+        when(kakaoClient.fetchProfile(eq("c"), any())).thenReturn(Optional.empty());
 
         assertThat(location(callback("code=c"))).isEqualTo(SCREEN + "/login?social=failed&via=kakao");
     }
@@ -303,7 +307,7 @@ class SocialLoginFlowTest {
     @DisplayName("앱에서 시작했으면 취소·실패도 앱으로 돌려보내고, 모양이 틀린 시작은 카카오로 보내지 않는다")
     void appFailures() throws Exception {
         assertThat(appWindow("v", "error=access_denied")).isEqualTo("odolog://kakao?result=cancelled");
-        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.empty());
+        when(kakaoClient.fetchProfile(eq("c"), any())).thenReturn(Optional.empty());
         assertThat(appWindow("v", "code=c")).isEqualTo("odolog://kakao?result=failed");
         assertThat(location(perform(get("/api/auth/kakao/start?app=short")))).isEqualTo("odolog://kakao?result=failed");
         // 남이 만든 state 로는 교환권이 나오지 않음
@@ -474,6 +478,34 @@ class SocialLoginFlowTest {
     }
 
     @Test
+    @DisplayName("네이버도 같은 길. 네이버 메일이 아니면 이유를 알리고, state 를 함께 넘기고, 대소문자만 다른 회원번호는 다른 사람")
+    void naverSignUp() throws Exception {
+        naverSays("AbC-1", null);
+        assertThat(location(naver())).isEqualTo(SCREEN + "/login?social=email&via=naver");
+        verify(naverClient).fetchProfile("c", "s");
+
+        naverSays("AbC-1", "new@naver.com");
+        MockHttpServletResponse back = naver();
+        assertThat(location(back)).isEqualTo(SCREEN + "/signup/naver");
+        assertThat(perform(json(post("/api/auth/naver/signup").cookie(session(back)), "{\"nickname\":\"새차주\"}"))
+                .getStatus()).isEqualTo(201);
+        assertThat(socialAccountRepository.findByProviderAndProviderUserId(SocialProvider.NAVER, "AbC-1")).isPresent();
+
+        naverSays("AbC-1", null);
+        assertThat(me(naver())).contains("new@naver.com");
+        naverSays("abc-1", null);
+        assertThat(location(naver())).isEqualTo(SCREEN + "/login?social=email&via=naver");
+    }
+
+    private void naverSays(String id, String email) {
+        when(naverClient.fetchProfile(eq("c"), any())).thenReturn(Optional.of(new SocialProfile(SocialProvider.NAVER, id, email)));
+    }
+
+    private MockHttpServletResponse naver() throws Exception {
+        return perform(get("/api/auth/naver/callback?code=c&state=s").cookie(new Cookie("odolog-naver-state", "s")));
+    }
+
+    @Test
     @DisplayName("한 계정에 카카오와 구글을 함께 붙일 수 있고, 하나를 끊어도 다른 하나는 남는다. 같은 번호여도 곳이 다르면 다른 사람")
     void bothProviders() throws Exception {
         User user = owner("minsu@gmail.com");
@@ -504,7 +536,7 @@ class SocialLoginFlowTest {
         // 이름이 다른 쿠키라 구글은 못 봄
         assertThat(location(perform(get("/api/auth/google/callback?code=c&state=s")
                 .cookie(new Cookie(STATE_COOKIE, "s"))))).isEqualTo(SCREEN + "/login?social=failed&via=google");
-        verify(googleClient, never()).fetchProfile(any());
+        verify(googleClient, never()).fetchProfile(any(), any());
 
         // 카카오 연결로 확인한 비밀번호. 쿠키까지 옮겨 와도 구글은 붙지 않음
         String state = cookie(startLink(session, "secret"), STATE_COOKIE);
@@ -517,7 +549,7 @@ class SocialLoginFlowTest {
     }
 
     private void googleSays(String id, String email) {
-        when(googleClient.fetchProfile("c")).thenReturn(Optional.of(new SocialProfile(SocialProvider.GOOGLE, id, email)));
+        when(googleClient.fetchProfile(eq("c"), any())).thenReturn(Optional.of(new SocialProfile(SocialProvider.GOOGLE, id, email)));
     }
 
     private MockHttpServletResponse google(String query, Cookie session) throws Exception {
@@ -615,7 +647,7 @@ class SocialLoginFlowTest {
     }
 
     private void kakaoSays(String email) {
-        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(new SocialProfile(SocialProvider.KAKAO, KAKAO_ID, email)));
+        when(kakaoClient.fetchProfile(eq("c"), any())).thenReturn(Optional.of(new SocialProfile(SocialProvider.KAKAO, KAKAO_ID, email)));
     }
 
     /** 우리 화면에서 시작한 것처럼 state 를 맞춘 콜백 */

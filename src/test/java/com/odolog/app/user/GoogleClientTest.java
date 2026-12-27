@@ -71,7 +71,7 @@ class GoogleClientTest {
                         "client_secret", "my-secret", "redirect_uri", REDIRECT_URI, "code", "the-code")))
                 .andRespond(withSuccess(token(claims("minsu@gmail.com", "true", "")), MediaType.APPLICATION_JSON));
 
-        assertThat(client.fetchProfile("the-code"))
+        assertThat(client.fetchProfile("the-code", "s"))
                 .contains(new SocialProfile(SocialProvider.GOOGLE, "1098", "minsu@gmail.com"));
         google.verify();
     }
@@ -93,7 +93,7 @@ class GoogleClientTest {
         String hd = hosted.isEmpty() ? "" : ",\"hd\":\"" + hosted + "\"";
         respond(token(claims(email, verified, hd)));
 
-        assertThat(client.fetchProfile("c"))
+        assertThat(client.fetchProfile("c", "s"))
                 .contains(new SocialProfile(SocialProvider.GOOGLE, "1098", trusted ? email : null));
     }
 
@@ -101,7 +101,7 @@ class GoogleClientTest {
     @DisplayName("이메일이 아예 없어도 회원번호는 확인된 것")
     void withoutEmail() {
         respond(token("{\"iss\":\"accounts.google.com\",\"aud\":\"my-id\",\"exp\":" + LATER + ",\"sub\":\"1098\"}"));
-        assertThat(client.fetchProfile("c")).contains(new SocialProfile(SocialProvider.GOOGLE, "1098", null));
+        assertThat(client.fetchProfile("c", "s")).contains(new SocialProfile(SocialProvider.GOOGLE, "1098", null));
     }
 
     @Test
@@ -117,7 +117,7 @@ class GoogleClientTest {
                 "{}"}) {
             google.reset();
             respond(token(bad));
-            assertThat(client.fetchProfile("c")).as(bad).isEmpty();
+            assertThat(client.fetchProfile("c", "s")).as(bad).isEmpty();
         }
     }
 
@@ -127,7 +127,7 @@ class GoogleClientTest {
     @DisplayName("모양이 틀린 답이면 500 이 아니라 실패")
     void malformed(String body) {
         respond(body);
-        assertThat(client.fetchProfile("c")).isEmpty();
+        assertThat(client.fetchProfile("c", "s")).isEmpty();
     }
 
     @Test
@@ -136,12 +136,12 @@ class GoogleClientTest {
         google.expect(requestTo(GoogleClient.TOKEN_URL)).andRespond(withStatus(HttpStatus.BAD_REQUEST)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"error\": \"invalid_grant\", \"error_description\": \"secret-code-1234\"}"));
-        assertThat(client.fetchProfile("c")).isEmpty();
+        assertThat(client.fetchProfile("c", "s")).isEmpty();
         assertThat(output).contains("HTTP 400 invalid_grant").doesNotContain("secret-code-1234");
 
         google.reset();
         google.expect(requestTo(GoogleClient.TOKEN_URL)).andRespond(withException(new IOException("timeout")));
-        assertThat(client.fetchProfile("c")).isEmpty();
+        assertThat(client.fetchProfile("c", "s")).isEmpty();
     }
 
     @Test

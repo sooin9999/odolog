@@ -8,7 +8,8 @@ import jakarta.persistence.AttributeConverter;
 public enum SocialProvider {
 
     KAKAO("kakao", "카카오"),
-    GOOGLE("google", "구글");
+    GOOGLE("google", "구글"),
+    NAVER("naver", "네이버");
 
     private final String path;
     private final String displayName;

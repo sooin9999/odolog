@@ -85,7 +85,7 @@ public class GoogleClient implements SocialClient {
     }
 
     @Override
-    public Optional<SocialProfile> fetchProfile(String code) {
+    public Optional<SocialProfile> fetchProfile(String code, String state) {
         try {
             TokenResponse token = requestToken(code);
             Claims claims = token == null || token.idToken() == null ? null : claimsOf(token.idToken());

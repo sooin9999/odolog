@@ -39,8 +39,9 @@ enum SocialAPI {
     /// 쓸 수 있는 곳. 화면 언어에 맞춘 순서
     static func available() async -> [SocialProvider] {
         async let kakao = isAvailable(.kakao)
+        async let naver = isAvailable(.naver)
         async let google = isAvailable(.google)
-        let on: [SocialProvider: Bool] = await [.kakao: kakao, .google: google]
+        let on: [SocialProvider: Bool] = await [.kakao: kakao, .naver: naver, .google: google]
         return SocialProvider.ordered.filter { on[$0] == true }
     }
 

@@ -259,6 +259,28 @@ export const zh: Messages = {
       unlinked: '已解除 Kakao 关联。使用邮箱相同的 Kakao 账户登录时会重新关联。',
       unlinkFailed: '无法解除 Kakao 关联。',
     },
+    naver: {
+      name: 'Naver',
+      login: '使用 Naver 账号登录',
+      start: '使用 Naver 账号继续',
+      expired: 'Naver 验证已过期。请重新使用 Naver 登录。',
+      cancelled: '已取消 Naver 登录。',
+      failed: '无法使用 Naver 登录。请稍后重试。',
+      emailRequired: '未能从 Naver 获取 Naver 邮箱地址（@naver.com），无法直接登录。请先用邮箱注册或登录，再到“我的信息”中关联 Naver。',
+      linkedToAnother: '该邮箱的账户已关联其他 Naver 账号。请使用邮箱和密码登录。',
+      title: 'Naver 登录',
+      description: '关联后，也可以用 Naver 按钮登录此账户。Naver 账号的邮箱不同也没关系。',
+      linked: '已关联 Naver 账号。',
+      submit: '关联 Naver',
+      submitting: '正在前往 Naver…',
+      justLinked: '已关联 Naver。下次起可以用 Naver 按钮登录。',
+      linkCancelled: '已取消关联 Naver。',
+      taken: '该 Naver 账号已关联其他 OdoLog 账户。',
+      another: '此账户已关联其他 Naver 账号。',
+      linkFailed: '无法关联 Naver。请重试。',
+      unlinked: '已解除 Naver 关联。使用邮箱相同的 Naver 账号登录时会重新关联。',
+      unlinkFailed: '无法解除 Naver 关联。',
+    },
     google: {
       name: 'Google',
       login: '使用 Google 账号登录',
@@ -360,7 +382,7 @@ export const zh: Messages = {
     },
     setPassword: {
       note: '你使用第三方账号注册，还没有密码。',
-      after: '请通过邮件中的链接设置。设置后，所有设备都会退出登录，Kakao 或 Google 关联也会解除。如果该账号的邮箱相同，下次使用同一按钮登录时会重新关联。',
+      after: '请通过邮件中的链接设置。设置后，所有设备都会退出登录，Kakao、Naver 或 Google 关联也会解除。如果该账号的邮箱相同，下次使用同一按钮登录时会重新关联。',
       submit: '获取设置密码的链接',
       sent: (email: string) => `已将设置密码的链接发送至 ${email}。请在 30 分钟内打开。`,
       needed: '请先设置密码。可在本页的密码部分获取链接。',
@@ -1211,7 +1233,7 @@ export const zh: Messages = {
           heading: '收集的信息',
           body: [
             '账户：邮箱、昵称、密码（仅以无法还原的哈希保存）。',
-            '使用 Kakao 或 Google 登录，或将其关联到账户时：我们会从该服务获取会员编号和邮箱，并将会员编号关联到账户。不获取姓名、头像和好友列表，也不保存 Kakao 或 Google 签发的登录令牌。',
+            '使用 Kakao、Naver 或 Google 登录，或将其关联到账户时：我们会从该服务获取会员编号和邮箱，并将会员编号关联到账户。不获取姓名、头像和好友列表，也不保存 这些服务签发的登录令牌。',
             '设置：语言、时区、货币、单位、是否接收提醒邮件、角色的形状和颜色。',
             '车辆：车牌号、品牌、车型、年款、里程、车型、动力类型、燃油种类、车身颜色。',
             '记录：保养、加油和充电、其他支出、日程、自定义保养类型，以及记录中的备注。',
@@ -1242,7 +1264,7 @@ export const zh: Messages = {
         {
           heading: 'Cookie 和保存在设备上的信息',
           body: [
-            '只使用三种 Cookie：保持登录的会话 Cookie、防止伪造请求的 Cookie，以及使用 Kakao 或 Google 登录时最多保留 10 分钟的确认 Cookie。三者都是服务运行所必需的，不使用跟踪或广告 Cookie。',
+            '只使用三种 Cookie：保持登录的会话 Cookie、防止伪造请求的 Cookie，以及使用 Kakao、Naver 或 Google 登录时最多保留 10 分钟的确认 Cookie。三者都是服务运行所必需的，不使用跟踪或广告 Cookie。',
             '浏览器会记住显示模式、语言、已关闭的提示，以及注册前设计的角色。',
             'iPhone 应用会在设备上保存部分账户和车辆信息，用于小组件和离线显示，并保存尚未发送的记录。',
           ],
@@ -1257,7 +1279,7 @@ export const zh: Messages = {
         {
           heading: '保存期限与删除',
           body: [
-            '注销后会立即删除账户、你的车辆以及这些车辆的全部记录和照片。无法恢复。与 Kakao、Google 的关联信息也会一并删除；对方一侧保留的关联可在 Kakao 或 Google 账号的已连接服务管理中解除。',
+            '注销后会立即删除账户、你的车辆以及这些车辆的全部记录和照片。无法恢复。与 Kakao、Naver、Google 的关联信息也会一并删除；对方一侧保留的关联可在相应账号的已连接服务管理中解除。',
             '你在他人共享的车辆上填写的记录属于该车，退出共享或注销后仍会保留。我们不保存是谁填写的。',
             '被邀请人的邮箱会在对方接受、你取消邀请或删除车辆时删除。',
             '为应对故障而保留的备份中，已删除的信息可能会保留约两周，之后依次清除。',

@@ -44,7 +44,7 @@ class SocialLoginControllerTest {
     private final SocialLoginService service = mock(SocialLoginService.class);
     private final LoginService loginService = mock(LoginService.class);
     private final SocialLoginController controller = new SocialLoginController(
-            new SocialClients(kakaoClient, mock(GoogleClient.class)), service, loginService,
+            new SocialClients(kakaoClient, mock(GoogleClient.class), mock(NaverClient.class)), service, loginService,
             mock(UserService.class), new LoginAttemptLimiter(1), mock(LoginSessionRegistry.class),
             new SocialAppTickets(), "https://odolog.dev", true, Clock.fixed(NOW, ZoneOffset.UTC));
 
@@ -61,7 +61,7 @@ class SocialLoginControllerTest {
         User user = new User("a@odolog.com", "hash", "차주");
         ReflectionTestUtils.setField(user, "id", 7L);
         MockHttpSession session = new MockHttpSession();
-        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
+        when(kakaoClient.fetchProfile("c", "s")).thenReturn(Optional.of(PROFILE));
         when(service.findOrLink(PROFILE)).thenReturn(new Result(Outcome.LOGGED_IN, user));
         when(loginService.startSession(any(), any())).thenReturn(session);
         when(service.isLinked(7L, PROFILE)).thenReturn(false);
@@ -73,7 +73,7 @@ class SocialLoginControllerTest {
     @Test
     @DisplayName("두 탭이 동시에 연결해 유니크 제약에 걸리면 500 이 아니라 다시 누르라고 돌려보낸다")
     void concurrentLink() {
-        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
+        when(kakaoClient.fetchProfile("c", "s")).thenReturn(Optional.of(PROFILE));
         when(service.findOrLink(PROFILE)).thenThrow(new DataIntegrityViolationException("dup"));
 
         assertThat(callback()).isEqualTo("https://odolog.dev/login?social=failed&via=kakao");
@@ -82,14 +82,14 @@ class SocialLoginControllerTest {
     @Test
     @DisplayName("한 곳에서 한도를 넘기면 카카오를 부르지 않는다")
     void limitsPerIp() {
-        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.empty());
+        when(kakaoClient.fetchProfile("c", "s")).thenReturn(Optional.empty());
 
         // 한도 1 의 공유 키는 다섯 배
         for (int i = 0; i < 5; i++) {
             assertThat(callback()).endsWith("social=failed&via=kakao");
         }
         assertThat(callback()).endsWith("social=busy&via=kakao");
-        verify(kakaoClient, times(5)).fetchProfile("c");
+        verify(kakaoClient, times(5)).fetchProfile("c", "s");
     }
 
     @Test
@@ -111,7 +111,7 @@ class SocialLoginControllerTest {
     @Test
     @DisplayName("비밀번호를 확인한 연결도 10분이 지나면 쓸 수 없다")
     void linkExpires() {
-        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
+        when(kakaoClient.fetchProfile("c", "s")).thenReturn(Optional.of(PROFILE));
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.getSession().setAttribute(SessionConst.LOGIN_USER_ID, 7L);
         request.setCookies(new Cookie("odolog-kakao-state", "link.s"));
@@ -143,7 +143,7 @@ class SocialLoginControllerTest {
     @Test
     @DisplayName("다른 곳을 연결하려고 확인한 비밀번호로는 연결되지 않는다")
     void linkOfAnotherProvider() {
-        when(kakaoClient.fetchProfile("c")).thenReturn(Optional.of(PROFILE));
+        when(kakaoClient.fetchProfile("c", "s")).thenReturn(Optional.of(PROFILE));
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setCookies(new Cookie("odolog-kakao-state", "link.s"));
         request.getSession().setAttribute(SessionConst.LOGIN_USER_ID, 7L);

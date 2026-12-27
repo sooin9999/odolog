@@ -29,7 +29,7 @@ class FakeGoogleClient extends GoogleClient {
     }
 
     @Override
-    public Optional<SocialProfile> fetchProfile(String code) {
+    public Optional<SocialProfile> fetchProfile(String code, String state) {
         return Optional.of(new SocialProfile(SocialProvider.GOOGLE, "fake-google", email));
     }
 }

@@ -127,6 +127,8 @@
   --color-destructive: var(--destructive);
   --color-kakao: var(--kakao);
   --color-kakao-foreground: var(--kakao-foreground);
+  --color-naver: var(--naver);
+  --color-naver-foreground: var(--naver-foreground);
   --color-google: var(--google);
   --color-google-border: var(--google-border);
   --color-google-foreground: var(--google-foreground);
@@ -196,6 +198,9 @@
   /* 카카오가 정한 버튼 색. 라이트·다크 같음, 카카오 버튼에만 */
   --kakao: #fee500;
   --kakao-foreground: rgba(0, 0, 0, 0.85);
+  /* 네이버가 정한 버튼 색. 네이버 버튼에만 */
+  --naver: #03c75a;
+  --naver-foreground: #ffffff;
   /* 구글이 정한 버튼 색. 라이트·다크가 다름, 구글 버튼에만 */
   --google: #ffffff;
   --google-border: #747775;

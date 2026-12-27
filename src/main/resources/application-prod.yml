@@ -36,3 +36,5 @@ odolog:
     redirect-uri: ${APP_BASE_URL}/api/auth/kakao/callback
   google:
     redirect-uri: ${APP_BASE_URL}/api/auth/google/callback
+  naver:
+    redirect-uri: ${APP_BASE_URL}/api/auth/naver/callback

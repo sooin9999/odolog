@@ -118,6 +118,7 @@ function App() {
                   <Route path="/signup" element={<SignUpPage />} />
                   <Route path="/signup/complete" element={<SignUpCompletePage />} />
                   <Route path="/signup/kakao" element={<SocialSignUpPage provider="kakao" />} />
+                  <Route path="/signup/naver" element={<SocialSignUpPage provider="naver" />} />
                   <Route path="/signup/google" element={<SocialSignUpPage provider="google" />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />

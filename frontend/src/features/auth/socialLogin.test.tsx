@@ -51,7 +51,7 @@ describe('외부 로그인 — 로그인·가입 화면', () => {
     sessionStorage.clear()
     auth.user = null
     vi.mocked(fetchSocialStatus).mockReset()
-    enable('kakao', 'google')
+    enable('kakao', 'naver', 'google')
   })
 
   it('로그인·가입 화면에 카카오로 가는 버튼이 있다', async () => {
@@ -63,16 +63,17 @@ describe('외부 로그인 — 로그인·가입 화면', () => {
     expect((await screen.findByRole('link', { name: '카카오로 시작하기' })).getAttribute('href')).toBe('/api/auth/kakao/start')
   })
 
-  it('구글 버튼도 있다. 한국어는 카카오가, 영어는 구글이 위', async () => {
+  it('네이버·구글 버튼도 있다. 한국어는 카카오·네이버가, 영어는 구글이 위', async () => {
     const order = () => screen.getAllByRole('link').map((a) => a.getAttribute('href')).filter((href) => href?.startsWith('/api'))
     open('/login')
     expect((await screen.findByRole('link', { name: 'Google 계정으로 로그인' })).getAttribute('href')).toBe('/api/auth/google/start')
-    expect(order()).toEqual(['/api/auth/kakao/start', '/api/auth/google/start'])
+    expect(screen.getByRole('link', { name: '네이버 로그인' })).toBeTruthy()
+    expect(order()).toEqual(['/api/auth/kakao/start', '/api/auth/naver/start', '/api/auth/google/start'])
     cleanup()
 
     open('/signup', { language: 'EN', locale: 'en-US', t: en })
     await screen.findByRole('link', { name: 'Continue with Google' })
-    expect(order()).toEqual(['/api/auth/google/start', '/api/auth/kakao/start'])
+    expect(order()).toEqual(['/api/auth/google/start', '/api/auth/kakao/start', '/api/auth/naver/start'])
   })
 
   it('한 곳만 켜졌으면 그 버튼만', async () => {
@@ -100,7 +101,7 @@ describe('외부 로그인 — 로그인·가입 화면', () => {
 
     vi.mocked(fetchSocialStatus).mockReset().mockRejectedValue(new Error('down'))
     open('/login')
-    await waitFor(() => expect(fetchSocialStatus).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(fetchSocialStatus).toHaveBeenCalledTimes(3))
     expect(screen.queryByRole('link', { name: '카카오 로그인' })).toBeNull()
   })
 
@@ -129,7 +130,7 @@ describe('외부 로그인 — 로그인·가입 화면', () => {
       await screen.findByRole('alert')
     }
     await fail('LOGIN_FAILED')
-    expect((await screen.findByText(hint)).textContent).toBe('카카오 또는 구글로 가입했다면 그 버튼으로 로그인해 주세요.')
+    expect((await screen.findByText(hint)).textContent).toBe('카카오, 네이버 또는 구글로 가입했다면 그 버튼으로 로그인해 주세요.')
     cleanup()
     enable('google')
     await fail('LOGIN_FAILED')

@@ -271,6 +271,28 @@ export const en: Messages = {
       unlinked: 'Kakao is unlinked. Logging in with a Kakao account that has the same email links it again.',
       unlinkFailed: 'Couldn’t unlink Kakao.',
     },
+    naver: {
+      name: 'Naver',
+      login: 'Log in with Naver',
+      start: 'Continue with Naver',
+      expired: 'Your Naver confirmation expired. Please sign in with Naver again.',
+      cancelled: 'Naver login was cancelled.',
+      failed: 'Couldn’t log in with Naver. Please try again in a little while.',
+      emailRequired: 'Naver didn’t give us a Naver Mail address (@naver.com), so you can’t log in with it directly. Sign up or log in with your email, then link Naver on the My account page.',
+      linkedToAnother: 'The account with this email is already linked to a different Naver account. Log in with your email and password.',
+      title: 'Naver login',
+      description: 'Link Naver to log in to this account with the Naver button too. Your Naver email can be different.',
+      linked: 'Your Naver account is linked.',
+      submit: 'Link Naver',
+      submitting: 'Going to Naver…',
+      justLinked: 'Naver is linked. You can use the Naver button to log in from now on.',
+      linkCancelled: 'Linking Naver was cancelled.',
+      taken: 'This Naver account is already linked to another OdoLog account.',
+      another: 'Your account is already linked to a different Naver account.',
+      linkFailed: 'Couldn’t link Naver. Please try again.',
+      unlinked: 'Naver is unlinked. Logging in with a Naver account that has the same email links it again.',
+      unlinkFailed: 'Couldn’t unlink Naver.',
+    },
     google: {
       name: 'Google',
       login: 'Sign in with Google',
@@ -373,7 +395,7 @@ export const en: Messages = {
     },
     setPassword: {
       note: 'You signed up with another service, so you don’t have a password yet.',
-      after: 'Set one from the link we email you. You’ll then be logged out everywhere and Kakao or Google will be unlinked. If that account has the same email, it links again the next time you log in with the same button.',
+      after: 'Set one from the link we email you. You’ll then be logged out everywhere and Kakao, Naver, or Google will be unlinked. If that account has the same email, it links again the next time you log in with the same button.',
       submit: 'Email me a link',
       sent: (email: string) => `We sent a link to set your password to ${email}. Open it within 30 minutes.`,
       needed: 'Set a password first. You can get a link in the Password section on this page.',
@@ -1239,7 +1261,7 @@ export const en: Messages = {
           heading: 'What we collect',
           body: [
             'Account: email, name, and password (stored only as a one-way hash).',
-            'If you log in with Kakao or Google, or link either to your account: we receive your member number there and your email, and link the number to your account. We don’t receive your name, profile photo, or friends, and we don’t store the login tokens Kakao or Google issue.',
+            'If you log in with Kakao, Naver, or Google, or link any of them to your account: we receive your member number there and your email, and link the number to your account. We don’t receive your name, profile photo, or friends, and we don’t store the login tokens they issue.',
             'Settings: language, time zone, currency, units, whether you want reminder emails, and your character’s shape and color.',
             'Vehicles: plate, make, model, year, odometer, body type, powertrain, fuel type, and color.',
             'Records: service, fill-ups and charging, other expenses, deadlines, service types you create, and any notes you add.',
@@ -1270,7 +1292,7 @@ export const en: Messages = {
         {
           heading: 'Cookies and data on your device',
           body: [
-            'We use three cookies: a session cookie to keep you logged in, one to block forged requests, and one that confirms a Kakao or Google login and lasts at most 10 minutes. All are strictly necessary. No tracking or advertising cookies.',
+            'We use three cookies: a session cookie to keep you logged in, one to block forged requests, and one that confirms a Kakao, Naver, or Google login and lasts at most 10 minutes. All are strictly necessary. No tracking or advertising cookies.',
             'Your browser remembers your appearance setting, language, any tips you’ve closed, and the character you made before signing up.',
             'The iPhone app keeps some account and vehicle details on the device for widgets and offline use, along with records that haven’t been sent yet.',
           ],
@@ -1285,7 +1307,7 @@ export const en: Messages = {
         {
           heading: 'Retention and deletion',
           body: [
-            'Deleting your account immediately removes your account, your vehicles, and all of their records and photos. This can’t be undone. Your Kakao and Google links are deleted too; to remove the connection on their side, use the connected services page in your Kakao or Google account.',
+            'Deleting your account immediately removes your account, your vehicles, and all of their records and photos. This can’t be undone. Your Kakao, Naver, and Google links are deleted too; to remove the connection on their side, use the connected services page in that account.',
             'Records you added to a vehicle shared with you belong to that vehicle, so they stay after you leave or delete your account. We don’t store who added them.',
             'An invited person’s email is removed when they accept, when you cancel the invitation, or when you delete the vehicle.',
             'Backups kept in case of failure may hold deleted data for about two weeks before they are erased in turn.',

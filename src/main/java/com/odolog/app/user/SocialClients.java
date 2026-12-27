@@ -9,16 +9,19 @@ public class SocialClients {
 
     private final KakaoClient kakaoClient;
     private final GoogleClient googleClient;
+    private final NaverClient naverClient;
 
-    public SocialClients(KakaoClient kakaoClient, GoogleClient googleClient) {
+    public SocialClients(KakaoClient kakaoClient, GoogleClient googleClient, NaverClient naverClient) {
         this.kakaoClient = kakaoClient;
         this.googleClient = googleClient;
+        this.naverClient = naverClient;
     }
 
     public SocialClient of(SocialProvider provider) {
         return switch (provider) {
             case KAKAO -> kakaoClient;
             case GOOGLE -> googleClient;
+            case NAVER -> naverClient;
         };
     }
 }

@@ -36,6 +36,9 @@ enum Odo {
     // 카카오 버튼에만. 카카오가 정한 색이라 테마를 따라가지 않음(웹 --kakao)
     static let kakao = Color(UIColor(rgb: 0xFEE500))
     static let onKakao = Color.black.opacity(0.85)
+    // 네이버 버튼에만. 네이버가 정한 색(웹 --naver)
+    static let naver = Color(UIColor(rgb: 0x03C75A))
+    static let onNaver = Color.white
     // 구글 버튼에만. 구글이 정한 라이트·다크 색(웹 --google)
     static let google = dynamic(UIColor(rgb: 0xFFFFFF), UIColor(rgb: 0x131314))
     static let googleBorder = dynamic(UIColor(rgb: 0x747775), UIColor(rgb: 0x8E918F))

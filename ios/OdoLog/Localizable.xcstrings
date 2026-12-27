@@ -19521,6 +19521,426 @@
         }
       }
     },
+    "네이버 로그인" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log in with Naver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER でログイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 로그인"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Naver 登录"
+          }
+        }
+      }
+    },
+    "네이버로 시작하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with Naver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER で続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버로 시작하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Naver 继续"
+          }
+        }
+      }
+    },
+    "네이버" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naver"
+          }
+        }
+      }
+    },
+    "네이버로 로그인하지 못했습니다.\n잠시 뒤 다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t log in with Naver.\nPlease try again in a little while."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER でログインできませんでした。\nしばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버로 로그인하지 못했습니다.\n잠시 뒤 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用 Naver 登录。\n请稍后重试。"
+          }
+        }
+      }
+    },
+    "네이버에서 네이버 메일 주소(@naver.com)를 받지 못해 바로 로그인할 수 없습니다.\n이메일로 가입하거나 로그인한 뒤 내 정보에서 네이버를 연결해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naver didn’t give us a Naver Mail address (@naver.com), so you can’t log in with it directly.\nSign up or log in with your email, then link Naver in My account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER からメールアドレス（@naver.com）を受け取れなかったため、そのままではログインできません。\nメールアドレスで登録またはログインしてから、「マイページ」で NAVER と連携してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버에서 네이버 메일 주소(@naver.com)를 받지 못해 바로 로그인할 수 없습니다.\n이메일로 가입하거나 로그인한 뒤 내 정보에서 네이버를 연결해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能从 Naver 获取 Naver 邮箱地址（@naver.com），无法直接登录。\n请先用邮箱注册或登录，再到“我的信息”中关联 Naver。"
+          }
+        }
+      }
+    },
+    "같은 이메일의 계정이 이미 다른 네이버 계정과 연결되어 있습니다.\n이메일과 비밀번호로 로그인해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account with this email is already linked to a different Naver account.\nLog in with your email and password."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じメールアドレスのアカウントは、すでに別の NAVER アカウントと連携しています。\nメールアドレスとパスワードでログインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 이메일의 계정이 이미 다른 네이버 계정과 연결되어 있습니다.\n이메일과 비밀번호로 로그인해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该邮箱的账户已关联其他 Naver 账号。\n请使用邮箱和密码登录。"
+          }
+        }
+      }
+    },
+    "네이버 확인이 만료되었습니다.\n이 창을 닫고 네이버 버튼을 다시 눌러 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Naver confirmation expired.\nClose this window and tap the Naver button again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER での確認の有効期限が切れました。\nこの画面を閉じて、もう一度 NAVER のボタンを押してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 확인이 만료되었습니다.\n이 창을 닫고 네이버 버튼을 다시 눌러 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naver 验证已过期。\n请关闭此窗口，再次点按 Naver 按钮。"
+          }
+        }
+      }
+    },
+    "네이버 계정과 연결되어 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Naver account is linked."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER アカウントと連携しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 계정과 연결되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关联 Naver 账号。"
+          }
+        }
+      }
+    },
+    "연결하면 네이버 버튼으로도 이 계정에 로그인할 수 있습니다.\n네이버 계정의 이메일이 달라도 됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Naver to log in to this account with the Naver button too.\nYour Naver email can be different."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携すると、NAVER のボタンでもこのアカウントにログインできます。\nNAVER アカウントのメールアドレスが違っていても連携できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결하면 네이버 버튼으로도 이 계정에 로그인할 수 있습니다.\n네이버 계정의 이메일이 달라도 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关联后，也可以用 Naver 按钮登录此账户。\nNaver 账号的邮箱不同也没关系。"
+          }
+        }
+      }
+    },
+    "네이버 연결하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Naver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER と連携する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 연결하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关联 Naver"
+          }
+        }
+      }
+    },
+    "네이버를 연결했습니다.\n다음부터 네이버 버튼으로 로그인할 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naver is linked.\nYou can use the Naver button to log in from now on."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER と連携しました。\n次回から NAVER のボタンでログインできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버를 연결했습니다.\n다음부터 네이버 버튼으로 로그인할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关联 Naver。\n下次起可以用 Naver 按钮登录。"
+          }
+        }
+      }
+    },
+    "이 네이버 계정은 이미 다른 오도로그 계정과 연결되어 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Naver account is already linked to another OdoLog account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この NAVER アカウントは、すでに別の OdoLog アカウントと連携しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 네이버 계정은 이미 다른 오도로그 계정과 연결되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该 Naver 账号已关联其他 OdoLog 账户。"
+          }
+        }
+      }
+    },
+    "이 계정은 이미 다른 네이버 계정과 연결되어 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account is already linked to a different Naver account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントは、すでに別の NAVER アカウントと連携しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정은 이미 다른 네이버 계정과 연결되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户已关联其他 Naver 账号。"
+          }
+        }
+      }
+    },
+    "네이버를 연결하지 못했습니다.\n다시 시도해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t link Naver.\nPlease try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER と連携できませんでした。\nもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버를 연결하지 못했습니다.\n다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法关联 Naver。\n请重试。"
+          }
+        }
+      }
+    },
+    "네이버 연결을 끊었습니다.\n이메일이 같은 네이버 계정으로 로그인하면 다시 연결됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naver is unlinked.\nLogging in with a Naver account that has the same email links it again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER との連携を解除しました。\n同じメールアドレスの NAVER アカウントでログインすると、再び連携されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 연결을 끊었습니다.\n이메일이 같은 네이버 계정으로 로그인하면 다시 연결됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已解除 Naver 关联。\n使用邮箱相同的 Naver 账号登录时会重新关联。"
+          }
+        }
+      }
+    },
     "Google 계정으로 로그인" : {
       "localizations" : {
         "en" : {

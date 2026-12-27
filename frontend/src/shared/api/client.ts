@@ -60,8 +60,8 @@ export function setUnauthorizedHandler(handler: () => void) {
 
 // 전역 401 처리 제외 목록. 세션 만료가 아닌 401
 // POST /login: 비밀번호 오류 · GET /me: 비로그인 확인 · DELETE /me: 탈퇴 비밀번호 오류 · PATCH /me/password: 현재 비밀번호 오류
-// PATCH /password-reset · POST /users(가입 완료) · POST /email-change/confirm · POST /auth/{kakao·google}/signup: 만료·사용된 링크(로그인 상태와 무관)
-// POST /me/email-change · POST·DELETE /auth/{kakao·google}/link: 현재 비밀번호 오류
+// PATCH /password-reset · POST /users(가입 완료) · POST /email-change/confirm · POST /auth/{kakao·naver·google}/signup: 만료·사용된 링크(로그인 상태와 무관)
+// POST /me/email-change · POST·DELETE /auth/{kakao·naver·google}/link: 현재 비밀번호 오류
 // 메서드까지 비교. PATCH /me 의 세션 만료는 전역 처리 대상
 // GET /me 를 뺀 나머지는 코드가 LOGIN_REQUIRED 면 진짜 세션 만료라 전역 처리
 const SKIP_UNAUTHORIZED_HANDLER = [
@@ -76,6 +76,9 @@ const SKIP_UNAUTHORIZED_HANDLER = [
   'POST /api/auth/kakao/signup',
   'POST /api/auth/kakao/link',
   'DELETE /api/auth/kakao/link',
+  'POST /api/auth/naver/signup',
+  'POST /api/auth/naver/link',
+  'DELETE /api/auth/naver/link',
   'POST /api/auth/google/signup',
   'POST /api/auth/google/link',
   'DELETE /api/auth/google/link',

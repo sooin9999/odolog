@@ -8,13 +8,21 @@ import { useSocialProviders } from '@/features/auth/useSocialProviders'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { cn } from '@/shared/ui/cn'
 
-/** 색·기호·12px 모서리는 카카오와 구글이 정한 버튼 모양. 우리 토큰으로 바꾸지 않음 */
+/** 색·기호·12px 모서리는 카카오·네이버·구글이 정한 버튼 모양. 우리 토큰으로 바꾸지 않음 */
 const LOOKS: Record<SocialProvider, { className: string; mark: ReactNode }> = {
   kakao: {
     className: 'bg-kakao text-kakao-foreground',
     mark: (
       <svg viewBox="0 0 24 24" className="size-[1.125rem] fill-black" aria-hidden="true">
         <path d="M12 3C6.48 3 2 6.54 2 10.9c0 2.8 1.86 5.27 4.67 6.67l-.96 3.52c-.08.31.27.56.54.38l4.2-2.79c.51.05 1.02.12 1.55.12 5.52 0 10-3.54 10-7.9S17.52 3 12 3z" />
+      </svg>
+    ),
+  },
+  naver: {
+    className: 'bg-naver text-naver-foreground',
+    mark: (
+      <svg viewBox="0 0 24 24" className="size-[0.875rem] fill-current" aria-hidden="true">
+        <path d="M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727z" />
       </svg>
     ),
   },
