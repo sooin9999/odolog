@@ -38,7 +38,8 @@ struct FuelListView: View {
             } else {
                 OdoList {
                     ForEach(records) { record in
-                        Button { editing = record } label: { FuelRow(record: record, photoCount: photoCounts[record.id] ?? 0) }
+                        Button { editing = record } label: { FuelRow(record: record, photoCount: photoCounts[record.id] ?? 0,
+                                                                       isFirst: !hasNext && records.firstOfEachEnergy.contains(record.id)) }
                             .buttonStyle(.row)
                             .swipeActions {
                                 Button("삭제", role: .destructive) { deleting = record }

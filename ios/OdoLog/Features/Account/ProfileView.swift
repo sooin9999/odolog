@@ -467,7 +467,7 @@ private struct ReminderSection: View {
             Text("알림")
         } footer: {
             VStack(alignment: .leading) {
-                Text("날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에\u{00A0}알립니다.\n주행거리로 정한 정비는 앱에서\u{00A0}확인하세요.")
+                Text("정비 예정일과 일정 마감일의 일주일 전, 당일 오전 9시에\u{00A0}알립니다.\n주행거리로 정한 정비는 평소 주행으로 짐작한 날에\u{00A0}알립니다.")
                 if denied {
                     Text("알림이 꺼져 있습니다.\n설정 앱에서 오도로그 알림을 허용해\u{00A0}주세요.")
                         .foregroundStyle(Odo.destructive)

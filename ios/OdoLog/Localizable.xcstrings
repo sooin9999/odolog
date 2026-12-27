@@ -2775,34 +2775,6 @@
         }
       }
     },
-    "금액은 0보다 큰 숫자로 적어 주세요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter an amount greater than 0."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "金額は0より大きい数字で入力してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "금액은 0보다 큰 숫자로 적어 주세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请填写大于 0 的金额。"
-          }
-        }
-      }
-    },
     "금액을 숫자로 적어 주세요." : {
       "localizations" : {
         "en" : {
@@ -3555,34 +3527,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按日期循环的事项"
-          }
-        }
-      }
-    },
-    "날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다.\n주행거리로 정한 정비는 앱에서 확인하세요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You'll be notified at 9 AM a week before and on the due date of date-based services.\nCheck mileage-based services in the app."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日付で決まる整備は、予定日の1週間前と当日の午前9時にお知らせします。\n走行距離で決まる整備はアプリで確認してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "날짜로 정한 정비의 예정일 일주일 전과 당일 오전 9시에 알립니다.\n주행거리로 정한 정비는 앱에서 확인하세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按日期计算的保养会在到期前一周和到期当天上午9点提醒。\n按里程计算的保养请在应用中查看。"
           }
         }
       }
@@ -15208,34 +15152,6 @@
         }
       }
     },
-    "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건, 일정 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Added %@ vehicles, %@ services, %@ fill-ups, %@ expenses and %@ deadlines.\nSkipped %@ records you already had."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "車両%@台、整備%@件、給油%@件、支出%@件、予定%@件を追加しました。\n既にあった記録%@件はスキップしました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건, 일정 %@건을 더했습니다.\n이미 있던 기록 %@건은 건너뛰었습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已添加 %@ 辆车、%@ 条保养、%@ 条加油、%@ 条支出、%@ 条日程记录。\n跳过了已有的 %@ 条记录。"
-          }
-        }
-      }
-    },
     "차량 공유 초대" : {
       "localizations" : {
         "en" : {
@@ -20469,6 +20385,762 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "记录%@"
+          }
+        }
+      }
+    },
+    "주행거리가 차량에 기록된 값(%@) 그대로입니다.\n충전할 때 계기판 숫자로 고치지 않으면 이번 구간 전비가 실제와 달라집니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The odometer is still the vehicle’s saved value (%@).\nIf it isn’t what the dashboard showed when you charged, this stretch’s efficiency will be off."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走行距離が車両に記録された値（%@）のままです。\n充電時のメーターの数字に直さないと、この区間の電費が実際と変わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주행거리가 차량에 기록된 값(%@) 그대로입니다.\n충전할 때 계기판 숫자로 고치지 않으면 이번 구간 전비가 실제와 달라집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里程仍是车辆记录的值（%@）。\n如果不改成充电时仪表上的数字，本区间的电耗会与实际不符。"
+          }
+        }
+      }
+    },
+    "주행거리가 차량에 기록된 값(%@) 그대로입니다.\n주유할 때 계기판 숫자로 고치지 않으면 이번 구간 연비가 실제와 달라집니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The odometer is still the vehicle’s saved value (%@).\nIf it isn’t what the dashboard showed at the pump, this stretch’s fuel economy will be off."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走行距離が車両に記録された値(%@)のままです。\n給油時のメーターの数字に直さないと、今回の区間の燃費が実際と違ってしまいます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주행거리가 차량에 기록된 값(%@) 그대로입니다.\n주유할 때 계기판 숫자로 고치지 않으면 이번 구간 연비가 실제와 달라집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里程仍是车辆记录的值(%@)。\n如果不改成加油时仪表盘上的数字，本区间的油耗会与实际不符。"
+          }
+        }
+      }
+    },
+    "충전량이 비어 있어 이번 구간의 전비를 계산할 수 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No energy entered, so this stretch gets no efficiency."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電量が空欄のため、この区間の電費を計算できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전량이 비어 있어 이번 구간의 전비를 계산할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电量为空，无法计算本区间的电耗。"
+          }
+        }
+      }
+    },
+    "주유량이 비어 있어 이번 구간의 연비를 계산할 수 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fuel amount is empty, so this stretch won’t get a fuel economy."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給油量が空欄のため、今回の区間の燃費を計算できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주유량이 비어 있어 이번 구간의 연비를 계산할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加油量为空，无法计算本区间的油耗。"
+          }
+        }
+      }
+    },
+    "결제 금액이 비어 있어 충전비 합계와 단가에서 빠집니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No amount paid, so it’s left out of charging costs and price per kWh."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払金額が空欄のため、充電費の合計と単価から外れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제 금액이 비어 있어 충전비 합계와 단가에서 빠집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支付金额为空，不计入充电总花费和单价。"
+          }
+        }
+      }
+    },
+    "결제 금액이 비어 있어 유류비 합계와 단가에서 빠집니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount paid is empty, so it won’t count toward spending or unit price."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払金額が空欄のため、燃料費の合計と単価から外れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제 금액이 비어 있어 유류비 합계와 단가에서 빠집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支付金额为空，不计入燃油费合计和单价。"
+          }
+        }
+      }
+    },
+    "가득 채우지 않음 · 다음 가득 주유부터 계산" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a full tank · calculated from the next full tank"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "満タンではない · 次の満タン給油から計算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가득 채우지 않음 · 다음 가득 주유부터 계산"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未加满 · 从下次加满开始计算"
+          }
+        }
+      }
+    },
+    "완충하지 않음 · 다음 완충부터 계산" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a full charge · calculated from the next full charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "満充電ではない · 次の満充電から計算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완충하지 않음 · 다음 완충부터 계산"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未充满 · 从下次充满开始计算"
+          }
+        }
+      }
+    },
+    "가득 채우지 않음 · 주유량은 직전 기록 연비에 합산" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a full tank · fuel counted in the previous fill-up’s economy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "満タンではない · 給油量は直前の記録の燃費に合算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가득 채우지 않음 · 주유량은 직전 기록 연비에 합산"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未加满 · 加油量计入上一条记录的油耗"
+          }
+        }
+      }
+    },
+    "완충하지 않음 · 충전량은 직전 기록 전비에 합산" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a full charge · energy counted with the previous record"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "満充電ではない · 充電量は直前の記録の電費に合算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완충하지 않음 · 충전량은 직전 기록 전비에 합산"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未充满 · 充电量计入上一条记录的电耗"
+          }
+        }
+      }
+    },
+    "가득 채우지 않음 · 연비 계산 안 됨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a full tank · no fuel economy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "満タンではない · 燃費は計算されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가득 채우지 않음 · 연비 계산 안 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未加满 · 未计算油耗"
+          }
+        }
+      }
+    },
+    "완충하지 않음 · 전비 계산 안 됨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a full charge · no efficiency"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "満充電ではない · 電費は計算されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완충하지 않음 · 전비 계산 안 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未充满 · 无法计算电耗"
+          }
+        }
+      }
+    },
+    "주유량 없음 · 연비 계산 안 됨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fuel amount · no fuel economy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給油量なし · 燃費は計算されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주유량 없음 · 연비 계산 안 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无加油量 · 未计算油耗"
+          }
+        }
+      }
+    },
+    "충전량 없음 · 전비 계산 안 됨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No energy entered · no efficiency"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電量なし · 電費は計算されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전량 없음 · 전비 계산 안 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无充电量 · 无法计算电耗"
+          }
+        }
+      }
+    },
+    "기준 기록 · 다음 주유부터 계산" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baseline · calculated from the next fill-up"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準の記録 · 次の給油から計算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준 기록 · 다음 주유부터 계산"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基准记录 · 从下次加油开始计算"
+          }
+        }
+      }
+    },
+    "기준 기록 · 다음 충전부터 계산" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting record · calculated from the next charge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準の記録 · 次の充電から計算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준 기록 · 다음 충전부터 계산"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基准记录 · 从下次充电开始计算"
+          }
+        }
+      }
+    },
+    "직전 기록과 같은 주행거리 · 주유량은 직전 기록 연비에 합산" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same odometer as the previous fill-up · fuel counted in its economy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直前の記録と同じ走行距離 · 給油量は直前の記録の燃費に合算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직전 기록과 같은 주행거리 · 주유량은 직전 기록 연비에 합산"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与上一条记录里程相同 · 加油量计入上一条记录的油耗"
+          }
+        }
+      }
+    },
+    "직전 충전과 같은 주행거리 · 충전량은 직전 기록 전비에 합산" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same odometer as the previous charge · energy counted with it"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直前の充電と同じ走行距離 · 充電量は直前の記録の電費に合算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직전 충전과 같은 주행거리 · 충전량은 직전 기록 전비에 합산"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与上次充电里程相同 · 充电量计入上一条记录的电耗"
+          }
+        }
+      }
+    },
+    "직전 기록과 같은 주행거리 · 연비 계산 안 됨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same odometer as the previous fill-up · no fuel economy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直前の記録と同じ走行距離 · 燃費は計算されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직전 기록과 같은 주행거리 · 연비 계산 안 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与上一条记录里程相同 · 未计算油耗"
+          }
+        }
+      }
+    },
+    "직전 충전과 같은 주행거리 · 전비 계산 안 됨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same odometer as the previous charge · no efficiency"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直前の充電と同じ走行距離 · 電費は計算されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직전 충전과 같은 주행거리 · 전비 계산 안 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与上次充电里程相同 · 无法计算电耗"
+          }
+        }
+      }
+    },
+    "오늘 주행거리를 지웠습니다.\n그날 계기판 숫자를 모르면 비워 두세요.\n그러면 다음 정비는 날짜로만 계산합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleared today’s reading.\nIf you don’t know the odometer from that day, leave it empty.\nThe next service is then worked out by date only."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の走行距離を消しました。\nその日のメーターの数字が分からなければ空欄のままで。\nその場合、次回整備は日付だけで計算します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 주행거리를 지웠습니다.\n그날 계기판 숫자를 모르면 비워 두세요.\n그러면 다음 정비는 날짜로만 계산합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已清除今天的里程。\n如果不知道当天仪表盘的数字，请留空。\n这样下次保养只按日期计算。"
+          }
+        }
+      }
+    },
+    "정비 예정일과 일정 마감일의 일주일 전, 당일 오전 9시에 알립니다.\n주행거리로 정한 정비는 평소 주행으로 짐작한 날에 알립니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll be notified at 9 AM a week before and on the day of each service or deadline.\nMileage-based services use a date estimated from your usual driving."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整備の予定日と予定の期限の1週間前と当日の午前9時にお知らせします。\n走行距離で決まる整備は、普段の走行から予想した日にお知らせします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정비 예정일과 일정 마감일의 일주일 전, 당일 오전 9시에 알립니다.\n주행거리로 정한 정비는 평소 주행으로 짐작한 날에 알립니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保养预计日和日程到期日的前一周及当天上午9点提醒。\n按里程计算的保养会在根据平时行驶估算的日期提醒。"
+          }
+        }
+      }
+    },
+    "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건, 일정 %@건을 더했습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added %@ vehicles, %@ services, %@ fill-ups, %@ expenses and %@ deadlines."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車両%@台、整備%@件、給油%@件、支出%@件、予定%@件を追加しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차량 %@대, 정비 %@건, 주유 %@건, 지출 %@건, 일정 %@건을 더했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加 %@ 辆车、%@ 条保养、%@ 条加油、%@ 条支出、%@ 条日程记录。"
+          }
+        }
+      }
+    },
+    "이미 있던 차량 %@대에는 새 차를 만들지 않고 그 차에 더했습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicles you already had that were added to instead of duplicated: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでにあった車両%@台には新しい車を作らず、その車に追加しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 있던 차량 %@대에는 새 차를 만들지 않고 그 차에 더했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有的 %@ 辆车没有新建，而是把记录加到了原来的车上。"
+          }
+        }
+      }
+    },
+    "새로 넣을 기록이 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing new to add."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しく取り込む記録はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로 넣을 기록이 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有新的记录可导入。"
+          }
+        }
+      }
+    },
+    "차량별 정비 주기 %@개를 되살렸습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom service intervals restored: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車両ごとの整備周期%@件を復元しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차량별 정비 주기 %@개를 되살렸습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已恢复 %@ 个车辆保养周期。"
+          }
+        }
+      }
+    },
+    "이미 있던 기록 %@건은 건너뛰었습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records you already had, skipped: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既にあった記録%@件はスキップしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 있던 기록 %@건은 건너뛰었습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过了已有的 %@ 条记录。"
           }
         }
       }

@@ -20,6 +20,8 @@ struct MaintenanceFormView: View {
     @State private var cost = ""
     @State private var memo = ""
     @State private var initialOdometer = ""
+    /// 지난 날짜를 골라 미리 채운 주행거리를 비웠는지. 오늘로 돌아오면 되살림
+    @State private var odometerAutoCleared = false
     @State private var initialCost = ""
     @State private var filled = false
     @State private var saving = false
@@ -56,7 +58,11 @@ struct MaintenanceFormView: View {
                     NumberField(title: "그때 주행거리", text: $odometer, unit: f.units.distanceUnit, prompt: String(localized: "모름", bundle: .app))
                     NumberField(title: "비용", text: $cost, unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름", bundle: .app))
                 } footer: {
-                    Text("모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만\u{00A0}계산합니다.")
+                    if odometerAutoCleared {
+                        Text("오늘 주행거리를\u{00A0}지웠습니다.\n그날 계기판 숫자를 모르면 비워\u{00A0}두세요.\n그러면 다음 정비는 날짜로만\u{00A0}계산합니다.")
+                    } else {
+                        Text("모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만\u{00A0}계산합니다.")
+                    }
                 }
 
                 Section("메모") {
@@ -99,6 +105,11 @@ struct MaintenanceFormView: View {
             }
             .odometerJumpConfirm($pendingJump) { save(jumpConfirmed: true) }
             .onAppear(perform: fill)
+            .onChange(of: date) { clearOdometerForPastDate() }
+            // 직접 적었으면 안내를 거두고, 오늘로 돌아와도 건드리지 않음
+            .onChange(of: odometer) { _, next in
+                if !next.isEmpty { odometerAutoCleared = false }
+            }
             // 못 읽어도 기본 종류로는 적을 수 있어 오류를 띄우지 않음
             .task {
                 customTypes = (try? await ServiceTypesAPI.list(vehicleId: vehicle.id)) ?? []
@@ -137,6 +148,18 @@ struct MaintenanceFormView: View {
         }
         initialOdometer = odometer
         initialCost = cost
+    }
+
+    /// 새 기록에 미리 채운 주행거리는 오늘 값. 다른 날짜면 그때 값을 모르므로 손대지 않은 칸만 비움(웹과 같은 규칙)
+    private func clearOdometerForPastDate() {
+        guard record == nil else { return }
+        let isToday = DateOnly.string(from: date, timeZone: f.timeZone) == f.todayString
+        if !isToday, odometer == initialOdometer {
+            odometer = ""
+            odometerAutoCleared = true
+        } else if isToday, odometerAutoCleared, odometer.isEmpty {
+            odometer = initialOdometer
+        }
     }
 
     /// 칸 → km. 손대지 않았으면 저장값 그대로

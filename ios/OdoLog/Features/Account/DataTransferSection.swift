@@ -66,6 +66,27 @@ struct DataTransferSection: View {
         }
     }
 
+    /// 넣은 것·합친 차·되살린 주기·건너뛴 것. 없는 것은 줄째 뺌
+    private func summary(of r: AccountRestoreResult) -> String {
+        var lines: [String] = []
+        let added = r.addedVehicles + r.addedMaintenanceRecords + r.addedFuelRecords + r.addedExpenses + (r.addedRenewals ?? 0)
+        if added > 0 {
+            lines.append(String(localized: "차량 \(f.count(r.addedVehicles))대, 정비 \(f.count(r.addedMaintenanceRecords))건, 주유 \(f.count(r.addedFuelRecords))건, 지출 \(f.count(r.addedExpenses))건, 일정 \(f.count(r.addedRenewals ?? 0))건을\u{00A0}더했습니다.", bundle: .app))
+            if r.mergedVehicles > 0 {
+                lines.append(String(localized: "이미 있던 차량 \(f.count(r.mergedVehicles))대에는 새 차를 만들지 않고 그 차에\u{00A0}더했습니다.", bundle: .app))
+            }
+        } else {
+            lines.append(String(localized: "새로 넣을 기록이\u{00A0}없습니다.", bundle: .app))
+        }
+        if r.addedServiceIntervals > 0 {
+            lines.append(String(localized: "차량별 정비 주기 \(f.count(r.addedServiceIntervals))개를\u{00A0}되살렸습니다.", bundle: .app))
+        }
+        if r.skippedRecords > 0 {
+            lines.append(String(localized: "이미 있던 기록 \(f.count(r.skippedRecords))건은\u{00A0}건너뛰었습니다.", bundle: .app))
+        }
+        return lines.joined(separator: "\n")
+    }
+
     private func restore(from url: URL) {
         message = nil
         errorMessage = nil
@@ -100,7 +121,7 @@ struct DataTransferSection: View {
             defer { importing = false }
             do throws(APIError) {
                 let r = try await AccountAPI.restore(payload)
-                message = String(localized: "차량 \(f.count(r.addedVehicles))대, 정비 \(f.count(r.addedMaintenanceRecords))건, 주유 \(f.count(r.addedFuelRecords))건, 지출 \(f.count(r.addedExpenses))건, 일정 \(f.count(r.addedRenewals ?? 0))건을\u{00A0}더했습니다.\n이미 있던 기록 \(f.count(r.skippedRecords))건은\u{00A0}건너뛰었습니다.", bundle: .app)
+                message = summary(of: r)
             } catch {
                 errorMessage = error.displayMessage
             }

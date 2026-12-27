@@ -21,7 +21,7 @@ struct NextServiceCard: View {
                 RowList(data: services) { service in
                     // 만든 종류의 주기는 내 정보에서(모든 차 공통). 차량별 덮어쓰기 없음
                     if service.customTypeId == nil, let editInterval {
-                        Button { editInterval(service) } label: { NextServiceRow(service: service) }
+                        Button { editInterval(service) } label: { NextServiceRow(service: service, editable: true) }
                             .buttonStyle(.row)
                     } else {
                         NextServiceRow(service: service)
@@ -35,6 +35,8 @@ struct NextServiceCard: View {
 /// 다음 정비 한 줄. 판정(지남·곧)은 서버 NextService
 struct NextServiceRow: View {
     let service: NextServiceResponse
+    /// 누르면 주기를 바꿈. 만든 종류와 공유받은 차는 아님
+    var editable = false
     @Environment(\.formatter) private var f
 
     var body: some View {
@@ -73,7 +75,7 @@ struct NextServiceRow: View {
             }
             .monospacedDigit()
             Spacer(minLength: 8)
-            if service.customTypeId == nil {
+            if editable {
                 Image(systemName: "slider.horizontal.3")
                     .font(.footnote)
                     .foregroundStyle(Odo.foreground)
@@ -81,7 +83,7 @@ struct NextServiceRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint(service.customTypeId == nil ? Text("정비 주기 바꾸기") : Text("주기는 내 정보의 내 정비 종류에서\u{00A0}바꿉니다."))
+        .accessibilityHint(editable ? Text("정비 주기 바꾸기") : service.customTypeId == nil ? Text(verbatim: "") : Text("주기는 내 정보의 내 정비 종류에서\u{00A0}바꿉니다."))
     }
 
     private var next: String {

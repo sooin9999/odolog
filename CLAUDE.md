@@ -692,6 +692,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   **약관·개인정보처리방침은 앱에 본문을 두지 않고 웹 `/terms`·`/privacy` 를 연다**(`Shared/UI/LegalLinks` — 내 정보 맨 아래·가입 화면). 본문이 두 벌이면 한쪽만 고친다
 - 세션 만료 401 은 `APIClient.onUnauthorized` → `AuthStore` 가 로그인 화면으로(웹 `client.ts` 와 같은 제외 목록). 화면을 떠나 취소된 요청은 `APIError.cancelled` 라 오류로 안 보인다
 - **손대지 않은 칸은 저장값을 그대로 보낸다**(규칙 17) — 폼마다 처음 문자열을 들고 있다가 같으면 km·금액 원값
+- **폼의 규칙은 웹과 같다** — 새 정비의 날짜를 과거로 바꾸면 손대지 않은 주행거리를 비우고, 주유는 안 고친 주행거리·빈 양·빈 금액을 저장 전에 묻고(`FuelFormView.warnings`), 연비가 없는 이유는 `litersUse`·`efficiencyGap` 으로 웹 `FuelSection` 과 같은 순서로 고른다(`FuelRow.missingReason`). 한쪽을 바꾸면 둘 다
 - 주행거리 급증(3배 이상이면서 1만km 이상)은 저장 전에 묻는다 — `OdometerCheck`(웹 `odometer.ts` 의 사본)와 `.odometerJumpConfirm`. 주행거리 갱신·정비·주유·빠른 정비 넷이 쓴다
 - **사전 점검**: 명령줄 빌드(`xcodebuild`)는 새 문구를 `Localizable.xcstrings` 에 넣지 않는다. 문구를 더하면 사전에 네 언어를 직접 넣고, 한글 리터럴이 전부 키로 있는지 대조한다(키는 `\(…)` 가 `%@`, 정수는 `%lld`)
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400

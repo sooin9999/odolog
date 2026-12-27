@@ -96,7 +96,7 @@ enum ServiceReminders {
                     guard let fire = calendar.date(from: parts), fire > now else { continue }
 
                     let request = UNNotificationRequest(
-                        identifier: "\(prefix)\(vehicle.id).\(next.type).\(kind.rawValue)",
+                        identifier: "\(prefix)\(vehicle.id).\(next.id).\(kind.rawValue)",
                         content: content(for: next, vehicle: vehicle, kind: kind, estimated: estimated),
                         trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
                     )

@@ -24,7 +24,8 @@ struct FuelFormView: View {
     @State private var filled = false
     @State private var saving = false
     @State private var errorMessage: String?
-    @State private var pendingJump: OdometerJump?
+    /// 저장 전에 한 번 묻는 문장들. 급증도 여기에 함께
+    @State private var warning: String?
 
     private var currency: String {
         if let record, record.totalCost != nil { return record.currency }
@@ -121,7 +122,15 @@ struct FuelFormView: View {
                     Button("저장") { save() }.disabled(saving)
                 }
             }
-            .odometerJumpConfirm($pendingJump) { save(jumpConfirmed: true) }
+            .alert("이대로 저장할까요?", isPresented: Binding(presenting: $warning)) {
+                Button("저장") {
+                    warning = nil
+                    save(confirmed: true)
+                }
+                Button("취소", role: .cancel) { warning = nil }
+            } message: {
+                Text(warning ?? "")
+            }
             .onAppear(perform: fill)
         }
     }
@@ -149,7 +158,35 @@ struct FuelFormView: View {
         initial = (odometer, liters, cost)
     }
 
-    private func save(jumpConfirmed: Bool = false) {
+    /// 저장 전에 알릴 것(웹 FuelForm 과 같은 넷). 막지 않고 한 번에 물음
+    private func warnings(km: Int, amount: Double?, cost: Int?) -> [String] {
+        var list: [String] = []
+        // 미리 채운 값을 안 고친 실수 의심
+        if record == nil, km == vehicle.odometer {
+            let current = f.distance(vehicle.odometer)
+            list.append(isCharge
+                ? String(localized: "주행거리가 차량에 기록된 값(\(current)) 그대로입니다.\n충전할 때 계기판 숫자로 고치지 않으면 이번 구간 전비가 실제와\u{00A0}달라집니다.", bundle: .app)
+                : String(localized: "주행거리가 차량에 기록된 값(\(current)) 그대로입니다.\n주유할 때 계기판 숫자로 고치지 않으면 이번 구간 연비가 실제와\u{00A0}달라집니다.", bundle: .app))
+        }
+        // 수정에서는 이번에 새로 비운 칸만
+        if amount == nil, record == nil || record?.amount != nil {
+            list.append(isCharge
+                ? String(localized: "충전량이 비어 있어 이번 구간의 전비를 계산할 수\u{00A0}없습니다.", bundle: .app)
+                : String(localized: "주유량이 비어 있어 이번 구간의 연비를 계산할 수\u{00A0}없습니다.", bundle: .app))
+        }
+        if cost == nil, record == nil || record?.totalCost != nil {
+            list.append(isCharge
+                ? String(localized: "결제 금액이 비어 있어 충전비 합계와 단가에서\u{00A0}빠집니다.", bundle: .app)
+                : String(localized: "결제 금액이 비어 있어 유류비 합계와 단가에서\u{00A0}빠집니다.", bundle: .app))
+        }
+        // 급증은 되돌리기 어려움. 정정으로만 복구
+        if OdometerCheck.looksBigJump(km, base: vehicle.odometer) {
+            list.append(String(localized: "주행거리가 \(f.distance(vehicle.odometer)) 에서 \(f.distance(km)) 로 크게\u{00A0}뜁니다.\n자릿수가 틀리면 차량 주행거리가 그 값에\u{00A0}묶입니다.", bundle: .app))
+        }
+        return list
+    }
+
+    private func save(confirmed: Bool = false) {
         errorMessage = nil
 
         // 손대지 않은 칸은 저장값 그대로(단위 왕복 오차 방지)
@@ -192,8 +229,8 @@ struct FuelFormView: View {
         if cost == initial.cost, let record {
             costValue = record.totalCost
         } else if !cost.trimmed.isEmpty {
-            guard let value = NumberInput.parse(cost), value > 0 else {
-                errorMessage = String(localized: "금액은 0보다 큰 숫자로 적어\u{00A0}주세요.", bundle: .app)
+            guard let value = NumberInput.parse(cost), value >= 0 else {
+                errorMessage = String(localized: "금액을 숫자로 적어\u{00A0}주세요.", bundle: .app)
                 return
             }
             costValue = Money.toMinor(value, currency)
@@ -203,8 +240,9 @@ struct FuelFormView: View {
             }
         }
 
-        if !jumpConfirmed, OdometerCheck.looksBigJump(km, base: vehicle.odometer) {
-            pendingJump = OdometerJump(from: vehicle.odometer, to: km)
+        let warnings = warnings(km: km, amount: litersValue, cost: costValue)
+        if !confirmed, !warnings.isEmpty {
+            warning = warnings.joined(separator: "\n\n")
             return
         }
         let day = DateOnly.string(from: date, timeZone: f.timeZone)
@@ -262,6 +300,8 @@ struct FuelFormView: View {
 struct FuelRow: View {
     let record: FuelRecordResponse
     var photoCount = 0
+    /// 그 에너지의 첫 기록. 연비의 출발점이라 이유가 다름
+    var isFirst = false
     @Environment(\.formatter) private var f
 
     var body: some View {
@@ -324,29 +364,79 @@ struct FuelRow: View {
         return parts.joined(separator: " · ")
     }
 
-    private var notes: [String] {
-        var list: [String] = []
+    /// 연비가 없는 이유. 판정은 서버, 순서는 웹 FuelSection 과 같음
+    private var missingReason: String? {
+        guard record.efficiency == nil else { return nil }
         let charge = record.isCharge
         if !record.fullTank {
-            list.append(charge
-                ? String(localized: "완충하지 않음 · 다음 완충의 전비에 합산", bundle: .app)
-                : String(localized: "가득 채우지 않음 · 다음 가득 주유의 연비에 합산", bundle: .app))
+            if record.resetPoint {
+                return charge
+                    ? String(localized: "완충하지 않음 · 다음 완충부터 계산", bundle: .app)
+                    : String(localized: "가득 채우지 않음 · 다음 가득 주유부터 계산", bundle: .app)
+            }
+            // 덜 채운 양이 실제로 들어간 구간. 끊긴 구간의 양은 어디에도 안 들어감
+            switch record.litersUse {
+            case "NEXT":
+                return charge
+                    ? String(localized: "완충하지 않음 · 다음 완충의 전비에 합산", bundle: .app)
+                    : String(localized: "가득 채우지 않음 · 다음 가득 주유의 연비에 합산", bundle: .app)
+            case "PREVIOUS":
+                return charge
+                    ? String(localized: "완충하지 않음 · 충전량은 직전 기록 전비에 합산", bundle: .app)
+                    : String(localized: "가득 채우지 않음 · 주유량은 직전 기록 연비에 합산", bundle: .app)
+            default:
+                return charge
+                    ? String(localized: "완충하지 않음 · 전비 계산 안 됨", bundle: .app)
+                    : String(localized: "가득 채우지 않음 · 연비 계산 안 됨", bundle: .app)
+            }
         }
-        switch record.efficiencyGap {
-        case "START_NOT_FULL":
-            list.append(charge
-                ? String(localized: "앞 충전을 완충했는지 몰라 · 전비 계산 안 됨", bundle: .app)
-                : String(localized: "앞 주유를 가득 채웠는지 몰라 · 연비 계산 안 됨", bundle: .app))
-        case "LITERS_UNKNOWN":
-            list.append(charge
+        if record.distance != nil, record.amount == nil {
+            return charge
+                ? String(localized: "충전량 없음 · 전비 계산 안 됨", bundle: .app)
+                : String(localized: "주유량 없음 · 연비 계산 안 됨", bundle: .app)
+        }
+        if record.resetPoint || isFirst {
+            return charge
+                ? String(localized: "기준 기록 · 다음 충전부터 계산", bundle: .app)
+                : String(localized: "기준 기록 · 다음 주유부터 계산", bundle: .app)
+        }
+        if record.efficiencyGap == "LITERS_UNKNOWN" {
+            return charge
                 ? String(localized: "구간에 충전량을 모르는 기록이 있어 · 전비 계산 안 됨", bundle: .app)
-                : String(localized: "구간에 주유량을 모르는 기록이 있어 · 연비 계산 안 됨", bundle: .app))
-        default:
-            break
+                : String(localized: "구간에 주유량을 모르는 기록이 있어 · 연비 계산 안 됨", bundle: .app)
         }
+        if record.distance != nil || record.efficiencyGap != nil {
+            return charge
+                ? String(localized: "앞 충전을 완충했는지 몰라 · 전비 계산 안 됨", bundle: .app)
+                : String(localized: "앞 주유를 가득 채웠는지 몰라 · 연비 계산 안 됨", bundle: .app)
+        }
+        if record.litersUse == "PREVIOUS" {
+            return charge
+                ? String(localized: "직전 충전과 같은 주행거리 · 충전량은 직전 기록 전비에 합산", bundle: .app)
+                : String(localized: "직전 기록과 같은 주행거리 · 주유량은 직전 기록 연비에 합산", bundle: .app)
+        }
+        return charge
+            ? String(localized: "직전 충전과 같은 주행거리 · 전비 계산 안 됨", bundle: .app)
+            : String(localized: "직전 기록과 같은 주행거리 · 연비 계산 안 됨", bundle: .app)
+    }
+
+    private var notes: [String] {
+        var list = [missingReason].compactMap { $0 }
         if record.dateBeforePrevious {
             list.append(String(localized: "주행거리는 아래 기록보다 큰데 날짜가 더\u{00A0}이릅니다.\n날짜나 주행거리를 확인해\u{00A0}주세요.", bundle: .app))
         }
         return list
+    }
+}
+
+extension Page<FuelRecordResponse> {
+    /// 남은 쪽이 없고 뒤에 같은 에너지의 기록이 없으면 첫 기록. 플러그인은 주유와 충전이 섞여 있어 따로 봄
+    var firstRecordIds: Set<String> { hasNext ? [] : items.firstOfEachEnergy }
+}
+
+extension [FuelRecordResponse] {
+    /// 주행거리 내림차순 목록에서 에너지마다 맨 뒤의 기록
+    var firstOfEachEnergy: Set<String> {
+        Set([last { $0.isCharge }, last { !$0.isCharge }].compactMap { $0?.id })
     }
 }

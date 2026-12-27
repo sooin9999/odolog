@@ -171,6 +171,36 @@ final class OdoLogUITests: XCTestCase {
         XCTAssertNotEqual(car.screenshot().pngRepresentation, before, "옆으로 끌면 돌아야 함")
         shot("vehicle-turned")
 
+        // 고치지 않은 주행거리와 비운 주유량은 저장 전에 물음. 0원은 적은 값이라 묻지 않음
+        tap(app.buttons["주유 기록하기"].firstMatch, "주유 기록하기")
+        wait(field("결제 금액"), "주유 폼")
+        fill(field("결제 금액"), "0")
+        app.navigationBars.buttons["저장"].tap()
+        let warning = app.alerts.firstMatch
+        wait(warning, "저장 전에 물어야 함")
+        wait(text("그대로입니다", in: warning), "주행거리를 안 고친 것을 알려야 함")
+        XCTAssertTrue(text("주유량이 비어", in: warning).exists, "주유량이 빈 것을 알려야 함")
+        XCTAssertFalse(text("결제 금액이 비어", in: warning).exists, "0원은 빈 칸이 아님")
+        shot("fuel-warning")
+        warning.buttons["취소"].tap()
+        app.navigationBars.buttons["취소"].tap()
+
+        // 지난 날짜의 정비에 오늘 주행거리가 남으면 다음 정비가 늦게 나옴
+        tap(app.buttons["정비 기록하기"].firstMatch, "정비 기록하기")
+        let past = field("그때 주행거리")
+        wait(past, "정비 폼")
+        XCTAssertEqual(past.value as? String, "31000", "오늘이면 지금 주행거리")
+        app.datePickers.firstMatch.tap()
+        let previousMonth = app.buttons.matching(NSPredicate(format: "label IN {'이전 달', '지난달', 'Previous Month'}")).firstMatch
+        wait(previousMonth, "달력의 이전 달")
+        previousMonth.tap()
+        app.datePickers.firstMatch.staticTexts["15"].firstMatch.tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        wait(text("오늘 주행거리를"), "비운 이유를 알려야 함")
+        XCTAssertNotEqual(past.value as? String, "31000", "지난 날짜면 비워야 함")
+        shot("maintenance-past")
+        app.navigationBars.buttons["취소"].tap()
+
         tap(app.buttons["정비 기록하기"].firstMatch, "정비 기록하기")
         wait(app.navigationBars.buttons["저장"], "정비 폼")
         shot("maintenance-form")
@@ -189,6 +219,10 @@ final class OdoLogUITests: XCTestCase {
         app.swipeUp()
         wait(text("12.5"), "500km ÷ 40L")
         shot("fuel-summary")
+        let first = text("기준 기록")
+        raise(first)
+        XCTAssertTrue(first.exists, "첫 주유에는 연비가 없는 이유가 보여야 함")
+        shot("fuel-first")
     }
 
     func test3_주유를_눌러_수정_화면에서_지운다() {

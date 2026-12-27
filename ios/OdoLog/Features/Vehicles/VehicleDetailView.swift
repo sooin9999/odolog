@@ -409,7 +409,8 @@ struct VehicleDetailView: View {
                 .foregroundStyle(Odo.muted)
             } else {
                 RowList(data: detail.fuelRecords.items) { record in
-                    Button { sheet = .editFuel(record) } label: { FuelRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0) }
+                    Button { sheet = .editFuel(record) } label: { FuelRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0,
+                                                                          isFirst: detail.fuelRecords.firstRecordIds.contains(record.id)) }
                         .buttonStyle(.row)
                         .contextMenu {
                             Button("수정", systemImage: "pencil") { sheet = .editFuel(record) }
