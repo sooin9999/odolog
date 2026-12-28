@@ -24,7 +24,7 @@ struct ExpenseFormView: View {
 
     var body: some View {
         NavigationStack {
-            OdoForm {
+            OdoForm(error: errorMessage) {
                 Section {
                     Picker("종류", selection: $category) {
                         ForEach(ExpenseCategory.allCases) { category in
@@ -48,10 +48,6 @@ struct ExpenseFormView: View {
                             .type(.caption)
                             .foregroundStyle(Odo.muted)
                     }
-                }
-
-                if let errorMessage {
-                    Section { FormError(message: errorMessage) }
                 }
 
                 if let record {

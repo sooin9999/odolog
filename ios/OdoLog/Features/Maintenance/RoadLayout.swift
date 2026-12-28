@@ -9,6 +9,8 @@ nonisolated struct RoadItem: Identifiable {
     let overdue: Bool
     let dueSoon: Bool
     let detail: String
+    /// 자리가 모자랄 때의 둘째 줄. 날짜로 곧인 것만(없으면 detail 을 자름)
+    var shortDetail: String?
 }
 
 /// 주행선의 배치. 웹 roadLayout.ts 의 사본(상수가 같은지 roadLayout.test.ts 가 대조)

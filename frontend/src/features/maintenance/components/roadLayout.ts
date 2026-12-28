@@ -30,9 +30,12 @@ function tickStep(value: number) {
   return magnitude * ([1, 2, 5].find((step) => value / magnitude <= step) ?? 10)
 }
 
-/** 글자 폭 어림. 한글·한자는 글자 크기만큼, 라틴 문자·숫자는 그 0.6배 */
+/** 글자 폭 어림. 한글·한자는 글자 크기만큼, 라틴 문자·숫자는 그 0.6배, 공백·쉼표는 0.3배 */
 export function textWidth(text: string, size: number) {
-  return [...text].reduce((sum, char) => sum + (char.codePointAt(0)! > 0x2e7f || /[ᄀ-ᇿ]/.test(char) ? size : size * 0.6), 0)
+  return [...text].reduce((sum, char) => {
+    if (char.codePointAt(0)! > 0x2e7f || /[ᄀ-ᇿ]/.test(char)) return sum + size
+    return sum + size * (/[\s,.·]/.test(char) ? 0.3 : 0.6)
+  }, 0)
 }
 
 /**

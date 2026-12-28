@@ -112,17 +112,14 @@ struct IntervalSheet: View {
 
     var body: some View {
         NavigationStack {
-            OdoForm {
+            OdoForm(error: errorMessage) {
                 Section {
                     NumberField(title: "거리", text: $km, unit: f.units.distanceUnit, prompt: service.defaultIntervalKm.map { NumberInput.text(Units.fromKm(Double($0), f.units), digits: 0) } ?? "—")
                     NumberField(title: "기간", text: $months, unit: String(localized: "개월", bundle: .app), prompt: service.defaultIntervalMonths.map(String.init) ?? "—")
                 } header: {
                     Text(ServiceType.name(of: service.type))
                 } footer: {
-                    VStack(alignment: .leading) {
-                        Text("비워 두면 기본 주기를\u{00A0}씁니다.\n둘 중 먼저 닿는 쪽이\u{00A0}기준입니다.")
-                        FormError(message: errorMessage)
-                    }
+                    Text("비워 두면 기본 주기를\u{00A0}씁니다.\n둘 중 먼저 닿는 쪽이\u{00A0}기준입니다.")
                 }
 
                 if service.customized {

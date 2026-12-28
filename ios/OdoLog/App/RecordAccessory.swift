@@ -79,5 +79,7 @@ private extension View {
             .foregroundStyle(Odo.strong)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
+            // 높이는 시스템이 정함(탭 막대처럼 고정). 더 크면 위아래가 잘림
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }

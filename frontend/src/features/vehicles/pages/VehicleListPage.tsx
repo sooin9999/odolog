@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/base/button'
 import { PaintChip } from '@/shared/ui/paint-chip'
 import { Companion } from '@/shared/ui/companion'
 import { useCompanionLook } from '@/shared/ui/companion-look'
-import { GaugeMark } from '@/shared/ui/mark'
+import { CarMark } from '@/shared/ui/mark'
 import { Pagination } from '@/shared/ui/pagination'
 import { Page } from '@/shared/ui/layout/page'
 import { ErrorText, Skeleton } from '@/shared/ui/state'
@@ -180,7 +180,7 @@ function EmptyGarage() {
   return (
     // 위 괘선은 머리말 기준선이 대신. 둘이면 두 줄로 겹쳐 보임
     <div className="flex flex-col items-center gap-7 border-b border-border px-5 py-20 text-center sm:gap-8 sm:px-8 sm:py-32">
-      {hidden ? <GaugeMark className="size-10 text-muted-foreground" /> : <Companion mood="awake" size={96} />}
+      {hidden ? <CarMark className="size-10 text-muted-foreground" /> : <Companion mood="awake" size={96} />}
 
       <div className="flex max-w-sm flex-col gap-2">
         <p className="text-section text-strong">{t.vehicles.list.emptyTitle}</p>

@@ -44,7 +44,7 @@ struct FuelFormView: View {
 
     var body: some View {
         NavigationStack {
-            OdoForm {
+            OdoForm(error: errorMessage) {
                 // 플러그인의 새 기록만 고름. 고친 기록은 양의 단위가 뒤바뀌어 못 바꿈
                 if record == nil, vehicle.isPlugIn {
                     Section {
@@ -93,10 +93,6 @@ struct FuelFormView: View {
                             .type(.caption)
                             .foregroundStyle(Odo.muted)
                     }
-                }
-
-                if let errorMessage {
-                    Section { FormError(message: errorMessage) }
                 }
 
                 if let record {

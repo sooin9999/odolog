@@ -34,7 +34,7 @@ struct VehicleFormView: View {
 
     var body: some View {
         NavigationStack {
-            OdoForm {
+            OdoForm(error: errorMessage) {
                 Section {
                     NamedTextField(title: "차량 번호", text: $plate, prompt: "예: 12가 3456")
                         .textInputAutocapitalization(.characters)
@@ -83,10 +83,6 @@ struct VehicleFormView: View {
                     } footer: {
                         Text("타던 차라면 계기판에 적힌 값을 그대로\u{00A0}넣으세요.\n0부터 시작하지 않아도\u{00A0}됩니다.")
                     }
-                }
-
-                if let errorMessage {
-                    Section { FormError(message: errorMessage) }
                 }
             }
             .navigationTitle(original == nil ? "차량 등록" : "차량 정보 수정")
@@ -332,14 +328,11 @@ struct OdometerSheet: View {
 
     var body: some View {
         NavigationStack {
-            OdoForm {
+            OdoForm(error: errorMessage) {
                 Section {
                     NumberField(title: "계기판 주행거리", text: $text, unit: f.units.distanceUnit)
                 } footer: {
-                    VStack(alignment: .leading) {
-                        Text("지금 값: \(f.distance(vehicle.odometer))")
-                        FormError(message: errorMessage)
-                    }
+                    Text("지금 값: \(f.distance(vehicle.odometer))")
                 }
             }
             .navigationTitle("주행거리 갱신")

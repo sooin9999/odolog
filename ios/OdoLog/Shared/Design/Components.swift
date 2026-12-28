@@ -269,6 +269,8 @@ struct HeroNumber: View {
     let text: String
     var unit: String?
     var size: CGFloat = 40
+    /// km/L·kWh 처럼 대소문자가 뜻인 단위는 끔
+    var uppercaseUnit = true
 
     @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -287,7 +289,13 @@ struct HeroNumber: View {
                 .contentTransition(reduceMotion ? .identity : .numericText(value: value))
                 .animation(reduceMotion ? nil : Motion.roll(from: previous ?? value, to: value), value: value)
             if let unit {
-                Eyebrow(unit)
+                if uppercaseUnit {
+                    Eyebrow(unit)
+                } else {
+                    Text(unit)
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                }
             }
         }
         .onAppear { previous = value }
@@ -682,6 +690,7 @@ struct Tag: View {
     let text: String
     var emphasized = false
     var symbol: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 3) {
@@ -696,12 +705,15 @@ struct Tag: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 2)
         .overlay(Capsule().strokeBorder(emphasized ? Odo.strong.opacity(0.3) : Odo.borderStrong, lineWidth: 1))
-        .fixedSize()
+        // 아주 큰 글자에서는 줄을 바꿈. 고정하면 표식 하나가 화면 전체를 옆으로 밀어냄
+        .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
     }
 }
 
 /// 설정·입력 폼. 시스템 Form 의 동작은 그대로, 면과 바닥만 토큰으로
 struct OdoForm<Content: View>: View {
+    /// 저장이 막힌 이유. 폼 끝의 줄이면 키보드와 긴 폼에 가려 저장이 안 눌린 것처럼 보임
+    var error: String?
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -713,6 +725,27 @@ struct OdoForm<Content: View>: View {
         .background(Odo.background)
         .toggleStyle(OdoToggleStyle())
         .readableListWidth()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let error { FormErrorBar(message: error) }
+        }
+        .onChange(of: error) { _, message in
+            if let message { AccessibilityNotification.Announcement(message).post() }
+        }
+    }
+}
+
+/// 폼 아래에 붙은 오류 한 줄. 키보드가 있으면 그 바로 위
+private struct FormErrorBar: View {
+    let message: String
+
+    var body: some View {
+        FormError(message: message)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .background(Odo.card)
+            .overlay(alignment: .top) { Hairline() }
     }
 }
 
@@ -732,22 +765,30 @@ struct OdoList<Content: View>: View {
     }
 }
 
-/// 계기판 바늘 마크(웹 GaugeMark). 반원 30% + 바늘
-struct GaugeMark: View {
+/// 앱 아이콘과 같은 자동차 마크(웹 CarMark 와 같은 좌표). 창과 바퀴 둘레는 비워 바탕이 보임
+struct CarMark: View {
     var size: CGFloat = 32
 
     var body: some View {
         Canvas { context, canvas in
-            let scale = canvas.width / 32
-            var arc = Path()
-            arc.addArc(center: CGPoint(x: 16 * scale, y: 20 * scale), radius: 8 * scale,
-                       startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
-            var needle = Path()
-            needle.move(to: CGPoint(x: 16 * scale, y: 20 * scale))
-            needle.addLine(to: CGPoint(x: 21 * scale, y: 13 * scale))
-            let stroke = StrokeStyle(lineWidth: 2.5 * scale, lineCap: .round)
-            context.stroke(arc, with: .color(Odo.strong.opacity(0.3)), style: stroke)
-            context.stroke(needle, with: .color(Odo.strong), style: stroke)
+            // 차가 폭을 꽉 채우게 32 칸 중 가운데 28 칸만
+            context.scaleBy(x: canvas.width / 28, y: canvas.width / 28)
+            context.translateBy(x: -2, y: -3)
+            var body = Path()
+            body.addLines([CGPoint(x: 2, y: 20), CGPoint(x: 2, y: 15), CGPoint(x: 8, y: 13.5), CGPoint(x: 12, y: 8),
+                           CGPoint(x: 20, y: 8), CGPoint(x: 24, y: 13.5), CGPoint(x: 30, y: 15), CGPoint(x: 30, y: 20)])
+            body.closeSubpath()
+            var window = Path()
+            window.addLines([CGPoint(x: 13, y: 10), CGPoint(x: 19, y: 10), CGPoint(x: 22, y: 14), CGPoint(x: 10, y: 14)])
+            window.closeSubpath()
+            let wheels = [9.0, 23.0]
+            func circle(_ x: Double, _ radius: Double) -> Path {
+                Path(ellipseIn: CGRect(x: x - radius, y: 23 - radius, width: radius * 2, height: radius * 2))
+            }
+            var shape = body.subtracting(window)
+            for x in wheels { shape = shape.subtracting(circle(x, 5)) }
+            for x in wheels { shape.addPath(circle(x, 3)) }
+            context.fill(shape, with: .color(Odo.strong))
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

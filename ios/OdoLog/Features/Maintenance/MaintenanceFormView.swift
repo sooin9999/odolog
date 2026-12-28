@@ -37,7 +37,7 @@ struct MaintenanceFormView: View {
 
     var body: some View {
         NavigationStack {
-            OdoForm {
+            OdoForm(error: errorMessage) {
                 Section {
                     Picker("정비 종류", selection: $type) {
                         if type == nil {
@@ -78,10 +78,6 @@ struct MaintenanceFormView: View {
                             .type(.caption)
                             .foregroundStyle(Odo.muted)
                     }
-                }
-
-                if let errorMessage {
-                    Section { FormError(message: errorMessage) }
                 }
 
                 if let record {

@@ -117,6 +117,8 @@ struct VehicleRow: View {
     let vehicle: VehicleResponse
     let showsPaint: Bool
     @Environment(\.formatter) private var f
+    /// 주행거리 숫자. 글자 설정을 따라 단위와 함께 커짐
+    @ScaledMetric(relativeTo: .title2) private var odometerSize: CGFloat = 22
 
     /// 색을 안 고른 차는 빈 고리. 이름의 왼쪽 줄이 행마다 어긋나지 않게
     @ViewBuilder private var paint: some View {
@@ -155,7 +157,7 @@ struct VehicleRow: View {
                     let overdue = vehicle.overdueServiceCount ?? 0
                     let soon = vehicle.dueSoonServiceCount ?? 0
                     if overdue > 0 || soon > 0 {
-                        HStack(spacing: 6) {
+                        AdaptiveStack(spacing: 6) {
                             if overdue > 0 {
                                 Tag(text: String(localized: "정비 \(f.count(overdue))건 지남", bundle: .app), emphasized: true)
                             }
@@ -169,9 +171,11 @@ struct VehicleRow: View {
                 Spacer(minLength: 8)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(f.distanceNumber(vehicle.odometer))
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(.system(size: odometerSize, weight: .semibold))
                         .tracking(-0.33)
                         .foregroundStyle(Odo.strong)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     Text(f.units.distanceUnit)
                         .type(.unit)
                         .foregroundStyle(Odo.muted)

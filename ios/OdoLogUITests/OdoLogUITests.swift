@@ -302,7 +302,16 @@ final class OdoLogUITests: XCTestCase {
         launchLoggedIn()
         openVehicle()
         tap(app.buttons["지출 기록하기"].firstMatch, "지출 기록하기")
-        fill(field("금액"), "12000")
+        // 못 받는 값이면 이유가 키보드에 가리지 않아야 함
+        fill(field("금액"), "99999999999")
+        app.navigationBars.buttons["저장"].tap()
+        let reason = text("금액이 너무 큽니다")
+        wait(reason, "저장이 막힌 이유가 보여야 함")
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "키보드가 떠 있는 채로 봐야 함")
+        XCTAssertLessThanOrEqual(reason.frame.maxY, app.keyboards.firstMatch.frame.minY, "이유가 키보드 위에 있어야 함")
+        shot("form-error")
+        // 이미 고른 칸을 다시 누르면 커서가 앞으로 가서 안 지워짐. 누르지 않고 이어서 지움
+        field("금액").typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 11) + "12000")
         app.navigationBars.buttons["저장"].tap()
         XCTAssertTrue(app.navigationBars["지출 기록"].waitForNonExistence(timeout: 10), "저장하면 닫혀야 함")
 

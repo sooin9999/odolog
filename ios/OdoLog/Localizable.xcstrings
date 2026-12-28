@@ -12188,7 +12188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ services overdue"
+            "value" : "%@ overdue"
           }
         },
         "ja" : {

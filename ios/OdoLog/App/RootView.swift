@@ -177,7 +177,7 @@ struct MainTabView: View {
     var body: some View {
         @Bindable var router = router
         return TabView(selection: $router.tab) {
-            // 홈은 계기판. 앱 아이콘·로그인 화면의 GaugeMark 와 같은 모양
+            // 홈은 계기판. 앱의 마크(자동차)는 차량 탭이 써서
             Tab("홈", systemImage: "gauge.with.dots.needle.67percent", value: .home) {
                 DashboardView()
             }

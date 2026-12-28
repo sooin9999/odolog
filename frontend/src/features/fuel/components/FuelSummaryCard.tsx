@@ -346,7 +346,7 @@ function EfficiencyTrend({
         </div>
       </div>
 
-      {/* 가로축 날짜. 칸이 많으면 맨 끝(최근)부터 한 칸 걸러, 360px 미만은 두 칸 걸러. 이름은 칸이 읽어 주므로 숨김
+      {/* 가로축 날짜. 칸이 많으면 맨 끝(최근)부터 한 칸 걸러, 폰 폭(sm 미만)은 두 칸 걸러. 이름은 칸이 읽어 주므로 숨김
           글자는 자르지 않고 비워 둔 옆 칸으로 넘침 */}
       <div aria-hidden="true" className="flex gap-0.5 pr-16 sm:gap-1">
         {trend.map((point, index) => (
@@ -394,9 +394,9 @@ function Stat({ label, value }: { label: string; value: string }) {
   )
 }
 
-/** 가로축 날짜 칸의 보임. 최근에서 센 순번 기준 - 넓으면 둘에 하나, 360px 미만은 셋에 하나 */
+/** 가로축 날짜 칸의 보임. 최근에서 센 순번 기준 - 넓으면 둘에 하나, 폰 폭은 셋에 하나(한국어 "11. 13." 이 두 칸보다 넓음) */
 function tickVisibility(fromLatest: number) {
-  return [fromLatest % 2 === 1 && 'min-[360px]:invisible', fromLatest % 3 !== 0 && 'max-[359px]:invisible']
+  return [fromLatest % 2 === 1 && 'sm:invisible', fromLatest % 3 !== 0 && 'max-sm:invisible']
     .filter(Boolean)
     .join(' ')
 }

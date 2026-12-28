@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { Link, Outlet } from 'react-router'
 
 import { useI18n } from '@/shared/i18n/I18nContext'
-import { GaugeMark } from '@/shared/ui/mark'
+import { CarMark } from '@/shared/ui/mark'
 
 // 로그인·회원가입 공용 2단 레이아웃
 // 왼쪽 패널은 lg 미만에서 숨김
@@ -13,7 +13,7 @@ export function AuthLayout() {
     <div className="grid grid-cols-1 items-center gap-12 lg:min-h-[32rem] lg:grid-cols-2 lg:gap-16">
       {/* 두 단 사이 세로 괘선 */}
       <div className="hidden flex-col gap-10 lg:flex lg:border-r lg:border-border lg:pr-16">
-        <GaugeMark className="size-9 text-strong" />
+        <CarMark className="size-9 text-strong" />
 
         {/*
           태그라인이라 p. h2 면 목차 순서가 h2 → h1, 폭에 따라 목차 변동

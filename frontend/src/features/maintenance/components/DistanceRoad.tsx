@@ -81,6 +81,11 @@ export function Road({
       overdue: item.overdue,
       dueSoon: item.dueSoon,
       detail: describeDistance(item, i18n),
+      // 자리가 모자랄 때의 둘째 줄. 깃발의 자리가 이미 거리라 날짜만 남김
+      shortDetail:
+        !item.overdue && item.dueSoon && item.remainingKm != null && item.remainingDays != null
+          ? describeRemaining({ overdue: false, remainingDays: item.remainingDays }, i18n)
+          : null,
     }))
   const title = (group: typeof services) =>
     group.length <= 2 ? group.map((service) => service.name).join(' · ') : `${group[0].name} +${group.length - 1}`
@@ -105,7 +110,9 @@ export function Road({
       {/* 같은 내용을 다음 정비·다가오는 정비 카드가 글로 말함. 낭독기에는 그쪽만 */}
       <div ref={ref} aria-hidden="true" className="relative" style={{ height: height + 38 }}>
         {road.flags.map(({ services: group, x, lane, maxWidth }) => {
-          const { key, detail, overdue, dueSoon } = group[0]
+          const { key, detail, shortDetail, overdue, dueSoon } = group[0]
+          // 8 은 깃대와 글자 사이(pl-2)
+          const fits = textWidth(detail, 12) + 8 <= maxWidth
           return (
             // 정비를 적으면 깃발이 새 자리로 옮겨 감. 무엇이 바뀌었는지가 보이게
             <div
@@ -119,7 +126,7 @@ export function Road({
                   {title(group)}
                 </span>
                 <span className={`truncate text-unit leading-tight tabular-nums ${overdue ? 'text-strong' : 'text-muted-foreground'}`}>
-                  {detail}
+                  {fits ? detail : (shortDetail ?? detail)}
                 </span>
               </div>
               {/* 지남은 채운 점, 곧은 진한 고리, 여유는 옅은 고리 */}

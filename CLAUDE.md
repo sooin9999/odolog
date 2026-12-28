@@ -712,6 +712,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   날짜로 정한 정비는 그날 0시를 함께 실어 위젯 타임라인이 스스로 `지남` 으로 바꾼다(서버와 같은 판정). `곧` 은 기준이 서버에만 있어 앱이 다시 써야 바뀐다
   위젯 색(`WidgetColor`)은 `Tokens.swift` 의 사본이라 토큰을 바꾸면 같이 고친다
 - 아이콘은 `ios/Tools/AppIcon.swift` 가 웹 `favicon.svg` 와 같은 좌표로 그린다 — favicon 을 바꾸면 이것도 같이 고쳐 `swift ios/Tools/AppIcon.swift ios/OdoLog/Assets.xcassets/AppIcon.appiconset` 로 다시 만든다.
+  화면 속 로고(웹 `shared/ui/mark`·iOS `CarMark`)도 같은 좌표다.
   웹 홈 화면 아이콘(`frontend/public/icons/`)도 이 PNG 에서 나온다 — `sips -s format png -z 512 512 AppIcon.png --out frontend/public/icons/icon-512.png`(192·180 도 같은 식)
   실행 화면 바탕(`LaunchBackground`)은 `Tokens.swift` 의 `background` 와 같은 값
 - **단축어·Siri·제어 센터**(`WidgetShared/RecordIntents`): `NewRecordIntent`(종류 + 차)는 `OpenURLIntent` 로 빠른 동작과 같은 링크(`odolog://vehicles/{id}?new=`)를 연다 — 앱 코드를 부르지 않아 위젯 확장(제어 센터 버튼 `RecordControl`)에서도 같은 동작이다.
@@ -746,6 +747,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   두 열은 `if` 로 가르지 않고 `AnyLayout` 으로 바꾼다 — 다시 만들면 접고 펼 때 안쪽 상태가 사라진다. 안전 영역은 좌우가 다르다(세로 탭 바가 한쪽에만). `UIScreen.main`·기기 종류·방향으로 배치를 정하지 않는다.
   시험은 `ODOLOG_SIMULATOR="iPhone Duo" ./scripts/ios-test.sh -only-testing:OdoLogUITests/DuoUITests`(iOS 27.1 이상 시뮬레이터). 나머지 화면 시험은 가로 탭 바를 찾으므로 일반 아이폰에서 돌린다
 - 스위치는 `OdoToggleStyle`(`OdoForm` 이 줌). `OdoForm` 밖에 `Toggle` 을 두면 직접 준다 — 시스템 것은 다크 모드에서 흰 바탕에 흰 손잡이다
+- 툴바에 `저장` 이 있는 폼의 오류는 `OdoForm(error:)` 로 넘긴다 — 폼 끝의 줄로 두면 키보드에 가려 저장이 안 눌린 것처럼 보인다
 - 폼의 제출 버튼은 `.submitRow()`, 글자 칸은 `NamedTextField`(안내 글자만 두면 채운 뒤 무슨 칸인지 모름), 이름과 숫자가 나란한 행은 `AdaptiveStack`(아주 큰 글자에서 세로)
 - 기록의 삭제는 수정 폼 맨 아래 `DeleteSection`. 밀기의 삭제 버튼에는 `.tint(Odo.destructiveFill)` 을 꼭 준다 — 안 주면 앱 tint 를 물려받아 다크 모드에서 흰 버튼에 흰 글자가 된다
 - 숫자 칸(`NumberField`)은 누르면 적힌 값을 통째로 고른다. 차를 더하거나 빼는 화면은 `WidgetSync.refresh` 를 불러야 탭 바 위 버튼·위젯·아이콘 메뉴의 차 목록이 바로 바뀐다

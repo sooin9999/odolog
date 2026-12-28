@@ -20,7 +20,7 @@ struct LoginView: View {
                     // 웹 AuthLayout 의 왼쪽 칸. 폰은 위로
                     VStack(alignment: .leading, spacing: 24) {
                         HStack {
-                            GaugeMark(size: 36)
+                            CarMark(size: 36)
                             Spacer()
                             PreLoginControls()
                         }

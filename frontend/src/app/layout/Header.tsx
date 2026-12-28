@@ -13,7 +13,7 @@ import { ThemeQuickToggle } from '@/shared/theme/ThemeQuickToggle'
 import { ThemeToggle } from '@/shared/theme/ThemeToggle'
 import { Button } from '@/shared/ui/base/button'
 import { cn } from '@/shared/ui/cn'
-import { GaugeMark } from '@/shared/ui/mark'
+import { CarMark } from '@/shared/ui/mark'
 
 // 메뉴는 팝업 위치 계산 라이브러리를 끌고 와서 첫 번들 밖으로. 받는 동안은 같은 모양의 자리 버튼
 const LanguageMenu = lazy(() => import('@/app/layout/LanguageMenu').then((m) => ({ default: m.LanguageMenu })))
@@ -74,7 +74,7 @@ export function Header() {
           to="/"
           className="flex shrink-0 items-center gap-2.5 transition-opacity duration-200 ease-apple hover:opacity-70"
         >
-          <GaugeMark />
+          <CarMark />
           {/* 로그인 뒤 360px 미만은 마크만. 테마·언어·닉네임·로그아웃이 한 줄에 들어가게(이름은 낭독기에 남김) */}
           <span
             className={cn(

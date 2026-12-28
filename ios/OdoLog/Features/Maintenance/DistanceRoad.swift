@@ -38,7 +38,7 @@ struct DistanceRoad<Heading: View>: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            drawing(road, lane: fonts.lane)
+            drawing(road, fonts: fonts)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: Self.pole + CGFloat(road.lanes) * fonts.lane + Self.base)
                 .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
@@ -48,12 +48,12 @@ struct DistanceRoad<Heading: View>: View {
         }
     }
 
-    private func drawing(_ road: RoadLayout, lane: CGFloat) -> some View {
+    private func drawing(_ road: RoadLayout, fonts: Fonts) -> some View {
         ZStack(alignment: .bottomLeading) {
             Color.clear
             track(road)
             ForEach(road.flags) { flag in
-                FlagView(flag: flag, title: title(flag.items), height: Self.pole + CGFloat(flag.lane + 1) * lane - 4)
+                FlagView(flag: flag, title: title(flag.items), detail: detail(flag, fonts), height: Self.pole + CGFloat(flag.lane + 1) * fonts.lane - 4)
                     .offset(x: flag.x, y: -Self.base)
             }
             now(road)
@@ -124,6 +124,13 @@ struct DistanceRoad<Heading: View>: View {
         group.count <= 2 ? group.map(\.name).joined(separator: " · ") : "\(group[0].name) +\(group.count - 1)"
     }
 
+    /// 둘째 줄. 자리가 모자라면 거리를 뺌(깃발의 자리가 이미 거리)
+    private func detail(_ flag: RoadLayout.Flag, _ fonts: Fonts) -> String {
+        let item = flag.items[0]
+        guard let short = item.shortDetail, fonts.width(item.detail, fonts.detail) + 10 > flag.maxWidth else { return item.detail }
+        return short
+    }
+
     /// 배치 전에 글자 폭을 재는 글꼴. type(.caption)·type(.unit) 과 같은 단계
     private struct Fonts {
         let name: UIFont
@@ -147,6 +154,7 @@ struct DistanceRoad<Heading: View>: View {
 private struct FlagView: View {
     let flag: RoadLayout.Flag
     let title: String
+    let detail: String
     let height: CGFloat
 
     var body: some View {
@@ -160,7 +168,7 @@ private struct FlagView: View {
                     .type(.caption)
                     .fontWeight(item.overdue ? .semibold : .regular)
                     .foregroundStyle(item.overdue ? Odo.strong : Odo.foreground)
-                Text(item.detail)
+                Text(detail)
                     .type(.unit)
                     .monospacedDigit()
                     .foregroundStyle(item.overdue ? Odo.strong : Odo.muted)
@@ -194,7 +202,8 @@ extension RoadItem {
             overdue: overdue,
             dueSoon: dueSoon,
             // 자리가 곧 거리라 여유 있는 정비는 거리만, 지났거나 곧이면 날짜 기준까지
-            detail: f.remaining(overdue: overdue, km: km, days: overdue || dueSoon ? days : nil)
+            detail: f.remaining(overdue: overdue, km: km, days: overdue || dueSoon ? days : nil),
+            shortDetail: !overdue && dueSoon && km != nil && days != nil ? f.remaining(overdue: false, km: nil, days: days) : nil
         )
     }
 }

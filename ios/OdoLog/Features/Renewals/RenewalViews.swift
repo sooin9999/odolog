@@ -97,7 +97,7 @@ struct RenewalFormView: View {
 
     var body: some View {
         NavigationStack {
-            OdoForm {
+            OdoForm(error: errorMessage) {
                 Section {
                     Picker("종류", selection: $kind) {
                         ForEach(RenewalKind.allCases) { kind in
@@ -121,10 +121,6 @@ struct RenewalFormView: View {
                     ), unit: String(localized: "개월", bundle: .app))
                 } footer: {
                     Text("반복을 비우면 한 번뿐입니다. 했음을 누르면 이만큼\u{00A0}넘어갑니다.")
-                }
-
-                if let errorMessage {
-                    Section { FormError(message: errorMessage) }
                 }
 
                 if let renewal {

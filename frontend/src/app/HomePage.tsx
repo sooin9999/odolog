@@ -10,7 +10,7 @@ import { fetchSummary } from '@/features/summary/api/endpoints'
 import { Button } from '@/shared/ui/base/button'
 import { Companion } from '@/shared/ui/companion'
 import { useCompanionLook } from '@/shared/ui/companion-look'
-import { GaugeMark } from '@/shared/ui/mark'
+import { CarMark } from '@/shared/ui/mark'
 import { Page } from '@/shared/ui/layout/page'
 import { ErrorText, LoadingText } from '@/shared/ui/state'
 import { useI18n } from '@/shared/i18n/I18nContext'
@@ -91,7 +91,7 @@ function EmptyGarage() {
     <Page eyebrow={t.eyebrows.garage} title={t.home.empty.title} description={t.home.empty.description}>
       {/* 위 괘선은 머리말 기준선이 대신. 둘이면 두 줄로 겹쳐 보임 */}
       <div className="flex flex-col items-center gap-7 border-b border-border px-5 py-20 text-center sm:gap-8 sm:px-8 sm:py-32">
-        {hidden ? <GaugeMark className="size-10 text-muted-foreground" /> : <Companion mood="awake" size={96} />}
+        {hidden ? <CarMark className="size-10 text-muted-foreground" /> : <Companion mood="awake" size={96} />}
 
         <div className="flex max-w-sm flex-col gap-2">
           <p className="text-section text-strong">{t.home.empty.heading}</p>

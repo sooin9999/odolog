@@ -12,7 +12,7 @@ struct CompanionView: View {
     private var changed: Bool { look != CompanionLook(auth.user) }
 
     var body: some View {
-        OdoForm {
+        OdoForm(error: errorMessage) {
             Section {
                 ZStack {
                     if look.isHidden {
@@ -25,8 +25,6 @@ struct CompanionView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 168)
-            } footer: {
-                FormError(message: errorMessage)
             }
 
             Section("모양") {

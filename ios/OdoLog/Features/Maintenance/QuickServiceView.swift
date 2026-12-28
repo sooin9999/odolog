@@ -37,7 +37,7 @@ struct QuickServiceView: View {
 
     var body: some View {
         NavigationStack {
-            OdoForm {
+            OdoForm(error: errorMessage) {
                 Section {
                     EmptyView()
                 } footer: {
@@ -46,10 +46,6 @@ struct QuickServiceView: View {
 
                 ForEach(Self.types) { type in
                     section(type)
-                }
-
-                if let errorMessage {
-                    Section { FormError(message: errorMessage) }
                 }
             }
             .navigationTitle("기억나는 최근 정비")

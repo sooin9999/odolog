@@ -136,7 +136,7 @@ private struct CustomServiceTypeForm: View {
 
     var body: some View {
         NavigationStack {
-            OdoForm {
+            OdoForm(error: errorMessage) {
                 Section {
                     NamedTextField(title: "이름", text: $name, prompt: "예: 블랙박스 점검")
                         .onChange(of: name) { _, next in
@@ -150,10 +150,7 @@ private struct CustomServiceTypeForm: View {
                 } header: {
                     Text("주기")
                 } footer: {
-                    VStack(alignment: .leading) {
-                        Text("둘 중 하나 이상 적습니다.\n먼저 오는 쪽이 다음\u{00A0}정비입니다.")
-                        FormError(message: errorMessage)
-                    }
+                    Text("둘 중 하나 이상 적습니다.\n먼저 오는 쪽이 다음\u{00A0}정비입니다.")
                 }
             }
             .navigationTitle(type == nil ? "종류 추가" : "종류 수정")

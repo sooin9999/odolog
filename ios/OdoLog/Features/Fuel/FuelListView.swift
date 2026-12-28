@@ -155,7 +155,7 @@ struct FuelSummaryCard: View {
             VStack(alignment: .leading, spacing: 20) {
                 if let average = summary.averageEfficiency {
                     VStack(alignment: .leading, spacing: 8) {
-                        HeroNumber(value: average, text: f.efficiencyNumber(average, digits: 2), unit: f.units.efficiencyUnit, size: 36)
+                        HeroNumber(value: average, text: f.efficiencyNumber(average, digits: 2), unit: f.units.efficiencyUnit, size: 36, uppercaseUnit: false)
                         if summary.resetPointId != nil {
                             note("연비 초기화 이후 구간만 계산한\u{00A0}값입니다.")
                         }
@@ -281,7 +281,7 @@ struct ElectricSummaryCard: View {
                 if let average = electric.averageEfficiency {
                     let value = Units.fromKmPerKwh(average, f.units)
                     VStack(alignment: .leading, spacing: 8) {
-                        HeroNumber(value: average, text: value.isFinite ? f.number(value, digits: 2) : "—", unit: f.units.electricEfficiencyUnit, size: 36)
+                        HeroNumber(value: average, text: value.isFinite ? f.number(value, digits: 2) : "—", unit: f.units.electricEfficiencyUnit, size: 36, uppercaseUnit: false)
                         if electric.resetPointId != nil {
                             note("전비 초기화 이후 구간만 계산한\u{00A0}값입니다.")
                         }
