@@ -41,7 +41,10 @@ struct QuickServiceView: View {
                 Section {
                     EmptyView()
                 } footer: {
-                    Text("마지막으로 언제 했는지\u{00A0}고르세요.\n기억나지 않는 항목은 그대로 두면\u{00A0}됩니다.")
+                    Group {
+                        Text("마지막으로 언제 했는지\u{00A0}고르세요.\n기억나지 않는 항목은 그대로 두면\u{00A0}됩니다.")
+                    }
+                    .cardNote()
                 }
 
                 ForEach(Self.types) { type in

@@ -138,8 +138,8 @@ struct ColumnChart<Overlay: View>: View {
             .fixedSize()
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(Odo.background, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Odo.border, lineWidth: 1))
+            .background(Odo.background, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).strokeBorder(Odo.border, lineWidth: 1))
             .allowsHitTesting(false)
     }
 }
@@ -153,13 +153,14 @@ struct RatioBar: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(Odo.sunken)
-                Capsule()
+                RoundedRectangle(cornerRadius: Radius.bar, style: .continuous).fill(Odo.sunken)
+                Rectangle()
                     .fill(Odo.primary)
                     .frame(width: grown ? proxy.size.width * min(max(ratio, 0), 1) : 0)
             }
         }
         .frame(height: 8)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.bar, style: .continuous))
         .onAppear {
             withAnimation(reduceMotion ? nil : Motion.draw) { grown = true }
         }

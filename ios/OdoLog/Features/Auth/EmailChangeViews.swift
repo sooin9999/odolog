@@ -21,7 +21,10 @@ struct EmailChangeConfirmView: View {
                         Text("버튼을 누르면 계정의 이메일 주소가 이 링크를 받은 주소로\u{00A0}바뀝니다.")
                     }
                 } footer: {
-                    FormError(message: errorMessage)
+                    Group {
+                        FormError(message: errorMessage)
+                    }
+                    .cardNote()
                 }
 
                 if !done {

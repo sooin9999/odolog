@@ -75,7 +75,10 @@ struct ShareView: View {
                             .type(.caption)
                             .foregroundStyle(Odo.muted)
                     } footer: {
-                        FormError(message: errorMessage)
+                        Group {
+                            FormError(message: errorMessage)
+                        }
+                        .cardNote()
                     }
                 } else {
                     Section {
@@ -85,10 +88,13 @@ struct ShareView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     } footer: {
-                        VStack(alignment: .leading) {
-                            Text("가입하지 않은 주소여도\u{00A0}됩니다.\n링크를 연 뒤 가입하면\u{00A0}됩니다.")
-                            FormError(message: errorMessage)
+                        Group {
+                            VStack(alignment: .leading) {
+                                Text("가입하지 않은 주소여도\u{00A0}됩니다.\n링크를 연 뒤 가입하면\u{00A0}됩니다.")
+                                FormError(message: errorMessage)
+                            }
                         }
+                        .cardNote()
                     }
 
                     Section {

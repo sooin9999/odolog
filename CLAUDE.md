@@ -662,7 +662,7 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 932개(파일 112개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 933개(파일 112개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
@@ -679,12 +679,12 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - Swift 6 / SwiftUI, **iOS 26+**(시스템 Liquid Glass 를 조건 없이 — 2026-12-15 사용자 결정), 기본 격리 `MainActor`, 외부 라이브러리는 캐릭터(`Packages/BotAvatarsKit`) 하나뿐(차트는 Swift Charts). 프로젝트는 폴더 동기화 그룹이라 `OdoLog/` 에 파일을 두면 저절로 빌드에 들어간다
 - 폴더는 프론트를 따른다(앱 타깃 `OdoLog/` 안): `App/`(탭·링크·라우터) · `Features/<기능>/`(`XxxAPI.swift` = DTO + 엔드포인트, 나머지는 화면) · `Shared/`(`API` · `Format`(단위·통화·날짜 = 웹 `units.ts`·`money.ts`·`limits.ts` 의 사본) · `UI` · `Design`). `APIClient` 가 웹의 `client.ts` 자리
 - **디자인은 웹 `docs/DESIGN.md` 를 따른다**(`Shared/Design/`). 색은 `Odo.*` 역할 토큰만(웹 `index.css` 와 같은 값 — 웹 토큰을 바꾸면 `Tokens.swift` 도 같이),
-  글자는 `.type(.body)` 같은 타입 스케일(iOS 글자 크기 단계에 얹어 큰 글자를 따른다), 화면 머리말은 `Screen`(웹 `Page`), 콘텐츠는 `Card`, 버튼은 `.primary`(화면당 하나)·`.glass`·`.ghost`.
+  글자는 `.type(.body)` 같은 타입 스케일(iOS 글자 크기 단계에 얹어 큰 글자를 따른다), 화면 머리말은 `Screen`(웹 `Page`), 콘텐츠는 `Card`, 버튼은 `.primary`(화면당 하나)·`.secondary`·`.ghost`.
   **차체 색**(`CarPaint`)은 차를 구분하는 견본(`PaintChip`)으로만 — 화면 바탕에 쓰지 않는다.
   **탭 바 위 `새 기록 적기`**(`App/RecordAccessory`, `tabViewBottomAccessory`)는 `QuickActions.shared.vehicles`(마지막 홈 요약의 차량, 받기 전은 nil)로 메뉴를 만들고 빠른 동작과 같은 `openVehicle(…, newRecord:)` 로 연다.
-  유리 버튼(`.glass`)의 누름 반응은 시스템 유리(`interactive`)가 한다 — `PressEffect` 를 겹치지 않는다
+  모서리·면은 웹과 같다(`Radius`, 유리 없음). 폼·목록 구역의 `footer` 에는 `.cardNote()` 를 붙인다(안 붙이면 카드 안의 줄이 된다)
   지남·곧은 색이 아니라 `Tag`(테두리 대비). 시스템 색(`.red`·`.orange`·`.blue`)을 화면에 쓰지 않는다 — 빨강은 `Odo.destructive`(실패)뿐.
-  긴 목록·설정 폼은 iOS 동작(밀어서 삭제·피커)을 지키려고 `OdoList`·`OdoForm`(시스템 List·Form 에 토큰 면만). 날짜는 숫자 표기(`2026. 12. 1.`)
+  긴 목록·설정 폼은 iOS 동작(밀어서 삭제·피커)을 지키려고 `OdoList`·`OdoForm`(시스템 List 위에 구역마다 카드). 날짜는 숫자 표기(`2026. 12. 1.`)
 - **DTO 는 `nonisolated struct`** — 차량 상세가 여섯 조회를 `async let` 으로 함께 해서, 기본 격리(MainActor)면 해독을 못 한다
 - **시스템이 부르는 클로저를 만드는 함수는 `nonisolated`** — `UIColor { traits in … }` 처럼 UIKit·SwiftUI 에 넘기는 클로저는 기본 격리를 물려받아 메인 전용이 되고,
   다른 스레드에서 불리면 앱이 멈춘다(`_dispatch_assert_queue_fail`). 색 토큰 `Odo.dynamic`·`WidgetColor.dynamic` 이 그렇다

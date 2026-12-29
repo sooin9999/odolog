@@ -13,9 +13,8 @@ struct RenewalCard: View {
     var body: some View {
         Card {
             CardHeader(title: "날짜로 돌아오는 일") {
-                Button("일정 추가", systemImage: "plus", action: add)
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.glass(.small))
+                Button("일정 추가", action: add)
+                    .buttonStyle(.secondary(.small))
             }
             if renewals.isEmpty {
                 Text("정기검사·보험 만기·자동차세처럼 마감이 있는 일을\u{00A0}적습니다.\n한 달 전부터 곧으로 알려\u{00A0}드립니다.")
@@ -28,7 +27,7 @@ struct RenewalCard: View {
                             .buttonStyle(.row)
                         // 했음은 행마다 보이게. 메뉴 안에만 두면 찾지 못함
                         Button("했음") { complete(renewal) }
-                            .buttonStyle(.glass(.small))
+                            .buttonStyle(.secondary(.small))
                             .disabled(completing != nil)
                     }
                     .contextMenu {
@@ -120,7 +119,10 @@ struct RenewalFormView: View {
                         set: { repeatTouched = true; repeatText = $0 }
                     ), unit: String(localized: "개월", bundle: .app))
                 } footer: {
-                    Text("반복을 비우면 한 번뿐입니다. 했음을 누르면 이만큼\u{00A0}넘어갑니다.")
+                    Group {
+                        Text("반복을 비우면 한 번뿐입니다. 했음을 누르면 이만큼\u{00A0}넘어갑니다.")
+                    }
+                    .cardNote()
                 }
 
                 if let renewal {

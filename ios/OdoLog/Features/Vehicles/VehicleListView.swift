@@ -50,7 +50,7 @@ struct VehicleListView: View {
                 Card {
                     EmptyState(symbol: "exclamationmark.circle", title: String(localized: "차량 목록을 불러오지\u{00A0}못했습니다.", bundle: .app), message: error.displayMessage) {
                         Button("다시 시도") { Task { await reload() } }
-                            .buttonStyle(.glass(.small))
+                            .buttonStyle(.secondary(.small))
                     }
                 }
             } else if !loaded {
@@ -67,19 +67,24 @@ struct VehicleListView: View {
                     )
                 }
             } else {
-                // 괘선으로 나눈 행. 번호판은 번호판끼리, 주행거리는 주행거리끼리 세로로 맞음
-                Card(padding: 20) {
+                // 카드 없이 괘선으로 나눈 행(웹과 같음). 번호판은 번호판끼리, 주행거리는 주행거리끼리 세로로 맞음
+                VStack(spacing: 20) {
                     // 색을 고른 차가 하나라도 있을 때만 견본 열을 둠
                     let showsPaint = vehicles.contains { CarPaint.known($0.paint) != nil }
-                    RowList(data: vehicles) { vehicle in
-                        NavigationLink(value: VehicleRoute(id: vehicle.id)) {
-                            VehicleRow(vehicle: vehicle, showsPaint: showsPaint)
+                    VStack(spacing: 0) {
+                        ForEach(vehicles) { vehicle in
+                            NavigationLink(value: VehicleRoute(id: vehicle.id)) {
+                                VehicleRow(vehicle: vehicle, showsPaint: showsPaint)
+                                    .padding(.vertical, 20)
+                            }
+                            .buttonStyle(.row)
+                            Hairline()
                         }
-                        .buttonStyle(.row)
                     }
+                    .padding(.top, -20)
                     if hasNext {
                         Button("더 보기") { Task { await loadMore() } }
-                            .buttonStyle(.glass(.small))
+                            .buttonStyle(.secondary(.small))
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -134,39 +139,53 @@ struct VehicleRow: View {
         }
     }
 
+    private var name: some View {
+        Text(vehicle.displayName)
+            .type(.section)
+            .foregroundStyle(Odo.strong)
+    }
+
+    /// 지난 정비 표시. 빨강 대신 테두리
+    @ViewBuilder private var badges: some View {
+        if let overdue = vehicle.overdueServiceCount, overdue > 0 {
+            Tag(text: String(localized: "정비 \(f.count(overdue))건 지남", bundle: .app), emphasized: true)
+        }
+        if let soon = vehicle.dueSoonServiceCount, soon > 0 {
+            Tag(text: String(localized: "정비 \(f.count(soon))건 곧", bundle: .app))
+        }
+    }
+
+    /// 연식. 공유받은 차는 주인을 같이(지울 수 없는 차라는 것을 목록에서 먼저 말함)
+    private var caption: String {
+        [
+            vehicle.modelYear.map { String(localized: "\(String($0))년식", bundle: .app) } ?? String(localized: "연식 미상", bundle: .app),
+            vehicle.ownerNickname.map { String(localized: "\($0) 님이 공유함", bundle: .app) },
+        ].compactMap { $0 }.joinedUnbroken()
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             if showsPaint { paint }
             AdaptiveStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(vehicle.plateNumber)
                         .type(.unit)
                         .fontWeight(.medium)
                         .foregroundStyle(Odo.muted)
-                    Text(vehicle.displayName)
-                        .type(.section)
-                        .foregroundStyle(Odo.strong)
-                        .lineLimit(2)
-                    // 공유받은 차는 주인을 같이. 지울 수 없는 차라는 것을 목록에서 먼저 말함
-                    if let owner = vehicle.ownerNickname {
-                        Text("\(owner) 님이 공유함")
-                            .type(.caption)
-                            .foregroundStyle(Odo.muted)
-                    }
-                    // 지난 정비 표시. 빨강 대신 테두리
-                    let overdue = vehicle.overdueServiceCount ?? 0
-                    let soon = vehicle.dueSoonServiceCount ?? 0
-                    if overdue > 0 || soon > 0 {
-                        AdaptiveStack(spacing: 6) {
-                            if overdue > 0 {
-                                Tag(text: String(localized: "정비 \(f.count(overdue))건 지남", bundle: .app), emphasized: true)
-                            }
-                            if soon > 0 {
-                                Tag(text: String(localized: "정비 \(f.count(soon))건 곧", bundle: .app))
-                            }
+                    // 배지는 이름 옆. 안 들어가면 아랫줄로
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            name.lineLimit(1)
+                            badges
                         }
-                        .padding(.top, 2)
+                        VStack(alignment: .leading, spacing: 6) {
+                            name.lineLimit(2)
+                            AdaptiveStack(spacing: 6) { badges }
+                        }
                     }
+                    Text(caption)
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
                 }
                 Spacer(minLength: 8)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {

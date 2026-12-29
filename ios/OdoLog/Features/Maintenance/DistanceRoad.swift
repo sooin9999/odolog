@@ -268,9 +268,8 @@ struct GarageRoads: View {
                          km: $0.remainingKm, days: $0.remainingDays, f)
             },
             odometer: line.odometer,
-            // 같은 차종 두 대를 가르는 것은 번호판뿐
             note: { rest in
-                rest > 0 ? "\(line.plateNumber) · \(String(localized: "그 밖에 \(f.count(rest))건", bundle: .app))" : line.plateNumber
+                rest > 0 ? String(localized: "그 밖에 \(f.count(rest))건", bundle: .app) : nil
             }
         ) { range in
             NavigationLink(value: VehicleRoute(id: line.id)) {
@@ -282,10 +281,13 @@ struct GarageRoads: View {
                     Image(systemName: "chevron.right")
                         .font(.footnote)
                         .foregroundStyle(Odo.faint)
-                    Spacer(minLength: 8)
-                    Text(range)
+                    // 같은 차종 두 대를 가르는 것은 번호판뿐
+                    Text([line.plateNumber, range].joinedUnbroken())
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
+                        .multilineTextAlignment(.leading)
+                        .padding(.leading, 8)
+                    Spacer(minLength: 0)
                 }
                 .contentShape(.rect)
             }

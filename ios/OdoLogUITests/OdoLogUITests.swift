@@ -33,10 +33,17 @@ final class OdoLogUITests: XCTestCase {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), message, file: file, line: line)
     }
 
+    /// 키보드 뒤에 깔렸는지. 비치는 키보드라 누를 수 있다고 나올 때가 있음
+    private func underKeyboard(_ element: XCUIElement) -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        return element.exists && keyboard.exists && keyboard.frame.intersects(element.frame)
+            && !keyboard.descendants(matching: .any)[element.label].exists
+    }
+
     /// 누를 수 있는 자리까지 내려가서 누름
     private func tap(_ element: XCUIElement, _ message: String, file: StaticString = #filePath, line: UInt = #line) {
-        for _ in 0..<14 where !(element.exists && element.isHittable) {
-            if !element.waitForExistence(timeout: 1) || !element.isHittable { app.swipeUp(velocity: .slow) }
+        for _ in 0..<14 where !(element.exists && element.isHittable) || underKeyboard(element) {
+            if !element.waitForExistence(timeout: 1) || !element.isHittable || underKeyboard(element) { app.swipeUp(velocity: .slow) }
         }
         XCTAssertTrue(element.exists && element.isHittable, message, file: file, line: line)
         element.tap()
@@ -459,6 +466,7 @@ final class OdoLogUITests: XCTestCase {
         shot("kakao-set-password")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         // 내려온 자리라 탭 바가 접혀 있음. logOut() 대신 보이는 버튼을 바로
+        raise(app.buttons["로그아웃"].firstMatch)
         tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
 
         tap(kakao, "카카오 로그인")
@@ -571,6 +579,7 @@ final class OdoLogUITests: XCTestCase {
         wait(app.buttons["비밀번호 정하기"].firstMatch, "넣을 비밀번호가 없으니 정하는 길")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
+        raise(app.buttons["로그아웃"].firstMatch)
         tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
         tap(google, "Google 계정으로 로그인")
         allowLoginWindow()
@@ -596,6 +605,7 @@ final class OdoLogUITests: XCTestCase {
         shot("naver-linked")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
+        raise(app.buttons["로그아웃"].firstMatch)
         tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
         tap(naver, "네이버 로그인")
         allowLoginWindow()
@@ -618,6 +628,7 @@ final class OdoLogUITests: XCTestCase {
 
     private func logOut() {
         app.tabBars.buttons["내 정보"].tap()
+        raise(app.buttons["로그아웃"].firstMatch)
         tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
         let confirm = app.buttons.matching(identifier: "로그아웃")
         if confirm.count > 1 { confirm.allElementsBoundByIndex.last?.tap() }

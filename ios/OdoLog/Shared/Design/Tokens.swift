@@ -44,8 +44,9 @@ enum Odo {
     static let googleBorder = dynamic(UIColor(rgb: 0x747775), UIColor(rgb: 0x8E918F))
     static let onGoogle = dynamic(UIColor(rgb: 0x1F1F1F), UIColor(rgb: 0xE3E3E3))
 
-    // 유리 위 테두리의 1px 빛. 카드도 같은 빛을 받음
-    static let glassHighlight = dynamic(.white.withAlphaComponent(0.9), .white.withAlphaComponent(0.12))
+    // 버튼처럼 누르는 것의 불투명한 면(웹 --control)
+    static let control = dynamic(UIColor(rgb: 0xFFFFFF), UIColor(rgb: 0x2A2A2E))
+    static let controlPressed = dynamic(UIColor(rgb: 0xEDEDF0), UIColor(rgb: 0x36363B))
 
     /// 색 판정은 SwiftUI 그리기 스레드에서도 불림. 메인 전용(기본 격리)이면 그 자리에서 앱이 멈춤
     nonisolated private static func dynamic(_ light: UIColor, _ dark: UIColor) -> Color {
@@ -64,25 +65,26 @@ extension UIColor {
     }
 }
 
-/// 모서리 반경. 바깥일수록 큼(DESIGN 16). 눌리는 것·배지는 Capsule
+/// 모서리 반경. 웹 --radius-* 와 같은 값(DESIGN 16). 각지게, 바깥일수록 조금 크게. 알약 모양 없음
 enum Radius {
-    /// 카드. 폰 폭은 웹의 xl
-    static let card: CGFloat = 16
+    /// 카드
+    static let card: CGFloat = 8
     /// 카드 안 상자·통계 격자
-    static let inner: CGFloat = 16
-    /// 입력칸·안내 상자
-    static let field: CGFloat = 12
-    /// 차트 막대의 위 끝
-    static let bar: CGFloat = 4
+    static let inner: CGFloat = 8
+    /// 버튼·입력칸·안내 상자
+    static let field: CGFloat = 6
+    /// 말풍선·묶음 아이콘
+    static let small: CGFloat = 4
+    /// 지남·곧 배지, 차트 막대의 위 끝
+    static let bar: CGFloat = 3
 }
 
-/// 곡선 하나(ease-apple)와 누른 버튼의 복귀(ease-spring). 위계는 시간으로(DESIGN 9)
+/// 곡선 하나(ease-apple). 위계는 시간으로(DESIGN 9)
 enum Motion {
     static func apple(_ duration: Double) -> Animation {
         .timingCurve(0.16, 1, 0.3, 1, duration: duration)
     }
 
-    static let spring = Animation.timingCurve(0.34, 1.56, 0.64, 1, duration: 0.45)
     static let press = Animation.timingCurve(0.16, 1, 0.3, 1, duration: 0.12)
     static let reveal = apple(0.36)
     static let draw = apple(0.7)
@@ -103,7 +105,7 @@ enum TypeStyle {
     var font: Font {
         switch self {
         case .eyebrow: return .caption2.weight(.medium)
-        case .title: return .largeTitle.weight(.semibold)
+        case .title: return .title.weight(.semibold)
         case .headline: return .title.weight(.semibold)
         case .figure: return .title2.weight(.semibold)
         case .section: return .headline
@@ -111,7 +113,7 @@ enum TypeStyle {
         case .body: return .subheadline
         case .caption: return .footnote
         case .unit: return .caption2
-        case .axis: return .system(size: 10)
+        case .axis: return .system(size: 11)
         }
     }
 
@@ -119,7 +121,7 @@ enum TypeStyle {
     var tracking: CGFloat {
         switch self {
         case .eyebrow: return 0.66
-        case .title: return -1.36
+        case .title: return -0.84
         case .headline: return -0.98
         case .figure: return -0.33
         case .section: return -0.37

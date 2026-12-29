@@ -41,7 +41,7 @@ struct PreLoginControls: View {
                     .frame(width: 20, height: 20)
             }
             .accessibilityLabel(colorScheme == .dark ? Text("라이트 모드로 바꾸기") : Text("다크 모드로 바꾸기"))
-            .buttonStyle(.glass(.small))
+            .buttonStyle(.secondary(.small))
 
             Menu {
                 Picker(selection: Binding(
@@ -60,7 +60,7 @@ struct PreLoginControls: View {
                     .frame(width: 20, height: 20)
                     .accessibilityLabel(Text("언어 · Language"))
             }
-            .buttonStyle(.glass(.small))
+            .buttonStyle(.secondary(.small))
         }
     }
 }

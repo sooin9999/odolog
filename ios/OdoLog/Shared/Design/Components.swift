@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - 카드
 
-/// 콘텐츠 면. 흐림 없는 반투명 + 1px 괘선 + 위 테두리 빛(DESIGN 5). 바깥 그림자 없음
+/// 콘텐츠 면. 평평한 면 + 1px 괘선(DESIGN 5). 그림자·빛 없음
 struct Card<Content: View>: View {
     var title: LocalizedStringKey?
     var description: LocalizedStringKey?
@@ -50,14 +50,6 @@ private struct CardSurface: ViewModifier {
             .background(Odo.card, in: shape)
             .overlay {
                 shape.strokeBorder(Odo.border, lineWidth: 1)
-            }
-            .overlay {
-                // 위 테두리의 1px 빛(웹 shadow-glass). 아래로 금방 사라짐
-                shape.strokeBorder(
-                    LinearGradient(colors: [Odo.glassHighlight, .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.06)),
-                    lineWidth: 1
-                )
-                .allowsHitTesting(false)
             }
     }
 }
@@ -128,6 +120,9 @@ struct Screen<Content: View, Action: View>: View {
             withAnimation(Motion.apple(0.2)) { showsBarTitle = passed }
         }
         .navigationBarTitleDisplayMode(.inline)
+        // 밑으로 지나는 글자가 비치지 않게(DESIGN 5)
+        .toolbarBackground(Odo.background, for: .navigationBar)
+        .toolbarBackgroundVisibility(showsBarTitle ? .visible : .hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(title)
@@ -220,7 +215,7 @@ struct Eyebrow: View {
     }
 }
 
-/// 회색 원 아이콘(sunken). 묶음 이름·홈 목록 행·위젯이 같은 모양. 장식이라 낭독기에서 숨김
+/// 회색 칸 아이콘(sunken). 묶음 이름·홈 목록 행·위젯이 같은 모양. 장식이라 낭독기에서 숨김
 struct SymbolCircle: View {
     let symbol: String
     var size: CGFloat = 28
@@ -230,12 +225,12 @@ struct SymbolCircle: View {
             .font(.system(size: size * 0.43, weight: .medium))
             .foregroundStyle(Odo.muted)
             .frame(width: size, height: size)
-            .background(Odo.sunken, in: Circle())
+            .background(Odo.sunken, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
             .accessibilityHidden(true)
     }
 }
 
-/// 차량 상세의 묶음 이름. 회색 원 아이콘 + 굵은 본문 + 한 줄 설명
+/// 차량 상세의 묶음 이름. 회색 칸 아이콘 + 굵은 본문 + 한 줄 설명
 struct GroupHeading: View {
     let symbol: String
     let title: LocalizedStringKey
@@ -324,18 +319,19 @@ struct StatusBadge: View {
 
 // MARK: - 버튼
 
-/// 누르면 96% 로 줄고 놓으면 탄성으로 돌아옴. 동작 줄이기면 투명도만
+/// 누르면 투명도 70%(웹 press). 줄거나 튕기지 않음
 private struct PressEffect: ViewModifier {
     let pressed: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(pressed && !reduceMotion ? 0.96 : 1)
-            .opacity(pressed && reduceMotion ? 0.7 : 1)
-            .animation(pressed ? Motion.press : Motion.spring, value: pressed)
+            .opacity(pressed ? 0.7 : 1)
+            .animation(Motion.press, value: pressed)
     }
 }
+
+/// 버튼의 모양. 입력칸과 같은 반경
+private let buttonShape = RoundedRectangle(cornerRadius: Radius.field, style: .continuous)
 
 enum ButtonSize {
     case regular, small
@@ -345,7 +341,7 @@ enum ButtonSize {
     var font: TypeStyle { self == .regular ? .body : .caption }
 }
 
-/// 채운 버튼. 한 화면에 하나만. 유리로 만들지 않음(글자 대비 고정)
+/// 채운 버튼. 한 화면에 하나만
 struct PrimaryButtonStyle: ButtonStyle {
     var size: ButtonSize = .regular
     var fullWidth = false
@@ -362,14 +358,14 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, size.padding)
             .frame(minHeight: size.height)
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .background(!isEnabled ? Odo.wash : role == .destructive ? Odo.destructiveFill : Odo.primary, in: Capsule())
+            .background(!isEnabled ? Odo.wash : role == .destructive ? Odo.destructiveFill : Odo.primary, in: buttonShape)
             .modifier(PressEffect(pressed: configuration.isPressed))
-            .contentShape(Capsule())
+            .contentShape(buttonShape)
     }
 }
 
-/// 유리 버튼. 조작 층(DESIGN 5). 시스템 Liquid Glass
-struct GlassButtonStyle: ButtonStyle {
+/// 보통 버튼. 불투명한 밝은 면 + 1px 괘선(웹 secondary)
+struct SecondaryButtonStyle: ButtonStyle {
     var size: ButtonSize = .regular
     var fullWidth = false
     var role: ButtonRole?
@@ -383,10 +379,11 @@ struct GlassButtonStyle: ButtonStyle {
             .padding(.horizontal, size.padding)
             .frame(minHeight: size.height)
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .contentShape(Capsule())
-            // 누름 반응은 시스템 유리(interactive)가 함. PressEffect 를 겹치면 두 번 줄어듦
-            .glassCapsule()
+            .background(configuration.isPressed ? Odo.controlPressed : Odo.control, in: buttonShape)
+            .overlay { buttonShape.strokeBorder(Odo.border, lineWidth: 1) }
             .opacity(isEnabled ? 1 : 0.4)
+            .modifier(PressEffect(pressed: configuration.isPressed))
+            .contentShape(buttonShape)
     }
 }
 
@@ -403,10 +400,10 @@ struct GhostButtonStyle: ButtonStyle {
             .foregroundStyle(role == .destructive ? Odo.destructive : Odo.foreground)
             .padding(.horizontal, size.padding)
             .frame(minHeight: size.height)
-            .background(configuration.isPressed ? Odo.wash : .clear, in: Capsule())
+            .background(configuration.isPressed ? Odo.wash : .clear, in: buttonShape)
             .opacity(isEnabled ? 1 : 0.4)
             .modifier(PressEffect(pressed: configuration.isPressed))
-            .contentShape(Capsule())
+            .contentShape(buttonShape)
     }
 }
 
@@ -415,8 +412,13 @@ extension View {
     func submitRow(role: ButtonRole? = nil) -> some View {
         buttonStyle(PrimaryButtonStyle(fullWidth: true, role: role))
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .listRowInsets(.cardEdges)
     }
+}
+
+extension EdgeInsets {
+    /// 폼 안에서 카드 없이 놓는 버튼의 자리. 좌우가 카드의 끝과 맞음
+    static let cardEdges = EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20)
 }
 
 extension ButtonStyle where Self == PrimaryButtonStyle {
@@ -426,10 +428,10 @@ extension ButtonStyle where Self == PrimaryButtonStyle {
     }
 }
 
-extension ButtonStyle where Self == GlassButtonStyle {
-    static var glass: GlassButtonStyle { GlassButtonStyle() }
-    static func glass(_ size: ButtonSize = .regular, fullWidth: Bool = false, role: ButtonRole? = nil) -> GlassButtonStyle {
-        GlassButtonStyle(size: size, fullWidth: fullWidth, role: role)
+extension ButtonStyle where Self == SecondaryButtonStyle {
+    static var secondary: SecondaryButtonStyle { SecondaryButtonStyle() }
+    static func secondary(_ size: ButtonSize = .regular, fullWidth: Bool = false, role: ButtonRole? = nil) -> SecondaryButtonStyle {
+        SecondaryButtonStyle(size: size, fullWidth: fullWidth, role: role)
     }
 }
 
@@ -437,13 +439,6 @@ extension ButtonStyle where Self == GhostButtonStyle {
     static var ghost: GhostButtonStyle { GhostButtonStyle() }
     static func ghost(_ size: ButtonSize = .regular, role: ButtonRole? = nil) -> GhostButtonStyle {
         GhostButtonStyle(size: size, role: role)
-    }
-}
-
-extension View {
-    /// 유리 캡슐. 투명도 줄이기면 시스템이 불투명하게 바꿈
-    func glassCapsule() -> some View {
-        glassEffect(.regular.interactive(), in: Capsule())
     }
 }
 
@@ -568,9 +563,17 @@ struct StatGrid<Content: View>: View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 1), count: typeSize.isAccessibilitySize ? 1 : columns), spacing: 1) {
             content
         }
-        .background(Odo.border)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.inner, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.inner, style: .continuous).strokeBorder(Odo.border, lineWidth: 1))
+        .statSurface()
+    }
+}
+
+extension View {
+    /// 통계 격자의 바깥. 칸 사이 1px 틈으로 선 색이 비침
+    func statSurface() -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.inner, style: .continuous)
+        return background(Odo.border)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Odo.border, lineWidth: 1))
     }
 }
 
@@ -669,6 +672,28 @@ struct CardHeader<Trailing: View>: View {
     }
 }
 
+/// 이름은 왼쪽, 값은 오른쪽 끝. 한 줄에 안 들어가면 값을 아래 줄로(중간에서 갈리지 않게)
+struct SplitLine<Leading: View, Trailing: View>: View {
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) { leading }
+                Spacer(minLength: 0)
+                trailing
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .lineLimit(1)
+            VStack(alignment: .leading, spacing: 4) {
+                AdaptiveStack(alignment: .firstTextBaseline, spacing: 8) { leading }
+                trailing
+            }
+        }
+    }
+}
+
 /// 평소엔 가로, 아주 큰 글자(손쉬운 사용)에서는 세로. 가로로 두면 숫자가 44, / 39 / 8 처럼 중간에서 갈림
 struct AdaptiveStack<Content: View>: View {
     var alignment: VerticalAlignment = .center
@@ -701,27 +726,133 @@ struct Tag: View {
         }
         .type(.unit)
         .fontWeight(emphasized ? .medium : .regular)
-        .foregroundStyle(emphasized ? Odo.strong : Odo.foreground)
-        .padding(.horizontal, 8)
+        .foregroundStyle(emphasized ? Odo.strong : Odo.muted)
+        .padding(.horizontal, 6)
         .padding(.vertical, 2)
-        .overlay(Capsule().strokeBorder(emphasized ? Odo.strong.opacity(0.3) : Odo.borderStrong, lineWidth: 1))
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.bar, style: .continuous)
+                .strokeBorder(emphasized ? Odo.strong.opacity(0.3) : Odo.border, lineWidth: 1)
+        }
         // 아주 큰 글자에서는 줄을 바꿈. 고정하면 표식 하나가 화면 전체를 옆으로 밀어냄
         .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
     }
 }
 
-/// 설정·입력 폼. 시스템 Form 의 동작은 그대로, 면과 바닥만 토큰으로
+/// 구역마다 웹 카드 하나. 시스템의 묶음 목록은 모서리를 못 바꿔, 여백 없는 목록에 면을 직접 그림
+/// 밀어서 지우기·피커·키보드는 시스템 목록 그대로
+/// 설명 글(footer)에는 .cardNote() 를 붙임
+private struct CardSections<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        Group(sections: content) { sections in
+            ForEach(sections) { section in
+                // 이름표도 줄로. 구역의 header 로 두면 스크롤할 때 위에 붙어 다님
+                if !section.header.isEmpty {
+                    section.header
+                        .type(.section)
+                        .foregroundStyle(Odo.strong)
+                        .textCase(nil)
+                        .accessibilityAddTraits(.isHeader)
+                        .cardListText(top: 20, bottom: 10)
+                }
+                let rows = section.content.filter { !$0.containerValues.isCardNote }
+                let last = rows.last?.id
+                let first = rows.first?.id
+                ForEach(rows) { row in
+                    row
+                        .listRowInsets(EdgeInsets(top: 10, leading: 36, bottom: 10, trailing: 36))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(CardRowSurface(isFirst: row.id == first, isLast: row.id == last))
+                }
+                // 구역의 footer 도 content 에 섞여 옴(iOS 27). 표시해 둔 것을 골라 카드 아래에
+                ForEach(section.content.filter { $0.containerValues.isCardNote }) { note in
+                    note
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                        .cardListText(top: 10, bottom: 0)
+                }
+                ForEach(section.footer) { note in
+                    note
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                        .cardListText(top: 10, bottom: 0)
+                }
+                Color.clear
+                    .frame(height: 24)
+                    .cardListText(top: 0, bottom: 0)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+extension ContainerValues {
+    /// 카드 안의 줄이 아니라 카드 아래의 설명
+    @Entry fileprivate(set) var isCardNote = false
+}
+
+extension View {
+    /// OdoForm·OdoList 구역의 footer 표시. 안 붙이면 카드 안의 줄로 그려짐
+    func cardNote() -> some View {
+        containerValue(\.isCardNote, true)
+    }
+}
+
+/// 카드의 한 줄. 첫 줄은 위, 끝 줄은 아래 모서리만 둥글고 줄 사이는 괘선
+private struct CardRowSurface: View {
+    let isFirst: Bool
+    let isLast: Bool
+
+    var body: some View {
+        let top = isFirst ? Radius.card : 0
+        let bottom = isLast ? Radius.card : 0
+        let shape = UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom,
+                                           topTrailingRadius: top, style: .continuous)
+        shape
+            .fill(Odo.card)
+            // 가운데 줄의 위아래 선은 잘라 내고 옆선만. 줄 사이 선은 아래에서 한 번만 그림
+            .overlay {
+                shape.strokeBorder(Odo.border, lineWidth: 1)
+                    .padding(.top, isFirst ? 0 : -Radius.card)
+                    .padding(.bottom, isLast ? 0 : -Radius.card)
+                    .clipped()
+            }
+            .overlay(alignment: .top) {
+                if !isFirst { Hairline().padding(.horizontal, 16) }
+            }
+            .clipped()
+            .padding(.horizontal, 20)
+    }
+}
+
+private extension View {
+    /// 카드 밖의 글 줄(구역 이름·설명)
+    func cardListText(top: CGFloat, bottom: CGFloat) -> some View {
+        listRowInsets(EdgeInsets(top: top, leading: 20, bottom: bottom, trailing: 20))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+
+    func cardList() -> some View {
+        listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 1)
+            .scrollContentBackground(.hidden)
+            .toolbarBackground(Odo.background, for: .navigationBar)
+    }
+}
+
+/// 설정·입력 폼. 시스템 목록의 동작은 그대로, 면과 바닥만 토큰으로
 struct OdoForm<Content: View>: View {
     /// 저장이 막힌 이유. 폼 끝의 줄이면 키보드와 긴 폼에 가려 저장이 안 눌린 것처럼 보임
     var error: String?
     @ViewBuilder var content: Content
 
     var body: some View {
-        Form {
-            Group { content }
-                .listRowBackground(Odo.card)
+        List {
+            CardSections { content }
         }
-        .scrollContentBackground(.hidden)
+        .cardList()
         .background(Odo.background)
         .toggleStyle(OdoToggleStyle())
         .readableListWidth()
@@ -755,11 +886,9 @@ struct OdoList<Content: View>: View {
 
     var body: some View {
         List {
-            Group { content }
-                .listRowBackground(Odo.card)
-                .listRowSeparatorTint(Odo.border)
+            CardSections { content }
         }
-        .scrollContentBackground(.hidden)
+        .cardList()
         .background(Odo.background)
         .readableListWidth()
     }
@@ -795,7 +924,7 @@ struct CarMark: View {
     }
 }
 
-/// 입력칸. 값이 담기는 면(fill) + 1px 선, 반경 12. 글자 16pt 이상
+/// 입력칸. 값이 담기는 면(fill) + 1px 선. 글자 16pt 이상
 struct FieldBox<Field: View>: View {
     let label: LocalizedStringKey
     @ViewBuilder var field: Field
@@ -812,7 +941,7 @@ struct FieldBox<Field: View>: View {
                 .foregroundStyle(Odo.strong)
                 .focused($focused)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 48)
+                .frame(minHeight: 44)
                 .background(Odo.fill, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: Radius.field, style: .continuous)

@@ -22,7 +22,10 @@ struct ForgotPasswordView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             } footer: {
-                FormError(message: errorMessage)
+                Group {
+                    FormError(message: errorMessage)
+                }
+                .cardNote()
             }
 
             Section {
@@ -70,13 +73,16 @@ struct ResetPasswordView: View {
                     SecureField("새 비밀번호 확인", text: $confirm)
                         .textContentType(.newPassword)
                 } footer: {
-                    VStack(alignment: .leading) {
-                        PasswordHint(password: password)
-                        if !confirm.isEmpty && confirm != password {
-                            Text("두 비밀번호가 다릅니다.").foregroundStyle(Odo.destructive)
+                    Group {
+                        VStack(alignment: .leading) {
+                            PasswordHint(password: password)
+                            if !confirm.isEmpty && confirm != password {
+                                Text("두 비밀번호가 다릅니다.").foregroundStyle(Odo.destructive)
+                            }
+                            FormError(message: errorMessage)
                         }
-                        FormError(message: errorMessage)
                     }
+                    .cardNote()
                 }
 
                 Section {

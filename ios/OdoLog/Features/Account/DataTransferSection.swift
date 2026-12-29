@@ -32,11 +32,14 @@ struct DataTransferSection: View {
         } header: {
             Text("백업")
         } footer: {
-            VStack(alignment: .leading) {
-                Text("모든 차량과 기록을 JSON 파일로\u{00A0}받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은\u{00A0}건너뜁니다.\n사진은 파일에 들어가지\u{00A0}않습니다.")
-                if let message { Text(message) }
-                FormError(message: errorMessage)
+            Group {
+                VStack(alignment: .leading) {
+                    Text("모든 차량과 기록을 JSON 파일로\u{00A0}받습니다.\n가져오기는 내 계정에 기록을 더할 뿐이고, 이미 있는 기록은\u{00A0}건너뜁니다.\n사진은 파일에 들어가지\u{00A0}않습니다.")
+                    if let message { Text(message) }
+                    FormError(message: errorMessage)
+                }
             }
+            .cardNote()
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.json]) { result in
             if case let .success(url) = result {

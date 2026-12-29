@@ -276,14 +276,11 @@ struct VehicleDetailView: View {
                         expenseCard(detail, vehicle: vehicle)
                     }
 
-                    Card(title: "연간 리포트", description: "한 해의 유지비, 주행 거리, 정비를 모아\u{00A0}봅니다.\nPDF로도 저장할 수\u{00A0}있습니다.") {
-                        NavigationLink {
-                            AnnualReportView(vehicle: vehicle)
-                        } label: {
-                            MoreLink(text: String(localized: "리포트 보기", bundle: .app))
-                        }
-                        .buttonStyle(.row)
-                    }
+                    AnnualReportCard(
+                        vehicle: vehicle,
+                        // 기록이 늘거나 줄면 고를 수 있는 해가 달라짐
+                        recordCount: detail.maintenance.totalElements + detail.fuelRecords.totalElements + detail.expenses.totalElements
+                    )
 
                     VStack(alignment: .leading, spacing: 8) {
                         if let owner = vehicle.ownerNickname, vehicle.isShared {
@@ -325,47 +322,45 @@ struct VehicleDetailView: View {
                         message: String(localized: "새 기록은 지금 적어 두면 연결될 때\u{00A0}보냅니다.\n고치기와 지우기는 연결된 뒤에 할 수\u{00A0}있습니다.", bundle: .app)
                     ) {
                         Button("다시 시도") { Task { await reload() } }
-                            .buttonStyle(.glass(.small))
+                            .buttonStyle(.secondary(.small))
                     }
                 }
             }
         }
     }
 
-    /// 맨 위 버튼 셋. 화면에서 채운 버튼은 정비 하나뿐, 지출은 덜 자주라 아래 줄 작은 버튼
+    /// 맨 위 버튼 셋(웹과 같은 모양). 셋 다 같은 무게
     private func quickRecord(_ vehicle: VehicleResponse) -> some View {
         Card(title: "새 기록 적기") {
-            VStack(alignment: .leading, spacing: 10) {
-            AdaptiveStack(spacing: 10) {
-                Button { sheet = .newMaintenance } label: {
-                    Label("정비 기록하기", systemImage: "wrench.and.screwdriver")
-                }
-                .buttonStyle(.primary(.regular, fullWidth: true))
-                Button { sheet = .newFuel } label: {
-                    if vehicle.isElectric {
-                        Label("충전 기록하기", systemImage: "bolt.car")
-                    } else {
-                        Label("주유 기록하기", systemImage: "fuelpump")
-                    }
-                }
-                .buttonStyle(.glass(.regular, fullWidth: true))
-            }
-            .labelStyle(.titleOnly)
-            Button { sheet = .newExpense } label: {
-                Label("지출 기록하기", systemImage: "receipt")
-            }
-            .buttonStyle(.glass(.regular, fullWidth: true))
-            .labelStyle(.titleOnly)
+            VStack(spacing: 10) {
+                quickButton("정비 기록하기", symbol: "wrench.adjustable") { sheet = .newMaintenance }
+                quickButton(vehicle.isElectric ? "충전 기록하기" : "주유 기록하기", symbol: vehicle.isElectric ? "bolt.car" : "fuelpump") { sheet = .newFuel }
+                quickButton("지출 기록하기", symbol: "receipt") { sheet = .newExpense }
             }
         }
+    }
+
+    private func quickButton(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol)
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                Text(title)
+                Spacer(minLength: 0)
+                Image(systemName: "plus")
+                    .foregroundStyle(Odo.muted)
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(.secondary(.regular, fullWidth: true))
     }
 
     private func maintenanceCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
         Card {
             CardHeader(title: "정비 이력") {
-                Button("정비 추가", systemImage: "plus") { sheet = .newMaintenance }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.glass(.small))
+                Button("정비 추가") { sheet = .newMaintenance }
+                    .buttonStyle(.secondary(.small))
             }
             if detail.maintenance.items.isEmpty {
                 Text("아직 등록된 정비 이력이\u{00A0}없습니다.")
@@ -393,9 +388,8 @@ struct VehicleDetailView: View {
     private func fuelCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
         Card {
             CardHeader(title: vehicle.isElectric ? "충전 기록" : vehicle.isPlugIn ? "주유·충전 기록" : "주유 기록") {
-                Button(vehicle.isElectric ? "충전 추가" : vehicle.isPlugIn ? "주유·충전 추가" : "주유 추가", systemImage: "plus") { sheet = .newFuel }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.glass(.small))
+                Button(vehicle.isElectric ? "충전 추가" : vehicle.isPlugIn ? "주유·충전 추가" : "주유 추가") { sheet = .newFuel }
+                    .buttonStyle(.secondary(.small))
             }
             if detail.fuelRecords.items.isEmpty {
                 Group {
@@ -430,9 +424,8 @@ struct VehicleDetailView: View {
     private func expenseCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
         Card {
             CardHeader(title: "기타 지출") {
-                Button("지출 추가", systemImage: "plus") { sheet = .newExpense }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.glass(.small))
+                Button("지출 추가") { sheet = .newExpense }
+                    .buttonStyle(.secondary(.small))
             }
             if detail.expenses.items.isEmpty {
                 Text("보험·세금·주차·통행료처럼 정비와 주유 밖에서 차에 든 돈을\u{00A0}적습니다.\n홈의 유지비에 함께\u{00A0}더해집니다.")
@@ -604,7 +597,7 @@ struct VehicleDetailView: View {
     }
 }
 
-/// 주행거리 히어로. 굵기 300 큰 숫자, 값이 바뀔 때만 굴러감
+/// 주행거리 히어로. 굵은 큰 숫자, 값이 바뀔 때만 굴러감
 private struct OdometerHero: View {
     let odometer: Int
     /// nil 이면 버튼 없음(연결 없이 연 화면)
@@ -617,7 +610,7 @@ private struct OdometerHero: View {
             HeroNumber(value: Double(odometer), text: f.distanceNumber(odometer), unit: f.units.distanceUnit, size: 44)
             if let update {
                 Button("주행거리 갱신", action: update)
-                    .buttonStyle(.glass(.small))
+                    .buttonStyle(.secondary(.small))
             }
         }
         .padding(.bottom, 28)

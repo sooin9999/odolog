@@ -17,7 +17,7 @@ struct ProfileView: View {
                         }
                     }
                     .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 0, trailing: 4))
+                    .listRowInsets(EdgeInsets(top: 44, leading: 20, bottom: 0, trailing: 20))
 
                     AccountSection(user: user)
                     PreferencesSection(user: user)
@@ -25,7 +25,10 @@ struct ProfileView: View {
                     Section {
                         NavigationLink("캐릭터") { CompanionView() }
                     } footer: {
-                        Text("홈에서 정비 상태를 알려 주는 캐릭터의 모양과 색을\u{00A0}고릅니다.")
+                        Group {
+                            Text("홈에서 정비 상태를 알려 주는 캐릭터의 모양과 색을\u{00A0}고릅니다.")
+                        }
+                        .cardNote()
                     }
                     ReminderSection(user: user)
                     EmailReminderSection(user: user)
@@ -34,7 +37,10 @@ struct ProfileView: View {
                     Section {
                         NavigationLink("내 정비 종류") { CustomServiceTypesView() }
                     } footer: {
-                        Text("목록에 없는 정비를 이름과 주기로 만들어\u{00A0}둡니다.")
+                        Group {
+                            Text("목록에 없는 정비를 이름과 주기로 만들어\u{00A0}둡니다.")
+                        }
+                        .cardNote()
                     }
 
                     Section("보안") {
@@ -99,7 +105,10 @@ private struct AccountSection: View {
         } header: {
             Text("계정")
         } footer: {
-            FormError(message: errorMessage)
+            Group {
+                FormError(message: errorMessage)
+            }
+            .cardNote()
         }
         .onAppear { nickname = user.nickname }
     }
@@ -182,10 +191,13 @@ private struct PreferencesSection: View {
         } header: {
             Text("언어와 단위")
         } footer: {
-            VStack(alignment: .leading) {
-                Text("통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로\u{00A0}남습니다.\n시간대는 '오늘'과 정비 지남 판정의\u{00A0}기준입니다.")
-                FormError(message: errorMessage)
+            Group {
+                VStack(alignment: .leading) {
+                    Text("통화를 바꿔도 이미 적은 기록의 금액은 그때 통화 그대로\u{00A0}남습니다.\n시간대는 '오늘'과 정비 지남 판정의\u{00A0}기준입니다.")
+                    FormError(message: errorMessage)
+                }
             }
+            .cardNote()
         }
     }
 
@@ -249,10 +261,13 @@ struct ChangeEmailView: View {
                 SecureField("현재 비밀번호", text: $password)
                     .textContentType(.password)
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("새 주소로 보낸 링크를 열어야\u{00A0}바뀝니다.\n지금 주소로도 알림 메일이\u{00A0}갑니다.")
-                    FormError(message: errorMessage)
+                Group {
+                    VStack(alignment: .leading) {
+                        Text("새 주소로 보낸 링크를 열어야\u{00A0}바뀝니다.\n지금 주소로도 알림 메일이\u{00A0}갑니다.")
+                        FormError(message: errorMessage)
+                    }
                 }
+                .cardNote()
             }
 
             Section {
@@ -304,13 +319,16 @@ struct ChangePasswordView: View {
                 SecureField("새 비밀번호 확인", text: $confirm)
                     .textContentType(.newPassword)
             } footer: {
-                VStack(alignment: .leading) {
-                    PasswordHint(password: next)
-                    if !confirm.isEmpty && confirm != next {
-                        Text("두 비밀번호가 다릅니다.").foregroundStyle(Odo.destructive)
+                Group {
+                    VStack(alignment: .leading) {
+                        PasswordHint(password: next)
+                        if !confirm.isEmpty && confirm != next {
+                            Text("두 비밀번호가 다릅니다.").foregroundStyle(Odo.destructive)
+                        }
+                        FormError(message: errorMessage)
                     }
-                    FormError(message: errorMessage)
                 }
+                .cardNote()
             }
 
             Section {
@@ -318,7 +336,10 @@ struct ChangePasswordView: View {
                     .disabled(current.isEmpty || !PasswordHint.isValid(next) || confirm != next || saving)
                     .submitRow()
             } footer: {
-                Text("바꾸면 이 기기를 뺀 다른 기기에서는\u{00A0}로그아웃됩니다.")
+                Group {
+                    Text("바꾸면 이 기기를 뺀 다른 기기에서는\u{00A0}로그아웃됩니다.")
+                }
+                .cardNote()
             }
         }
         .navigationTitle("비밀번호 변경")
@@ -360,7 +381,10 @@ struct WithdrawView: View {
                 SecureField("비밀번호", text: $password)
                     .textContentType(.password)
             } footer: {
-                FormError(message: errorMessage)
+                Group {
+                    FormError(message: errorMessage)
+                }
+                .cardNote()
             }
             Section {
                 Button("탈퇴하기", role: .destructive) { confirming = true }
@@ -409,7 +433,10 @@ private struct AppearanceSection: View {
         } header: {
             Text("화면")
         } footer: {
-            Text("라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수\u{00A0}있습니다.")
+            Group {
+                Text("라이트·다크 중 하나를 고르거나, 기기 설정을 그대로 따를 수\u{00A0}있습니다.")
+            }
+            .cardNote()
         }
     }
 }
@@ -427,10 +454,13 @@ private struct EmailReminderSection: View {
             Toggle("정비·일정 알림 메일", isOn: Binding(get: { user.reminderEmail ?? false }, set: change))
                 .disabled(saving)
         } footer: {
-            VStack(alignment: .leading) {
-                Text("정비나 일정이 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을\u{00A0}보냅니다.\n메일의 링크로도 끌 수\u{00A0}있습니다.")
-                FormError(message: errorMessage)
+            Group {
+                VStack(alignment: .leading) {
+                    Text("정비나 일정이 지났거나 곧 할 때가 된 주에만 월요일 아침 9시쯤 한 통을\u{00A0}보냅니다.\n메일의 링크로도 끌 수\u{00A0}있습니다.")
+                    FormError(message: errorMessage)
+                }
             }
+            .cardNote()
         }
     }
 
@@ -466,13 +496,16 @@ private struct ReminderSection: View {
         } header: {
             Text("알림")
         } footer: {
-            VStack(alignment: .leading) {
-                Text("정비 예정일과 일정 마감일의 일주일 전, 당일 오전 9시에\u{00A0}알립니다.\n주행거리로 정한 정비는 평소 주행으로 짐작한 날에\u{00A0}알립니다.")
-                if denied {
-                    Text("알림이 꺼져 있습니다.\n설정 앱에서 오도로그 알림을 허용해\u{00A0}주세요.")
-                        .foregroundStyle(Odo.destructive)
+            Group {
+                VStack(alignment: .leading) {
+                    Text("정비 예정일과 일정 마감일의 일주일 전, 당일 오전 9시에\u{00A0}알립니다.\n주행거리로 정한 정비는 평소 주행으로 짐작한 날에\u{00A0}알립니다.")
+                    if denied {
+                        Text("알림이 꺼져 있습니다.\n설정 앱에서 오도로그 알림을 허용해\u{00A0}주세요.")
+                            .foregroundStyle(Odo.destructive)
+                    }
                 }
             }
+            .cardNote()
         }
         // 설정 앱에서 돌아오면 권한 다시 확인
         .task(id: scenePhase) { await checkPermission() }

@@ -15,7 +15,10 @@ struct SignUpView: View {
                 Section {
                     Label("\(sentTo) 로 가입 링크를\u{00A0}보냈습니다.\n메일의 링크를 열어 비밀번호와 닉네임을 정하면 가입이\u{00A0}끝납니다.", systemImage: "envelope.badge")
                 } footer: {
-                    Text("메일이 오지 않으면 스팸함을 확인하거나 잠시 뒤 다시 요청해\u{00A0}주세요.")
+                    Group {
+                        Text("메일이 오지 않으면 스팸함을 확인하거나 잠시 뒤 다시 요청해\u{00A0}주세요.")
+                    }
+                    .cardNote()
                 }
             }
 
@@ -26,7 +29,10 @@ struct SignUpView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             } footer: {
-                FormError(message: errorMessage)
+                Group {
+                    FormError(message: errorMessage)
+                }
+                .cardNote()
             }
 
             Section {
@@ -34,14 +40,17 @@ struct SignUpView: View {
                     .disabled(email.trimmed.isEmpty || sending)
                     .submitRow()
             } footer: {
-                SignUpAgreement()
+                Group {
+                    SignUpAgreement()
+                }
+                .cardNote()
             }
 
             if !social.isEmpty {
                 Section {
                     SocialLoginButtons(providers: social, title: \.startTitle)
                         .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
+                        .listRowInsets(.cardEdges)
                 }
             }
         }
@@ -89,13 +98,16 @@ struct SignUpCompleteView: View {
                     SecureField("비밀번호 확인", text: $confirm)
                         .textContentType(.newPassword)
                 } footer: {
-                    VStack(alignment: .leading) {
-                        PasswordHint(password: password)
-                        if !confirm.isEmpty && confirm != password {
-                            Text("두 비밀번호가 다릅니다.").foregroundStyle(Odo.destructive)
+                    Group {
+                        VStack(alignment: .leading) {
+                            PasswordHint(password: password)
+                            if !confirm.isEmpty && confirm != password {
+                                Text("두 비밀번호가 다릅니다.").foregroundStyle(Odo.destructive)
+                            }
+                            FormError(message: errorMessage)
                         }
-                        FormError(message: errorMessage)
                     }
+                    .cardNote()
                 }
 
                 Section {

@@ -37,15 +37,18 @@ struct AcceptInvitationView: View {
                         }
                         Text("\(preview.ownerNickname) 님이 이 차의 기록을 함께 적자고\u{00A0}초대했습니다.")
                     } footer: {
-                        VStack(alignment: .leading) {
-                            Text("수락하면 정비·주유·지출·일정을 함께 읽고\u{00A0}적습니다.\n차량 정보와 삭제는 주인만\u{00A0}바꿉니다.")
-                            if preview.mine {
-                                Text("내 차의 초대 링크입니다.\n받을 사람에게 이 링크가 가야\u{00A0}합니다.")
-                            } else if preview.alreadyMember {
-                                Text("이미 함께 쓰는 차입니다.\n수락해도 바뀌는 것은\u{00A0}없습니다.")
+                        Group {
+                            VStack(alignment: .leading) {
+                                Text("수락하면 정비·주유·지출·일정을 함께 읽고\u{00A0}적습니다.\n차량 정보와 삭제는 주인만\u{00A0}바꿉니다.")
+                                if preview.mine {
+                                    Text("내 차의 초대 링크입니다.\n받을 사람에게 이 링크가 가야\u{00A0}합니다.")
+                                } else if preview.alreadyMember {
+                                    Text("이미 함께 쓰는 차입니다.\n수락해도 바뀌는 것은\u{00A0}없습니다.")
+                                }
+                                FormError(message: errorMessage)
                             }
-                            FormError(message: errorMessage)
                         }
+                        .cardNote()
                     }
 
                     if !preview.mine {

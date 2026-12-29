@@ -25,7 +25,7 @@ struct FuelListView: View {
             if !loaded, let error {
                 EmptyState(symbol: "exclamationmark.circle", title: String(localized: "기록을 불러오지\u{00A0}못했습니다.", bundle: .app), message: error.displayMessage) {
                     Button("다시 시도") { Task { await reload() } }
-                        .buttonStyle(.glass(.small))
+                        .buttonStyle(.secondary(.small))
                 }
             } else if !loaded {
                 ProgressView()
@@ -143,11 +143,11 @@ struct FuelSummaryCard: View {
             CardHeader(title: "연비") {
                 if summary.resetPointId != nil {
                     Button(pending ? "처리 중" : "초기화 해제") { setResetPoint(summary.resetPointId, on: false) }
-                        .buttonStyle(.glass(.small))
+                        .buttonStyle(.secondary(.small))
                         .disabled(pending)
                 } else if summary.latestRecordId != nil {
                     Button(pending ? "처리 중" : "연비 초기화") { confirmReset = true }
-                        .buttonStyle(.glass(.small))
+                        .buttonStyle(.secondary(.small))
                         .disabled(pending)
                 }
             }
@@ -268,11 +268,11 @@ struct ElectricSummaryCard: View {
             CardHeader(title: "전비") {
                 if electric.resetPointId != nil {
                     Button(pending ? "처리 중" : "초기화 해제") { setResetPoint(electric.resetPointId, on: false) }
-                        .buttonStyle(.glass(.small))
+                        .buttonStyle(.secondary(.small))
                         .disabled(pending)
                 } else if electric.latestRecordId != nil {
                     Button(pending ? "처리 중" : "전비 초기화") { confirmReset = true }
-                        .buttonStyle(.glass(.small))
+                        .buttonStyle(.secondary(.small))
                         .disabled(pending)
                 }
             }

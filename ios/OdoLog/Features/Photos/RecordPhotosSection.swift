@@ -43,7 +43,10 @@ struct RecordPhotosSection: View {
         } header: {
             Text("영수증 사진")
         } footer: {
-            Text("기록 하나에 3장까지.\n내보내기 파일에는 들어가지\u{00A0}않습니다.")
+            Group {
+                Text("기록 하나에 3장까지.\n내보내기 파일에는 들어가지\u{00A0}않습니다.")
+            }
+            .cardNote()
         }
         .task { await reload() }
         .onChange(of: picked) { _, items in
@@ -82,7 +85,8 @@ struct RecordPhotosSection: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(Odo.strong)
                     .frame(width: 24, height: 24)
-                    .glassEffect(.regular.interactive(), in: Circle())
+                    .background(Odo.control, in: Circle())
+                    .overlay { Circle().strokeBorder(Odo.border, lineWidth: 1) }
             }
             .buttonStyle(.plain)
             .offset(x: 8, y: -8)

@@ -455,7 +455,7 @@ private struct NextRow: View {
             .foregroundStyle(strong ? Odo.strong : Odo.foreground)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
-            .overlay(Capsule().strokeBorder(strong ? Odo.strong.opacity(0.4) : Odo.borderStrong, lineWidth: 0.7))
+            .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).strokeBorder(strong ? Odo.strong.opacity(0.4) : Odo.borderStrong, lineWidth: 0.7))
             .fixedSize()
     }
 }

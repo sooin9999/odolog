@@ -14,6 +14,11 @@ struct AnnualReportView: View {
     @State private var making: Task<Void, Never>?
     @State private var pdfFailed = false
 
+    init(vehicle: VehicleResponse, year: Int? = nil) {
+        self.vehicle = vehicle
+        _chosenYear = State(initialValue: year)
+    }
+
     private var thisYear: Int { Int(f.todayString.prefix(4)) ?? 2026 }
     private var year: Int { chosenYear ?? thisYear }
 
@@ -69,7 +74,7 @@ struct AnnualReportView: View {
         } label: {
             Label(making == nil ? "PDF로 저장" : "PDF 만드는 중…", systemImage: "arrow.down.doc")
         }
-        .buttonStyle(.glass(.small))
+        .buttonStyle(.secondary(.small))
         // 해를 바꾸는 동안은 앞 해의 내용이라 막음
         .disabled(making != nil || report.year != year)
     }
@@ -92,7 +97,7 @@ struct AnnualReportView: View {
                 Image(systemName: "chevron.up.chevron.down").imageScale(.small)
             }
         }
-        .buttonStyle(.glass(.small))
+        .buttonStyle(.secondary(.small))
         .accessibilityLabel(Text("연도"))
         .accessibilityValue(Text("\(String(year))년"))
     }
@@ -157,6 +162,38 @@ struct AnnualReportView: View {
 }
 
 /// 합계와 구성, 거리와 거리당 비용
+/// 차량 상세에서 리포트로 가는 자리. 기록이 있는 해와 올해를 버튼으로(웹과 같음)
+struct AnnualReportCard: View {
+    let vehicle: VehicleResponse
+    let recordCount: Int
+    @Environment(\.formatter) private var f
+    @State private var years: [Int] = []
+
+    private var thisYear: Int { Int(f.todayString.prefix(4)) ?? 2026 }
+
+    var body: some View {
+        Card(title: "연간 리포트", description: "한 해의 유지비, 주행 거리, 정비를 모아\u{00A0}봅니다.\nPDF로도 저장할 수\u{00A0}있습니다.") {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    // 해 목록을 못 받아도 올해로는 갈 수 있게
+                    ForEach(years.isEmpty ? [thisYear] : years, id: \.self) { year in
+                        NavigationLink {
+                            AnnualReportView(vehicle: vehicle, year: year)
+                        } label: {
+                            Text("\(String(year))년")
+                        }
+                        .buttonStyle(.secondary(.small))
+                        .accessibilityLabel(Text("\(String(year))년 리포트 보기"))
+                    }
+                }
+            }
+        }
+        .task(id: recordCount) {
+            if let report = try? await ReportsAPI.annual(vehicle.id, year: thisYear) { years = report.years }
+        }
+    }
+}
+
 private struct ReportCostCard: View {
     let report: AnnualReport
     @Environment(\.formatter) private var f

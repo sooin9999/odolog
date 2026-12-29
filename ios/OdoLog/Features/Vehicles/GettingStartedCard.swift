@@ -112,10 +112,10 @@ struct GettingStartedCard: View {
         switch step {
         case .services:
             Button("적기", action: openQuickService)
-                .buttonStyle(.glass(.small))
+                .buttonStyle(.secondary(.small))
         case .fuel:
             Button(electric ? "충전 기록하기" : "주유 기록하기", action: openFuel)
-                .buttonStyle(.glass(.small))
+                .buttonStyle(.secondary(.small))
         case .odometer, .efficiency:
             // 주행거리는 늘 끝난 단계, 연비는 기다리는 단계라 누를 것이 없음
             EmptyView()

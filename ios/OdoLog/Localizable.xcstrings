@@ -5155,34 +5155,6 @@
         }
       }
     },
-    "리포트 보기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open report"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レポートを見る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "리포트 보기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "查看报告"
-          }
-        }
-      }
-    },
     "링크가 만료되었거나 이미 사용되었습니다.\n다시 요청해 주세요." : {
       "localizations" : {
         "en" : {
@@ -18709,34 +18681,6 @@
         }
       }
     },
-    "줄을 누르면 이 차의 주기를 바꿉니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a row to change this car’s interval."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "行をタップするとこの車の周期を変更できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "줄을 누르면 이 차의 주기를 바꿉니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点按一行可更改此车的周期。"
-          }
-        }
-      }
-    },
     "세로축은 0부터가 아니라 최솟값 근처에서 시작합니다.\n이 단위는 숫자가 작을수록 전비가 좋습니다." : {
       "localizations" : {
         "en" : {
@@ -21701,6 +21645,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@年"
+          }
+        }
+      }
+    },
+    "%@년 리포트 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the %@ report"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@年のレポートを見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@년 리포트 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看 %@ 年报告"
           }
         }
       }

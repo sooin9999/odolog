@@ -48,7 +48,7 @@ struct RootView: View {
                     Button("다시 시도") {
                         Task { await auth.restore() }
                     }
-                    .buttonStyle(.glass(.small))
+                    .buttonStyle(.secondary(.small))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .loggedOut:

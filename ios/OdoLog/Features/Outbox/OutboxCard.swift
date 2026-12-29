@@ -21,7 +21,7 @@ struct OutboxCard: View {
                 CardHeader(title: "보내지 못한 기록", description: "연결되면 적은 순서대로 서버에\u{00A0}보냅니다.\n보내기 전에는 계산과 기록 목록에 들어가지\u{00A0}않습니다.") {
                     Button("지금 보내기", systemImage: "arrow.up.circle") { flush() }
                         .labelStyle(.iconOnly)
-                        .buttonStyle(.glass(.small))
+                        .buttonStyle(.secondary(.small))
                         .disabled(outbox.sending)
                 }
                 RowList(data: entries) { entry in

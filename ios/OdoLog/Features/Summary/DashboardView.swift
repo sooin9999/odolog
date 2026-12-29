@@ -77,7 +77,7 @@ struct DashboardView: View {
                     router.tab = .vehicles
                 }
             }
-            .buttonStyle(.glass(.small))
+            .buttonStyle(.secondary(.small))
         } content: {
             // 왼쪽은 할 일, 오른쪽은 쌓인 숫자
             AdaptiveColumns {
@@ -141,7 +141,7 @@ private struct UpcomingCard: View {
                         NavigationLink(value: VehicleRoute(id: first.id)) {
                             Text("정비 적으러 가기")
                         }
-                        .buttonStyle(.glass(.small))
+                        .buttonStyle(.secondary(.small))
                     }
                 }
             } else {
@@ -172,7 +172,7 @@ private struct UpcomingCard: View {
                                 NavigationLink(value: VehicleRoute(id: line.id)) {
                                     Text("\(line.manufacturer) \(line.modelName)")
                                 }
-                                .buttonStyle(.glass(.small))
+                                .buttonStyle(.secondary(.small))
                             }
                         }
                     }
@@ -193,31 +193,30 @@ private struct RenewalsCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 RowList(data: summary.renewals) { item in
                     NavigationLink(value: VehicleRoute(id: item.vehicleId)) {
-                        HStack(alignment: .top, spacing: 12) {
-                            SymbolCircle(symbol: RenewalKind(rawValue: item.kind)?.symbol ?? "calendar", size: 32)
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack(spacing: 8) {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                SplitLine {
                                     Text(RenewalKind.title(kind: item.kind, name: item.name))
                                         .type(.body)
                                         .fontWeight(.medium)
                                         .foregroundStyle(Odo.strong)
                                     StatusBadge(overdue: item.overdue, dueSoon: item.dueSoon)
+                                } trailing: {
+                                    Text(RenewalKind.remaining(item.remainingDays, f))
+                                        .type(.caption)
+                                        .fontWeight(item.overdue ? .medium : .regular)
+                                        .foregroundStyle(item.overdue ? Odo.strong : Odo.foreground)
                                 }
-                                Text(RenewalKind.remaining(item.remainingDays, f))
-                                    .type(.caption)
-                                    .fontWeight(item.overdue ? .medium : .regular)
-                                    .foregroundStyle(item.overdue ? Odo.strong : Odo.foreground)
                                 Text("\(item.vehicleName.unbroken) · \(String(localized: "마감 \(f.date(item.dueDate))", bundle: .app).unbroken)")
                                     .type(.caption)
                                     .foregroundStyle(Odo.muted)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .monospacedDigit()
-                            Spacer(minLength: 8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.right")
                                 .font(.footnote)
                                 .foregroundStyle(Odo.faint)
-                                .frame(maxHeight: .infinity)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -239,32 +238,31 @@ private struct UpcomingRow: View {
     @Environment(\.formatter) private var f
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            SymbolCircle(symbol: ServiceType(rawValue: item.type)?.symbol ?? "wrench.and.screwdriver", size: 32)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                SplitLine {
                     Text(item.name)
                         .type(.body)
                         .fontWeight(.medium)
                         .foregroundStyle(Odo.strong)
                     StatusBadge(overdue: item.overdue, dueSoon: item.dueSoon)
+                } trailing: {
+                    // 남은(지난) 양이 이 줄의 요점. 지났으면 strong
+                    Text(remaining)
+                        .type(.caption)
+                        .fontWeight(item.overdue ? .medium : .regular)
+                        .foregroundStyle(item.overdue ? Odo.strong : Odo.foreground)
                 }
-                // 남은(지난) 양이 이 줄의 요점. 지났으면 strong
-                Text(remaining)
-                    .type(.caption)
-                    .fontWeight(item.overdue ? .medium : .regular)
-                    .foregroundStyle(item.overdue ? Odo.strong : Odo.foreground)
                 Text("\(item.vehicleName.unbroken) · \(item.nextText(f))")
                     .type(.caption)
                     .foregroundStyle(Odo.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .monospacedDigit()
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.footnote)
                 .foregroundStyle(Odo.faint)
-                .frame(maxHeight: .infinity)
         }
         .accessibilityElement(children: .combine)
     }
@@ -279,25 +277,32 @@ private struct UpcomingRow: View {
 private struct StatTiles: View {
     let summary: HomeSummary
     @Environment(\.formatter) private var f
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let s = summary
         let cost = f.moneyParts(s.totalCost, currency: s.currency)
-        StatGrid {
-            StatTile(label: String(localized: "차량", bundle: .app), value: f.count(s.vehicleCount), unit: String(localized: "대", bundle: .app))
+        // 짧은 둘은 한 줄에, 금액·거리는 한 줄을 다 씀(웹과 같은 순서)
+        VStack(spacing: 1) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 1)) : AnyLayout(HStackLayout(spacing: 1))
+            layout {
+                StatTile(label: String(localized: "차량", bundle: .app), value: f.count(s.vehicleCount), unit: String(localized: "대", bundle: .app))
+                StatTile(label: String(localized: "기록", bundle: .app), value: f.count(s.recordCount), unit: String(localized: "건", bundle: .app))
+            }
+            .fixedSize(horizontal: false, vertical: true)
             StatTile(label: String(localized: "주행거리", bundle: .app), value: f.distanceNumber(s.totalOdometer),
                      unit: f.units.distanceUnit, note: String(localized: "전체 차량 합계", bundle: .app))
-            StatTile(label: String(localized: "기록", bundle: .app), value: f.count(s.recordCount), unit: String(localized: "건", bundle: .app))
             StatTile(
                 label: String(localized: "유지비", bundle: .app), value: cost.value, unit: cost.unit,
-                // 정비·주유·지출 한 줄씩. "·" 뒤에서 어중간하게 갈리지 않게. 지출은 있을 때만
+                // 지출은 있을 때만
                 note: ([
                     String(localized: "정비 \(f.moneyParts(s.maintenanceCost, currency: s.currency).value)", bundle: .app),
                     GarageEnergy(s.vehicles).amount(f.moneyParts(s.fuelCost, currency: s.currency).value),
                 ] + (s.expenseCost > 0 ? [String(localized: "기타 \(f.moneyParts(s.expenseCost, currency: s.currency).value)", bundle: .app)] : []))
-                    .map(\.unbroken).joined(separator: "\n")
+                    .joinedUnbroken()
             )
         }
+        .statSurface()
     }
 }
 
@@ -619,12 +624,6 @@ private struct RecentCard: View {
         }
     }
 
-    private func symbol(_ item: HomeSummary.RecentActivity) -> String {
-        if let type = item.type { return ServiceType(rawValue: type)?.symbol ?? "wrench.and.screwdriver" }
-        if let category = item.category { return ExpenseCategory(rawValue: category)?.symbol ?? "receipt" }
-        return item.energy == "ELECTRIC" ? "bolt.car" : "fuelpump"
-    }
-
     private func title(_ item: HomeSummary.RecentActivity) -> String {
         if let type = item.type { return ServiceType.name(of: type, custom: item.customTypeName) }
         if let category = item.category { return ExpenseCategory.name(of: category) }
@@ -632,52 +631,48 @@ private struct RecentCard: View {
     }
 
     private func row(_ item: HomeSummary.RecentActivity) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            // 정비는 종류 아이콘, 지출은 지출 종류 아이콘, 주유는 주유기
-            SymbolCircle(symbol: symbol(item), size: 32)
-            AdaptiveStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 0) {
-                        Text(title(item))
-                            .type(.body)
-                            .foregroundStyle(Odo.strong)
-                        // 주유는 넣은 양
-                        if let liters = item.liters {
-                            Text(" · \(f.liters(liters))")
-                                .type(.caption)
-                                .monospacedDigit()
-                                .foregroundStyle(Odo.muted)
-                        }
-                        if let kwh = item.kwh {
-                            Text(" · \(f.kwh(kwh))")
-                                .type(.caption)
-                                .monospacedDigit()
-                                .foregroundStyle(Odo.muted)
-                        }
-                    }
-                    Text(item.vehicleName)
-                        .type(.caption)
-                        .foregroundStyle(Odo.muted)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 3) {
-                    // 금액 없음은 기호 대신 글자로. 기록마다 자기 통화
-                    if let cost = item.cost {
-                        Text(f.money(cost, currency: item.currency))
-                            .type(.body)
-                            .foregroundStyle(Odo.strong)
-                    } else {
-                        Text("금액 미입력")
+        AdaptiveStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(title(item))
+                        .type(.body)
+                        .foregroundStyle(Odo.strong)
+                    // 주유는 넣은 양
+                    if let liters = item.liters {
+                        Text(" · \(f.liters(liters))")
                             .type(.caption)
+                            .monospacedDigit()
                             .foregroundStyle(Odo.muted)
                     }
-                    Text(f.date(item.date))
+                    if let kwh = item.kwh {
+                        Text(" · \(f.kwh(kwh))")
+                            .type(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(Odo.muted)
+                    }
+                }
+                Text(item.vehicleName)
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 3) {
+                // 금액 없음은 기호 대신 글자로. 기록마다 자기 통화
+                if let cost = item.cost {
+                    Text(f.money(cost, currency: item.currency))
+                        .type(.body)
+                        .foregroundStyle(Odo.strong)
+                } else {
+                    Text("금액 미입력")
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
                 }
-                .monospacedDigit()
+                Text(f.date(item.date))
+                    .type(.caption)
+                    .foregroundStyle(Odo.muted)
             }
+            .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }

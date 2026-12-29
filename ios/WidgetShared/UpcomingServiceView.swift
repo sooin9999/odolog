@@ -139,7 +139,7 @@ private struct WidgetSymbolCircle: View {
             .font(.system(size: size * 0.42, weight: .medium))
             .foregroundStyle(WidgetColor.muted)
             .frame(width: size, height: size)
-            .background(WidgetColor.sunken, in: Circle())
+            .background(WidgetColor.sunken, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -167,7 +167,7 @@ private struct WidgetTag: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             .foregroundStyle(emphasized ? WidgetColor.strong : WidgetColor.muted)
-            .overlay(Capsule().strokeBorder(emphasized ? WidgetColor.strong.opacity(0.3) : WidgetColor.border))
+            .overlay(RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(emphasized ? WidgetColor.strong.opacity(0.3) : WidgetColor.border))
     }
 }
 

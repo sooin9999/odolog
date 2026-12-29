@@ -9,9 +9,7 @@ struct NextServiceCard: View {
     var body: some View {
         Card(
             title: "다음 정비 시점",
-            description: editInterval == nil
-                ? "권장 주기와 마지막 정비로\u{00A0}계산합니다."
-                : "줄을 누르면 이 차의 주기를\u{00A0}바꿉니다."
+            description: "권장 주기와 마지막 정비로\u{00A0}계산합니다."
         ) {
             if services.isEmpty {
                 Text("아직 계산할 이력이\u{00A0}없습니다.\n정비 이력을 등록하면 그 종류의 권장 주기로 다음 시점을 알려\u{00A0}드립니다.")
@@ -40,19 +38,18 @@ struct NextServiceRow: View {
     @Environment(\.formatter) private var f
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Text(service.name)
-                        .type(.body)
-                        .fontWeight(.medium)
-                        .foregroundStyle(Odo.strong)
-                    StatusBadge(overdue: service.overdue, dueSoon: service.dueSoon)
-                    if service.customized {
-                        Tag(text: String(localized: "주기 변경됨", bundle: .app))
-                    }
+        VStack(alignment: .leading, spacing: 6) {
+            // 가장 궁금한 남은(지난) 양을 이름과 같은 줄에, 근거는 아래 보조 글자(웹과 같은 배치). 홈과 같은 문구
+            SplitLine {
+                Text(service.name)
+                    .type(.body)
+                    .fontWeight(.medium)
+                    .foregroundStyle(Odo.strong)
+                StatusBadge(overdue: service.overdue, dueSoon: service.dueSoon)
+                if service.customized {
+                    Tag(text: String(localized: "주기 변경됨", bundle: .app))
                 }
-                // 가장 궁금한 남은(지난) 양을 먼저, 근거는 아래 보조 글자(웹과 같은 순서). 홈과 같은 문구
+            } trailing: {
                 let remaining = f.remaining(overdue: service.overdue, km: service.remainingKm, days: service.remainingDays)
                 if !remaining.isEmpty {
                     Text(remaining)
@@ -60,28 +57,39 @@ struct NextServiceRow: View {
                         .fontWeight(service.overdue ? .semibold : .medium)
                         .foregroundStyle(service.overdue ? Odo.strong : Odo.foreground)
                 }
-                Text(next)
-                    .type(.caption)
-                    .foregroundStyle(Odo.muted)
-                // 예상은 판정이 아니라 보조 글자
-                if let estimated = service.estimatedServiceDate {
-                    Text("예상 \(f.date(estimated))")
+            }
+            AdaptiveStack(alignment: .bottom, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(next)
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                    // 예상은 판정이 아니라 보조 글자
+                    if let estimated = service.estimatedServiceDate {
+                        Text("예상 \(f.date(estimated))")
+                            .type(.caption)
+                            .foregroundStyle(Odo.muted)
+                    }
+                    Text("마지막 \(f.date(service.lastServiceDate))\(service.lastServiceOdometer.map { " · " + f.distance($0) } ?? "")")
                         .type(.caption)
                         .foregroundStyle(Odo.muted)
                 }
-                Text("마지막 \(f.date(service.lastServiceDate))\(service.lastServiceOdometer.map { " · " + f.distance($0) } ?? "")")
-                    .type(.caption)
-                    .foregroundStyle(Odo.muted)
-            }
-            .monospacedDigit()
-            Spacer(minLength: 8)
-            if editable {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.footnote)
-                    .foregroundStyle(Odo.foreground)
-                    .accessibilityHidden(true)
+                Spacer(minLength: 8)
+                if editable {
+                    // 줄 전체가 버튼. 이것은 누를 수 있다는 표시
+                    Text("주기")
+                        .type(.caption)
+                        .fontWeight(.medium)
+                        .foregroundStyle(Odo.strong)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 34)
+                        .background(Odo.control, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: Radius.field, style: .continuous).strokeBorder(Odo.border, lineWidth: 1) }
+                        .fixedSize()
+                        .accessibilityHidden(true)
+                }
             }
         }
+        .monospacedDigit()
         .accessibilityElement(children: .combine)
         .accessibilityHint(editable ? Text("정비 주기 바꾸기") : service.customTypeId == nil ? Text(verbatim: "") : Text("주기는 내 정보의 내 정비 종류에서\u{00A0}바꿉니다."))
     }
@@ -119,7 +127,10 @@ struct IntervalSheet: View {
                 } header: {
                     Text(ServiceType.name(of: service.type))
                 } footer: {
-                    Text("비워 두면 기본 주기를\u{00A0}씁니다.\n둘 중 먼저 닿는 쪽이\u{00A0}기준입니다.")
+                    Group {
+                        Text("비워 두면 기본 주기를\u{00A0}씁니다.\n둘 중 먼저 닿는 쪽이\u{00A0}기준입니다.")
+                    }
+                    .cardNote()
                 }
 
                 if service.customized {

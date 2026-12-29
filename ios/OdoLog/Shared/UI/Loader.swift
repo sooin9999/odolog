@@ -44,7 +44,7 @@ struct LoadStateView<T, Content: View>: View {
                     EmptyState(symbol: "exclamationmark.circle", title: String(localized: "불러오지 못했습니다", bundle: .app),
                                message: error.displayMessage) {
                         Button("다시 시도") { Task { await retry() } }
-                            .buttonStyle(.glass(.small))
+                            .buttonStyle(.secondary(.small))
                     }
                 }
                 .padding(20)

@@ -156,10 +156,13 @@ private struct SocialSignUpView: View {
                     Text("닉네임만 정하면 바로\u{00A0}시작합니다.")
                         .textCase(nil)
                 } footer: {
-                    VStack(alignment: .leading) {
-                        Text("비밀번호는 만들지\u{00A0}않습니다.\n필요하면 가입한 뒤 내 정보에서 정할 수\u{00A0}있습니다.")
-                        FormError(message: errorMessage)
+                    Group {
+                        VStack(alignment: .leading) {
+                            Text("비밀번호는 만들지\u{00A0}않습니다.\n필요하면 가입한 뒤 내 정보에서 정할 수\u{00A0}있습니다.")
+                            FormError(message: errorMessage)
+                        }
                     }
+                    .cardNote()
                 }
 
                 Section {
@@ -167,7 +170,10 @@ private struct SocialSignUpView: View {
                         .disabled(nickname.trimmed.isEmpty || nickname.trimmed.utf16.count > Limits.maxNicknameLength || saving)
                         .submitRow()
                 } footer: {
-                    SignUpAgreement()
+                    Group {
+                        SignUpAgreement()
+                    }
+                    .cardNote()
                 }
             }
             .navigationTitle("가입 마치기")
@@ -217,7 +223,10 @@ struct SocialLinkView: View {
                 Section {
                     Text(verbatim: linked ? provider.linked : provider.unlinkedNow)
                 } footer: {
-                    if let notice { Text(notice) }
+                    Group {
+                        if let notice { Text(notice) }
+                    }
+                    .cardNote()
                 }
 
                 if hasPassword {
@@ -225,10 +234,13 @@ struct SocialLinkView: View {
                         SecureField("현재 비밀번호", text: $password)
                             .textContentType(.password)
                     } footer: {
-                        VStack(alignment: .leading) {
-                            if linked { Text("끊으면 다른 기기의 로그인도 함께\u{00A0}끊깁니다.") }
-                            FormError(message: errorMessage)
+                        Group {
+                            VStack(alignment: .leading) {
+                                if linked { Text("끊으면 다른 기기의 로그인도 함께\u{00A0}끊깁니다.") }
+                                FormError(message: errorMessage)
+                            }
                         }
+                        .cardNote()
                     }
                     Section {
                         if linked {
@@ -245,7 +257,10 @@ struct SocialLinkView: View {
                     Section {
                         NavigationLink("비밀번호 정하기") { SetPasswordView(email: user.email) }
                     } footer: {
-                        Text("비밀번호가 없어 연결을 바꿀 수\u{00A0}없습니다.\n먼저 비밀번호를 정해\u{00A0}주세요.")
+                        Group {
+                            Text("비밀번호가 없어 연결을 바꿀 수\u{00A0}없습니다.\n먼저 비밀번호를 정해\u{00A0}주세요.")
+                        }
+                        .cardNote()
                     }
                 }
             } else if let errorMessage {
@@ -350,10 +365,13 @@ struct SetPasswordView: View {
                 }
                 Text("간편 로그인으로 가입해 아직 비밀번호가\u{00A0}없습니다.")
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("메일로 받은 링크에서\u{00A0}정합니다.\n정하고 나면 모든 기기에서 로그아웃되고 간편 로그인 연결도\u{00A0}끊깁니다.\n그 계정의 이메일이 같으면 다음에 같은 버튼으로 로그인할 때 다시\u{00A0}연결됩니다.")
-                    FormError(message: errorMessage)
+                Group {
+                    VStack(alignment: .leading) {
+                        Text("메일로 받은 링크에서\u{00A0}정합니다.\n정하고 나면 모든 기기에서 로그아웃되고 간편 로그인 연결도\u{00A0}끊깁니다.\n그 계정의 이메일이 같으면 다음에 같은 버튼으로 로그인할 때 다시\u{00A0}연결됩니다.")
+                        FormError(message: errorMessage)
+                    }
                 }
+                .cardNote()
             }
             Section {
                 Button("비밀번호 정하는 링크 받기", action: send)

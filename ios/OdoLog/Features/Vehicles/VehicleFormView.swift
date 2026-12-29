@@ -54,12 +54,15 @@ struct VehicleFormView: View {
                         }
                     }
                 } footer: {
-                    Text("차 그림의\u{00A0}모양입니다.\n자동이면 모델명을 보고\u{00A0}고릅니다.")
+                    Group {
+                        Text("차 그림의\u{00A0}모양입니다.\n자동이면 모델명을 보고\u{00A0}고릅니다.")
+                    }
+                    .cardNote()
                 }
 
                 Section {
                     PaintPicker(selection: $color)
-                        .listRowInsets(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
+                        .listRowInsets(EdgeInsets(top: 14, leading: 32, bottom: 14, trailing: 32))
                 } header: {
                     Text("차 색")
                 }
@@ -74,14 +77,20 @@ struct VehicleFormView: View {
                         FuelTypePicker(selection: $fuelType)
                     }
                 } footer: {
-                    Text("전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께\u{00A0}적습니다.\n일반 하이브리드는 연료입니다.")
+                    Group {
+                        Text("전기차는 충전, 플러그인 하이브리드는 주유와 충전을 함께\u{00A0}적습니다.\n일반 하이브리드는 연료입니다.")
+                    }
+                    .cardNote()
                 }
 
                 if original == nil {
                     Section {
                         NumberField(title: "지금 주행거리", text: $odometer, unit: f.units.distanceUnit, prompt: "0")
                     } footer: {
-                        Text("타던 차라면 계기판에 적힌 값을 그대로\u{00A0}넣으세요.\n0부터 시작하지 않아도\u{00A0}됩니다.")
+                        Group {
+                            Text("타던 차라면 계기판에 적힌 값을 그대로\u{00A0}넣으세요.\n0부터 시작하지 않아도\u{00A0}됩니다.")
+                        }
+                        .cardNote()
                     }
                 }
             }
@@ -284,7 +293,7 @@ struct PaintPicker: View {
         let selected = selection == name
         return Button {
             if CarPaint.isCustom(selection) { lastCustom = selection }
-            withAnimation(Motion.spring) { selection = name }
+            withAnimation(Motion.apple(0.2)) { selection = name }
         } label: {
             ZStack {
                 if let name {
@@ -303,7 +312,6 @@ struct PaintPicker: View {
                 // 고른 것은 바깥 고리. 색이 아니라 대비로(DESIGN 3)
                 Circle().strokeBorder(Odo.strong, lineWidth: selected ? 2 : 0)
             }
-            .scaleEffect(selected ? 1 : 0.92)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label(name))
@@ -332,7 +340,10 @@ struct OdometerSheet: View {
                 Section {
                     NumberField(title: "계기판 주행거리", text: $text, unit: f.units.distanceUnit)
                 } footer: {
-                    Text("지금 값: \(f.distance(vehicle.odometer))")
+                    Group {
+                        Text("지금 값: \(f.distance(vehicle.odometer))")
+                    }
+                    .cardNote()
                 }
             }
             .navigationTitle("주행거리 갱신")

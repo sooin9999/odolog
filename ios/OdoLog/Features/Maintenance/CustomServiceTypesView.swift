@@ -17,7 +17,7 @@ struct CustomServiceTypesView: View {
             if !loaded, let error {
                 EmptyState(symbol: "exclamationmark.circle", title: String(localized: "정비 종류를 불러오지\u{00A0}못했습니다.", bundle: .app), message: error.displayMessage) {
                     Button("다시 시도") { Task { await reload() } }
-                        .buttonStyle(.glass(.small))
+                        .buttonStyle(.secondary(.small))
                 }
             } else if !loaded {
                 ProgressView()
@@ -39,7 +39,10 @@ struct CustomServiceTypesView: View {
                                 }
                         }
                     } footer: {
-                        Text("지워도 그 종류로 적은 기록은 기타로 남고, 이름은 메모로\u{00A0}옮깁니다.")
+                        Group {
+                            Text("지워도 그 종류로 적은 기록은 기타로 남고, 이름은 메모로\u{00A0}옮깁니다.")
+                        }
+                        .cardNote()
                     }
                 }
             }
@@ -150,7 +153,10 @@ private struct CustomServiceTypeForm: View {
                 } header: {
                     Text("주기")
                 } footer: {
-                    Text("둘 중 하나 이상 적습니다.\n먼저 오는 쪽이 다음\u{00A0}정비입니다.")
+                    Group {
+                        Text("둘 중 하나 이상 적습니다.\n먼저 오는 쪽이 다음\u{00A0}정비입니다.")
+                    }
+                    .cardNote()
                 }
             }
             .navigationTitle(type == nil ? "종류 추가" : "종류 수정")

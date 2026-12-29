@@ -58,11 +58,14 @@ struct MaintenanceFormView: View {
                     NumberField(title: "그때 주행거리", text: $odometer, unit: f.units.distanceUnit, prompt: String(localized: "모름", bundle: .app))
                     NumberField(title: "비용", text: $cost, unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름", bundle: .app))
                 } footer: {
-                    if odometerAutoCleared {
-                        Text("오늘 주행거리를\u{00A0}지웠습니다.\n그날 계기판 숫자를 모르면 비워\u{00A0}두세요.\n그러면 다음 정비는 날짜로만\u{00A0}계산합니다.")
-                    } else {
-                        Text("모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만\u{00A0}계산합니다.")
+                    Group {
+                        if odometerAutoCleared {
+                            Text("오늘 주행거리를\u{00A0}지웠습니다.\n그날 계기판 숫자를 모르면 비워\u{00A0}두세요.\n그러면 다음 정비는 날짜로만\u{00A0}계산합니다.")
+                        } else {
+                            Text("모르면 비워 두세요.\n주행거리가 없으면 다음 정비는 날짜로만\u{00A0}계산합니다.")
+                        }
                     }
+                    .cardNote()
                 }
 
                 Section("메모") {

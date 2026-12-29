@@ -37,3 +37,14 @@ describe('차 색 견본', () => {
     expect(ios?.toLowerCase()).toBe(web)
   })
 })
+
+describe('iOS 의 모서리', () => {
+  it('웹 --radius-* 와 같은 값 — 한쪽만 바꾸면 두 화면이 다른 앱처럼 보인다', () => {
+    for (const [name, token] of [['card', 'xl'], ['inner', 'xl'], ['field', 'lg'], ['small', 'md'], ['bar', 'sm']]) {
+      const web = new RegExp(`--radius-${token}: (\\d+)px;`).exec(css)?.[1]
+      const ios = new RegExp(`static let ${name}: CGFloat = (\\d+)`).exec(iosTokens)?.[1]
+      expect(web, token).toBeDefined()
+      expect(ios, name).toBe(web)
+    }
+  })
+})

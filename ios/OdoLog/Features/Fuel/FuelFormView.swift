@@ -67,17 +67,23 @@ struct FuelFormView: View {
                     NumberField(title: "결제 금액", text: cell(.cost), unit: currency, decimal: Money.fractionDigits(currency) > 0, prompt: String(localized: "모름", bundle: .app))
                     NumberField(title: "\(amountUnit)당 단가", text: cell(.price), unit: currency, decimal: true, prompt: String(localized: "모름", bundle: .app))
                 } footer: {
-                    Text("양·금액·단가 중 둘을 적으면 나머지를\u{00A0}계산합니다.\n단가는 저장하지\u{00A0}않습니다.")
+                    Group {
+                        Text("양·금액·단가 중 둘을 적으면 나머지를\u{00A0}계산합니다.\n단가는 저장하지\u{00A0}않습니다.")
+                    }
+                    .cardNote()
                 }
 
                 Section {
                     Toggle(isCharge ? "완충" : "가득 채움", isOn: $fullTank)
                 } footer: {
-                    if isCharge {
-                        Text("전비는 완충에서 다음 완충까지로\u{00A0}계산합니다.\n덜 채운 양은 다음 완충 구간에\u{00A0}합칩니다.")
-                    } else {
-                        Text("연비는 가득 채운 주유에서 다음 가득 채운 주유까지로\u{00A0}계산합니다.\n덜 채운 양은 다음 가득 주유 구간에\u{00A0}합칩니다.")
+                    Group {
+                        if isCharge {
+                            Text("전비는 완충에서 다음 완충까지로\u{00A0}계산합니다.\n덜 채운 양은 다음 완충 구간에\u{00A0}합칩니다.")
+                        } else {
+                            Text("연비는 가득 채운 주유에서 다음 가득 채운 주유까지로\u{00A0}계산합니다.\n덜 채운 양은 다음 가득 주유 구간에\u{00A0}합칩니다.")
+                        }
                     }
+                    .cardNote()
                 }
 
                 Section("메모") {
