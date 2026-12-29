@@ -39,7 +39,7 @@ public class VehicleService {
     @Transactional
     public Vehicle register(Long ownerId, VehicleRegisterRequest request) {
         String plateNumber = InputText.plateNumber(request.plateNumber(), "plateNumber");
-        if (vehicleRepository.existsByOwnerIdAndPlateNumber(ownerId, plateNumber)) {
+        if (vehicleRepository.existsByOwnerIdAndPlateKey(ownerId, InputText.plateKey(plateNumber))) {
             throw new ConflictException(ErrorCode.PLATE_DUPLICATE, "이미 등록하신 차량 번호입니다: " + plateNumber);
         }
 
@@ -73,7 +73,8 @@ public class VehicleService {
         String plateNumber = InputText.plateNumber(request.plateNumber(), "plateNumber");
         if (plateNumber != null && !plateNumber.equals(vehicle.getPlateNumber())) {
             // 같은 번호판인지는 DB 가 판단. 자바 비교는 전각 숫자·악센트에서 DB 와 갈려 자기 자신과 409
-            if (vehicleRepository.existsByOwnerIdAndPlateNumberAndIdNot(requesterId, plateNumber, vehicle.getId())) {
+            if (vehicleRepository.existsByOwnerIdAndPlateKeyAndIdNot(
+                    requesterId, InputText.plateKey(plateNumber), vehicle.getId())) {
                 throw new ConflictException(ErrorCode.PLATE_DUPLICATE, "이미 등록하신 차량 번호입니다: " + plateNumber);
             }
             vehicle.changePlateNumber(plateNumber);

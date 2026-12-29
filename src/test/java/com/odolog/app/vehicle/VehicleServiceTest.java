@@ -64,7 +64,7 @@ class VehicleServiceTest {
     @DisplayName("같은 사용자가 이미 등록한 번호판이면 예외가 발생하고 저장하지 않는다")
     void registerDuplicatePlateNumber() {
         VehicleRegisterRequest request = new VehicleRegisterRequest("12가3456", "현대", "아반떼", 2023, 45000);
-        when(vehicleRepository.existsByOwnerIdAndPlateNumber(1L, "12가3456")).thenReturn(true);
+        when(vehicleRepository.existsByOwnerIdAndPlateKey(1L, "12가3456")).thenReturn(true);
 
         assertThatThrownBy(() -> vehicleService.register(1L, request))
                 .isInstanceOf(ConflictException.class);
@@ -78,7 +78,7 @@ class VehicleServiceTest {
         User owner = createOwner(1L);
         VehicleRegisterRequest request = new VehicleRegisterRequest("12가3456", "현대", "아반떼", 2023, 45000,
                 VehicleColor.BLUE);
-        when(vehicleRepository.existsByOwnerIdAndPlateNumber(1L, "12가3456")).thenReturn(false);
+        when(vehicleRepository.existsByOwnerIdAndPlateKey(1L, "12가3456")).thenReturn(false);
         when(userRepository.findById(1L)).thenReturn(Optional.of(owner));
         when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -278,14 +278,14 @@ class VehicleServiceTest {
         // 같은 번호판 전송. 자기 자신 중복 판정 방지
         vehicleService.update(1L, "V10", new VehicleUpdateRequest("12가3456", "기아", null, null));
 
-        verify(vehicleRepository, never()).existsByOwnerIdAndPlateNumberAndIdNot(any(), any(), any());
+        verify(vehicleRepository, never()).existsByOwnerIdAndPlateKeyAndIdNot(any(), any(), any());
         assertThat(vehicle.getManufacturer()).isEqualTo("기아");
     }
 
     @Test
     @DisplayName("등록할 때 앞뒤 공백을 잘라 저장한다 — 앞 공백 번호판이 같은 번호판 두 대가 되지 않게")
     void registerStripsWhitespace() {
-        when(vehicleRepository.existsByOwnerIdAndPlateNumber(1L, "12가3456")).thenReturn(false);
+        when(vehicleRepository.existsByOwnerIdAndPlateKey(1L, "12가3456")).thenReturn(false);
         when(userRepository.findById(1L)).thenReturn(Optional.of(createOwner(1L)));
         when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -300,6 +300,31 @@ class VehicleServiceTest {
     }
 
     @Test
+    @DisplayName("번호판은 띄어 쓴 그대로 저장하고, 중복은 공백을 뺀 값으로 묻는다")
+    void registerKeepsPlateSpacing() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(createOwner(1L)));
+        when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Vehicle saved = vehicleService.register(1L,
+                new VehicleRegisterRequest(" AB12  CDE ", "MINI", "Cooper", 2023, 45000));
+
+        verify(vehicleRepository).existsByOwnerIdAndPlateKey(1L, "AB12CDE");
+        assertThat(saved.getPlateNumber()).isEqualTo("AB12 CDE");
+    }
+
+    @Test
+    @DisplayName("띄어쓰기만 고치는 수정도 저장된다 — 전에 공백 없이 저장된 번호판을 고쳐 적는 경우")
+    void updateChangesOnlySpacing() {
+        Vehicle vehicle = createVehicle(10L, createOwner(1L));
+        when(vehicleRepository.findLockedByPublicId("V10")).thenReturn(Optional.of(vehicle));
+
+        vehicleService.update(1L, "V10", new VehicleUpdateRequest("12가 3456", null, null, null));
+
+        verify(vehicleRepository).existsByOwnerIdAndPlateKeyAndIdNot(1L, "12가3456", 10L);
+        assertThat(vehicle.getPlateNumber()).isEqualTo("12가 3456");
+    }
+
+    @Test
     @DisplayName("공백만 지우는 번호판 수정은 자기 자신과 중복으로 잡지 않는다")
     void updateOnlyWhitespaceIsNotDuplicate() {
         // DB 는 뒤 공백 무시 비교라 검사 시 자기 자신과 충돌
@@ -310,7 +335,7 @@ class VehicleServiceTest {
         vehicleService.update(1L, "V10", new VehicleUpdateRequest("12가3456", null, null, null));
 
         // 판단은 DB 에. 자기 자신은 빼고 묻는다
-        verify(vehicleRepository).existsByOwnerIdAndPlateNumberAndIdNot(1L, "12가3456", 10L);
+        verify(vehicleRepository).existsByOwnerIdAndPlateKeyAndIdNot(1L, "12가3456", 10L);
         assertThat(vehicle.getPlateNumber()).isEqualTo("12가3456");
     }
 
@@ -319,7 +344,7 @@ class VehicleServiceTest {
     void updateDuplicatePlateNumberFails() {
         Vehicle vehicle = createVehicle(10L, createOwner(1L));
         when(vehicleRepository.findLockedByPublicId("V10")).thenReturn(Optional.of(vehicle));
-        when(vehicleRepository.existsByOwnerIdAndPlateNumberAndIdNot(1L, "99하9999", 10L)).thenReturn(true);
+        when(vehicleRepository.existsByOwnerIdAndPlateKeyAndIdNot(1L, "99하9999", 10L)).thenReturn(true);
 
         assertThatThrownBy(() -> vehicleService.update(1L, "V10",
                 new VehicleUpdateRequest("99하9999", null, null, null)))
@@ -342,7 +367,7 @@ class VehicleServiceTest {
     @Test
     @DisplayName("동력을 보내면 그 동력으로, 안 보내면 연료차로 등록된다")
     void registerPowertrain() {
-        when(vehicleRepository.existsByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(false);
+        when(vehicleRepository.existsByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(false);
         when(userRepository.findById(1L)).thenReturn(Optional.of(createOwner(1L)));
         when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -357,7 +382,7 @@ class VehicleServiceTest {
     @Test
     @DisplayName("세션엔 있는데 DB 에 없는 사용자는 서버 불변식이 깨진 것 — 500 으로 흘려보낸다")
     void registerMissingUserIsServerError() {
-        when(vehicleRepository.existsByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(false);
+        when(vehicleRepository.existsByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(false);
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> vehicleService.register(1L, new VehicleRegisterRequest("12가3456", "현대", "아반떼", 2023, 0)))
@@ -367,7 +392,7 @@ class VehicleServiceTest {
     @Test
     @DisplayName("전기차에 유종을 보내면 400 이고 저장하지 않는다")
     void registerElectricWithFuelTypeFails() {
-        when(vehicleRepository.existsByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(false);
+        when(vehicleRepository.existsByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(false);
         when(userRepository.findById(1L)).thenReturn(Optional.of(createOwner(1L)));
 
         assertThatThrownBy(() -> vehicleService.register(1L, new VehicleRegisterRequest(

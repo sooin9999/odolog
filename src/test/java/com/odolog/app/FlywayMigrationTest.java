@@ -125,6 +125,31 @@ class FlywayMigrationTest {
         }
     }
 
+    @Test
+    @DisplayName("V26: 있던 차의 번호판이 비교용 값으로 옮겨지고, 유니크가 그 값을 본다")
+    void fillsPlateKeyFromExistingPlates() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        Flyway clean = Flyway.configure().dataSource(dataSource).cleanDisabled(false).load();
+        clean.clean();
+        try {
+            Flyway.configure().dataSource(dataSource).target("25").load().migrate();
+            jdbc.update("insert into users (email, password, nickname, created_at, updated_at)"
+                    + " values ('a@b.c', 'h', 'n', now(), now())");
+            jdbc.update("insert into vehicles (public_id, user_id, plate_number, manufacturer, model_name, odometer,"
+                    + " created_at, updated_at) select 'abcdefghijkl', id, '12가3456', '현대', '아반떼', 0, now(), now()"
+                    + " from users");
+            clean.migrate();
+
+            assertThat(jdbc.queryForObject("select plate_key from vehicles", String.class)).isEqualTo("12가3456");
+            assertThat(jdbc.queryForList("select column_name from information_schema.statistics"
+                    + " where table_schema = database() and index_name = 'uk_vehicles_user_plate_number'"
+                    + " order by seq_in_index", String.class)).containsExactly("user_id", "plate_key");
+        } finally {
+            clean.clean();
+            clean.migrate();
+        }
+    }
+
     private static int migrationFileCount() {
         try {
             return new PathMatchingResourcePatternResolver().getResources("classpath:db/migration/V*__*.sql").length;

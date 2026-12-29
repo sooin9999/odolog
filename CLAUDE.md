@@ -244,7 +244,8 @@
       짝 없는 서로게이트는 `?` 로(DB 가 그렇게 저장해서, 안 바꾸면 비교 열쇠가 어긋난다).
       그대로 두면 "없음" 이 두 모양이 되고 **내보낸 JSON 에도 그 차이가 그대로 나간다.**
     - 필수 입력(번호판·제조사·모델명·닉네임)은 `InputText.required` — 지운 뒤 비거나 보이지 않는 글자(한글 채움 문자·ZWJ·이형 선택자)만 남으면 400.
-      번호판만 `InputText.plateNumber` — 가운데 공백까지 지운다(DB 는 가운데 공백을 글자로 봐서 같은 차가 둘로 들어간다).
+      번호판만 `InputText.plateNumber` — 띄어쓰기는 적은 대로 두고(이어진 공백은 하나로), 같은 차인지는 공백을 모두 지운 `plate_key`(`InputText.plateKey`)로 가른다
+      (DB 는 가운데 공백을 글자로 봐서 같은 차가 둘로 들어간다). 두 칸은 `Vehicle` 이 함께 바꾼다. 나라별 형식은 검사하지 않는다 — 해외 번호판도 그대로 받는다.
     - 닉네임·번호판·제조사·모델명은 **한 줄**(`InputLimits.SINGLE_LINE_TEXT`) — 제어·서식 문자와 줄 구분자를 거부한다.
       `\P{Cntrl}` 은 ASCII 제어 문자만 뜻해 글자 방향 뒤집기(U+202E)가 통과했다. 합성 이모지의 ZWJ 는 허용.
       짝 없는 서로게이트도 거부한다(`\p{Cs}`) — 선택 입력처럼 `?` 로 바꾸지 않는 이유: 이름 칸에 정상 입력으로는 오지 않는다
@@ -255,7 +256,7 @@
     - 자르는 자리는 서비스다 — DTO 접근자에서 자르면 부분 수정에서 "안 보냄"과 "지움"이 같아진다.
     - **"같은 번호판인가"는 DB 가 판단한다.** DB(unicode_ci)는 뒤 공백·대소문자·전각 숫자·악센트까지 같게 보는데,
       자바로 그 정렬 규칙을 흉내 내면 언젠가 갈린다. 차량 수정은 `existsBy…AndIdNot`(자기 자신 제외),
-      가져오기는 `findLockedByOwnerIdAndPlateNumber` 로 묻는다.
+      가져오기는 `findLockedByOwnerIdAndPlateKey` 로 묻는다.
 15. **계정 존재 여부를 응답으로 알려주지 않는다.** 로그인·재설정·회원가입 모두.
     - 로그인은 실패 사유를 통일한다(없는 이메일도 "이메일 또는 비밀번호가 올바르지 않습니다").
       없는 계정의 실패도 횟수를 센다 — 안 세면 "빨리 답하는 쪽"이 곧 없는 계정이다.
@@ -513,7 +514,7 @@
                                              APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color) · V25 내 차 사진(vehicle_photos, vehicles.photo_id). 다음은 V26
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color) · V25 내 차 사진(vehicle_photos, vehicles.photo_id) · V26 번호판 비교용 값(vehicles.plate_key). 다음은 V27
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -521,7 +522,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1119개):
+테스트 종류 (`./gradlew test`, 1123개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 스물** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는

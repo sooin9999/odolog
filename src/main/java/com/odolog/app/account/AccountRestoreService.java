@@ -162,7 +162,8 @@ public class AccountRestoreService {
                                 Map<String, CustomServiceType> serviceTypes, Tally tally) {
         String plateNumber = InputText.plateNumber(data.plateNumber(), "plateNumber");
         // 같은 차인지는 DB 정렬 규칙으로. 파일 안에서 앞서 만든 차도 찾음(IDENTITY 라 저장 즉시 INSERT)
-        Vehicle vehicle = vehicleRepository.findLockedByOwnerIdAndPlateNumber(userId, plateNumber).orElse(null);
+        Vehicle vehicle = vehicleRepository
+                .findLockedByOwnerIdAndPlateKey(userId, InputText.plateKey(plateNumber)).orElse(null);
         boolean created = vehicle == null;
 
         if (created) {

@@ -305,7 +305,10 @@ test('현재 비밀번호를 틀려도 로그아웃되지 않는다', async ({ p
 
 test('차량을 지우면 확인 뒤 목록에서 사라진다', async ({ page }) => {
   await signUp(page, uniqueEmail('delete'))
-  await registerVehicle(page, '56다7890', 2000)
+  await registerVehicle(page, 'AB12 CDE', 2000)
+  // 번호판은 띄어 쓴 그대로. 서버가 돌려준 값을 봄
+  await page.reload()
+  await expect(page.getByText('AB12 CDE', { exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: '차량 삭제' }).click()
 
   await expect(page).toHaveURL(/\/vehicles$/)

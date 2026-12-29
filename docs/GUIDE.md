@@ -142,7 +142,8 @@ erDiagram
         bigint id PK
         varchar public_id UK "URL 에 나가는 12자"
         bigint user_id FK
-        varchar plate_number "사용자 안에서 유일"
+        varchar plate_number "적은 띄어쓰기 그대로"
+        varchar plate_key "공백을 지운 값. 사용자 안에서 유일"
         varchar manufacturer
         varchar model_name
         int model_year "모르면 null"
@@ -376,8 +377,8 @@ flowchart TB
 
 ### 4. 차량 등록 — 타던 차 그대로
 
-1. 번호판·제조사·모델·연식·**현재 주행거리**를 적는다. 서버는 앞뒤 공백·보이지 않는 글자를 정리하고(`InputText`) 번호판의 가운데 공백까지 지운다 —
-   `33나 3333` 과 `33나3333` 이 다른 차로 들어가지 않게
+1. 번호판·제조사·모델·연식·**현재 주행거리**를 적는다. 서버는 앞뒤 공백·보이지 않는 글자를 정리한다(`InputText`). 번호판은 띄어 쓴 그대로 보여 주고,
+   공백을 지운 값을 따로 두어 `33나 3333` 과 `33나3333` 이 다른 차로 들어가지 않게 한다. 나라별 형식은 검사하지 않는다
 2. 같은 사용자 안에서 번호판이 겹치면 409. "같은가"는 자바가 아니라 DB 가 판단한다(대소문자·전각 숫자까지 같게 보는 정렬 규칙)
 3. 저장되면 12자 **공개 id** 가 붙고, 화면은 `/vehicles/{공개 id}` 로 간다
 

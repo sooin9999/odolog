@@ -31,11 +31,11 @@ class InputTextTest {
     }
 
     @Test
-    @DisplayName("번호판은 가운데 공백까지 지운다 — '33나 3333' 이 '33나3333' 과 다른 차로 들어가지 않게")
-    void plateNumberRemovesInnerSpaces() {
-        assertThat(InputText.plateNumber(" 33나 3333 ", "plateNumber")).isEqualTo("33나3333");
-        assertThat(InputText.plateNumber("AB12 CDE", "plateNumber")).isEqualTo("AB12CDE");
-        assertThat(InputText.plateNumber("33나　3333", "plateNumber")).isEqualTo("33나3333");
+    @DisplayName("번호판은 적은 띄어쓰기를 남기되 앞뒤는 지우고 이어진 공백은 하나로 줄인다")
+    void plateNumberKeepsInnerSpaces() {
+        assertThat(InputText.plateNumber(" 33나 3333 ", "plateNumber")).isEqualTo("33나 3333");
+        assertThat(InputText.plateNumber("AB12 CDE", "plateNumber")).isEqualTo("AB12 CDE");
+        assertThat(InputText.plateNumber("品川 300　 あ 12-34", "plateNumber")).isEqualTo("品川 300 あ 12-34");
         // 부분 수정에서 안 보낸 번호판은 그대로 null
         assertThat(InputText.plateNumber(null, "plateNumber")).isNull();
         assertThatThrownBy(() -> InputText.plateNumber("  ", "plateNumber"))
@@ -114,9 +114,10 @@ class InputTextTest {
     }
 
     @Test
-    @DisplayName("번호판은 탭·NBSP·전각 공백·폭 없는 공백·BOM 을 가운데서도 지운다")
-    void plateRemovesEveryBlank() {
-        assertThat(InputText.plateNumber("12\t가\u00A0 34\u3000\u200B5\uFEFF6", "plateNumber")).isEqualTo("12가3456");
+    @DisplayName("같은 번호판인지 가르는 값은 탭·NBSP·전각 공백·폭 없는 공백·BOM 을 모두 지운다")
+    void plateKeyRemovesEveryBlank() {
+        assertThat(InputText.plateNumber("12\t가\u00A0 34\u3000\u200B5\uFEFF6", "plateNumber")).isEqualTo("12 가 34 56");
+        assertThat(InputText.plateKey("12\t가\u00A0 34\u3000\u200B5\uFEFF6")).isEqualTo("12가3456");
     }
 
     @Test

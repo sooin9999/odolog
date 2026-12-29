@@ -4,6 +4,7 @@ import com.odolog.app.common.domain.BaseTimeEntity;
 import com.odolog.app.common.domain.PublicId;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.ConflictException;
+import com.odolog.app.common.validation.InputText;
 import com.odolog.app.user.domain.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -28,7 +29,7 @@ import java.util.Locale;
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "uk_vehicles_user_plate_number",
-                        columnNames = {"user_id", "plate_number"}),
+                        columnNames = {"user_id", "plate_key"}),
                 @UniqueConstraint(
                         name = "uk_vehicles_public_id",
                         columnNames = "public_id")
@@ -53,8 +54,13 @@ public class Vehicle extends BaseTimeEntity {
     )
     private User owner;
 
+    /** 적은 띄어쓰기 그대로. 화면에 보이는 값 */
     @Column(name = "plate_number", nullable = false, length = 20)
     private String plateNumber;
+
+    /** 공백을 지운 번호판. 같은 차인지 가르는 데만. 번호판과 늘 함께 바뀜 */
+    @Column(name = "plate_key", nullable = false, length = 20)
+    private String plateKey;
 
     @Column(nullable = false, length = 50)
     private String manufacturer;
@@ -113,6 +119,7 @@ public class Vehicle extends BaseTimeEntity {
         this.publicId = PublicId.generate();
         this.owner = owner;
         this.plateNumber = plateNumber;
+        this.plateKey = InputText.plateKey(plateNumber);
         this.manufacturer = manufacturer;
         this.modelName = modelName;
         this.modelYear = modelYear;
@@ -148,6 +155,7 @@ public class Vehicle extends BaseTimeEntity {
     // 번호판 중복 검사는 서비스 담당
     public void changePlateNumber(String plateNumber) {
         this.plateNumber = plateNumber;
+        this.plateKey = InputText.plateKey(plateNumber);
     }
 
     public void changeManufacturer(String manufacturer) {

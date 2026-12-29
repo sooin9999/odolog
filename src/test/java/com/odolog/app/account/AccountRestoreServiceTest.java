@@ -116,7 +116,7 @@ class AccountRestoreServiceTest {
     /** 빈 계정 + 차량 저장 시 id 부여 */
     private void emptyAccount() {
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.empty());
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.empty());
         when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(call -> {
             Vehicle saved = call.getArgument(0);
             ReflectionTestUtils.setField(saved, "id", 10L);
@@ -207,7 +207,7 @@ class AccountRestoreServiceTest {
     @DisplayName("빈 계정에 넣으면 차량과 기록이 그대로 들어간다")
     void restoresIntoEmptyAccount() {
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.empty());
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.empty());
         when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(call -> {
             Vehicle saved = call.getArgument(0);
             ReflectionTestUtils.setField(saved, "id", 10L);
@@ -231,7 +231,7 @@ class AccountRestoreServiceTest {
         // id 없는 JSON 이라 내용(종류·날짜·주행거리)으로 중복 판정
         Vehicle vehicle = existing("12가1212", 10L);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
 
         MaintenanceRecord already = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL,
                 null, 80000, "KRW", 30000, LocalDate.of(2026, 5, 1));
@@ -262,7 +262,7 @@ class AccountRestoreServiceTest {
         Vehicle vehicle = existing("12가1212", 10L);
         vehicle.changeModelName("카니발 하이리무진");
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of());
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
@@ -282,7 +282,7 @@ class AccountRestoreServiceTest {
         // DB 는 "12가1212 ", 파일은 "12가1212". 새 차로 저장하면 유니크 위반으로 전체 실패
         Vehicle vehicle = existing("12가1212 ", 10L);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of());
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
@@ -301,7 +301,7 @@ class AccountRestoreServiceTest {
         Vehicle vehicle = existing("12가1212", 10L);
         vehicle.updateOdometer(50000);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of());
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
@@ -321,7 +321,7 @@ class AccountRestoreServiceTest {
         Vehicle vehicle = existing("12가1212", 10L);
         vehicle.updateOdometer(40000);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L)).thenReturn(List.of());
         // 오타 값의 기록은 이미 있어 건너뜀
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of(
@@ -340,7 +340,7 @@ class AccountRestoreServiceTest {
         Vehicle vehicle = existing("12가1212", 10L);
         vehicle.updateOdometer(40000);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L)).thenReturn(List.of());
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of());
 
@@ -356,7 +356,7 @@ class AccountRestoreServiceTest {
         Vehicle vehicle = existing("12가1212", 10L);
         vehicle.updateOdometer(40000);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L)).thenReturn(List.of());
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of());
 
@@ -388,7 +388,7 @@ class AccountRestoreServiceTest {
     void currencyIsPartOfDuplicateKey() {
         Vehicle vehicle = existing("12가1212", 10L);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L)).thenReturn(List.of(
                 new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null, 80000, "USD", 30000, LocalDate.of(2026, 5, 1))));
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of());
@@ -439,7 +439,7 @@ class AccountRestoreServiceTest {
         // 옛 백업의 기준점이 들어오면 사용자가 하지 않은 초기화가 생김
         Vehicle vehicle = existing("12가1212", 10L);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of());
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
@@ -458,7 +458,7 @@ class AccountRestoreServiceTest {
     void countsMergedOnlyWhenSomethingAdded() {
         Vehicle vehicle = existing("12가1212", 10L);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L)).thenReturn(List.of());
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L)).thenReturn(List.of());
 
@@ -580,7 +580,7 @@ class AccountRestoreServiceTest {
     void restoresIntervals() {
         Vehicle vehicle = existing("12가1212", 10L);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
                 .thenReturn(List.of());
         when(fuelRecordRepository.findAllByVehicleIdOrderByOdometerAscIdAsc(10L))
@@ -603,7 +603,7 @@ class AccountRestoreServiceTest {
     @DisplayName("새로 만든 차량은 파일의 차량 주행거리를 그대로 쓴다 — 원래 계정에서 정정해 낮춘 값이 기록 최댓값으로 되살아나지 않게")
     void newVehicleKeepsFileOdometer() {
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.empty());
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.empty());
         when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(call -> {
             Vehicle saved = call.getArgument(0);
             ReflectionTestUtils.setField(saved, "id", 10L);
@@ -626,7 +626,7 @@ class AccountRestoreServiceTest {
     void restoresDeletedTwinRecord() {
         Vehicle vehicle = existing("12가1212", 10L);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
 
         // 계정에는 하나씩 남음
         when(maintenanceRecordRepository.findByVehicleIdOrderByServiceDateDescIdDesc(10L))
@@ -803,7 +803,7 @@ class AccountRestoreServiceTest {
     void existingTwinsConsumeOneByOne() {
         Vehicle vehicle = existing("12가1212", 10L);
         when(userService.findByIdForUpdate(1L)).thenReturn(owner);
-        when(vehicleRepository.findLockedByOwnerIdAndPlateNumber(eq(1L), any())).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.findLockedByOwnerIdAndPlateKey(eq(1L), any())).thenReturn(Optional.of(vehicle));
         MaintenanceRecord twin = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null, 80000, "KRW", 30000,
                 LocalDate.of(2026, 5, 1));
         MaintenanceRecord twin2 = new MaintenanceRecord(vehicle, ServiceType.ENGINE_OIL, null, 80000, "KRW", 30000,

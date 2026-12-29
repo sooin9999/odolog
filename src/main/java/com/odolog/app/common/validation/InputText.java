@@ -59,18 +59,37 @@ public final class InputText {
         return stripped;
     }
 
-    /**
-     * 번호판용 required. 가운데 공백까지 지움
-     * DB 는 가운데 공백을 다른 글자로 봐서 '33나 3333' 과 '33나3333' 이 다른 차로 들어감
-     */
+    /** 번호판용 required. 띄어쓰기는 적은 대로, 이어진 공백은 보통 공백 하나로. 폭 없는 공백은 지움 */
     public static String plateNumber(String value, String field) {
         String stripped = required(value, field);
         if (stripped == null) {
             return null;
         }
         StringBuilder text = new StringBuilder(stripped.length());
+        boolean spaced = false;
         for (int i = 0; i < stripped.length(); i++) {
             char c = stripped.charAt(i);
+            if (!isBlank(c)) {
+                if (spaced) {
+                    text.append(' ');
+                    spaced = false;
+                }
+                text.append(c);
+            } else if (c != '\u200B' && c != '\uFEFF') {
+                spaced = true;
+            }
+        }
+        return text.toString();
+    }
+
+    /**
+     * 같은 번호판인지 가르는 값. 공백을 모두 지움
+     * DB 는 가운데 공백을 다른 글자로 봐서 '33나 3333' 과 '33나3333' 이 다른 차로 들어감
+     */
+    public static String plateKey(String plateNumber) {
+        StringBuilder text = new StringBuilder(plateNumber.length());
+        for (int i = 0; i < plateNumber.length(); i++) {
+            char c = plateNumber.charAt(i);
             if (!isBlank(c)) {
                 text.append(c);
             }

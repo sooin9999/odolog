@@ -86,17 +86,17 @@ class VehicleRepositoryTest {
 
     @Test
     @DisplayName("번호판 중복은 소유자 안에서만 따진다 — 다른 사람이 같은 번호판을 써도 막지 않는다")
-    void existsByOwnerIdAndPlateNumber() {
+    void existsByOwnerIdAndPlateKey() {
         User another = new User("another@odolog.com", "encoded-pw", "다른차주");
         em.persist(another);
         em.persist(new Vehicle(owner, "12가3456", "현대", "아반떼", 2020));
         em.flush();
         em.clear();
 
-        assertThat(vehicleRepository.existsByOwnerIdAndPlateNumber(owner.getId(), "12가3456")).isTrue();
-        assertThat(vehicleRepository.existsByOwnerIdAndPlateNumber(owner.getId(), "99하9999")).isFalse();
+        assertThat(vehicleRepository.existsByOwnerIdAndPlateKey(owner.getId(), "12가3456")).isTrue();
+        assertThat(vehicleRepository.existsByOwnerIdAndPlateKey(owner.getId(), "99하9999")).isFalse();
         // 소유자가 다르면 중복 아님(중고차 이전·가족 공유)
-        assertThat(vehicleRepository.existsByOwnerIdAndPlateNumber(another.getId(), "12가3456")).isFalse();
+        assertThat(vehicleRepository.existsByOwnerIdAndPlateKey(another.getId(), "12가3456")).isFalse();
     }
 
     @Test
@@ -151,7 +151,7 @@ class VehicleRepositoryTest {
         // create-drop 표는 스키마 기본값을 물려받음. CI 컨테이너 기본(uca1400_ai_ci)이면 다른 규칙으로 통과
         Object collation = em.getEntityManager().createNativeQuery("""
                 SELECT COLLATION_NAME FROM information_schema.COLUMNS
-                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'plate_number'
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'plate_key'
                 """).getSingleResult();
 
         assertThat(collation).isEqualTo("utf8mb4_unicode_ci");
@@ -168,12 +168,24 @@ class VehicleRepositoryTest {
         em.clear();
 
         // 자바 equalsIgnoreCase 로는 다르다고 보던 값. 다른 차를 고치면 mine 과 겹침
-        assertThat(vehicleRepository.existsByOwnerIdAndPlateNumberAndIdNot(owner.getId(), "１２가3456", other.getId()))
+        assertThat(vehicleRepository.existsByOwnerIdAndPlateKeyAndIdNot(owner.getId(), "１２가3456", other.getId()))
                 .isTrue();
         // mine 자신을 고치면 자기 자신은 빼고 판정
-        assertThat(vehicleRepository.existsByOwnerIdAndPlateNumberAndIdNot(owner.getId(), "１２가3456", mine.getId()))
+        assertThat(vehicleRepository.existsByOwnerIdAndPlateKeyAndIdNot(owner.getId(), "１２가3456", mine.getId()))
                 .isFalse();
-        assertThat(vehicleRepository.findLockedByOwnerIdAndPlateNumber(owner.getId(), "１２가3456")).isPresent();
+        assertThat(vehicleRepository.findLockedByOwnerIdAndPlateKey(owner.getId(), "１２가3456")).isPresent();
+    }
+
+    @Test
+    @DisplayName("띄어쓰기만 다른 번호판은 같은 차 — 조회로도 찾고 유니크로도 막힌다. 보이는 값은 적은 그대로")
+    void plateSpacingDoesNotMakeAnotherVehicle() {
+        vehicleRepository.saveAndFlush(new Vehicle(owner, "AB12 CDE", "MINI", "Cooper", 2020));
+        em.clear();
+
+        assertThat(vehicleRepository.findLockedByOwnerIdAndPlateKey(owner.getId(), "AB12CDE"))
+                .get().extracting(Vehicle::getPlateNumber).isEqualTo("AB12 CDE");
+        assertThatThrownBy(() -> vehicleRepository.saveAndFlush(new Vehicle(owner, "AB12CDE", "MINI", "Cooper", 2020)))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
