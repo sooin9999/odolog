@@ -26,6 +26,7 @@ import { BODY_TYPES, POWERTRAINS } from '@/features/vehicles/api/types'
 import { ERROR_CODES } from '@/shared/api/types'
 import { ko } from '@/shared/i18n/messages/ko'
 import * as limits from '@/shared/lib/limits'
+import { BIG_JUMP_KM } from '@/shared/lib/odometer'
 import { KM_PER_MILE, LITERS_PER_UK_GALLON, LITERS_PER_US_GALLON } from '@/shared/lib/units'
 
 /** 자바 enum 의 상수 이름. 줄 머리의 대문자 이름만 */
@@ -109,6 +110,10 @@ describe('iOS 앱', () => {
     expect(swift('kmPerMile')).toBe(KM_PER_MILE)
     expect(swift('litersPerUSGallon')).toBe(LITERS_PER_US_GALLON)
     expect(swift('litersPerUKGallon')).toBe(LITERS_PER_UK_GALLON)
+  })
+
+  it('주행거리 급증을 묻는 기준이 웹과 같다', () => {
+    expect(swift('bigJumpKm')).toBe(BIG_JUMP_KM)
   })
 
   it('서버의 오류 코드마다 문구가 있다', () => {

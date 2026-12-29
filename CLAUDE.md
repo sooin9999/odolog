@@ -662,7 +662,7 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 933개(파일 112개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 934개(파일 112개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
@@ -696,7 +696,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - 세션 만료 401 은 `APIClient.onUnauthorized` → `AuthStore` 가 로그인 화면으로(웹 `client.ts` 와 같은 제외 목록). 화면을 떠나 취소된 요청은 `APIError.cancelled` 라 오류로 안 보인다
 - **손대지 않은 칸은 저장값을 그대로 보낸다**(규칙 17) — 폼마다 처음 문자열을 들고 있다가 같으면 km·금액 원값
 - **폼의 규칙은 웹과 같다** — 새 정비의 날짜를 과거로 바꾸면 손대지 않은 주행거리를 비우고, 주유는 안 고친 주행거리·빈 양·빈 금액을 저장 전에 묻고(`FuelFormView.warnings`), 연비가 없는 이유는 `litersUse`·`efficiencyGap` 으로 웹 `FuelSection` 과 같은 순서로 고른다(`FuelRow.missingReason`). 한쪽을 바꾸면 둘 다
-- 주행거리 급증(3배 이상이면서 1만km 이상)은 저장 전에 묻는다 — `OdometerCheck`(웹 `odometer.ts` 의 사본)와 `.odometerJumpConfirm`. 주행거리 갱신·정비·주유·빠른 정비 넷이 쓴다
+- 주행거리 급증(한 번에 3천km 이상)은 저장 전에 묻는다 — `OdometerCheck`(웹 `odometer.ts` 의 사본)와 `.odometerJumpConfirm`. 주행거리 갱신·정비·주유·빠른 정비 넷이 쓴다
 - **사전 점검**: 명령줄 빌드(`xcodebuild`)는 새 문구를 `Localizable.xcstrings` 에 넣지 않는다. 문구를 더하면 사전에 네 언어를 직접 넣고, 한글 리터럴이 전부 키로 있는지 대조한다(키는 `\(…)` 가 `%@`, 정수는 `%lld`)
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
 - **카카오·네이버·구글 로그인**(`Features/Auth/SocialProvider`(곳마다 다른 문구)·`SocialAPI`·`SocialViews`): SDK 없이 시스템 로그인 창(`WebLoginWindow`). 창이 떠 있는 동안 버튼을 끄지 않는다 — 취소를 앱에 알려 주지 않는 일이 있어, 다시 누르면 앞의 창을 정리하고 새로 연다. 답은 창이 닫히는 중에 먼저 오므로 다 닫힌 뒤에 돌려준다 — 바로 시트를 띄우면 iOS 가 거절한다. 서버의 상태 응답에 `app: true` 가 있을 때만 버튼을 보인다 — 옛 서버면 창이 웹 화면에 갇힌다.

@@ -397,6 +397,12 @@ final class OdoLogUITests: XCTestCase {
         app.buttons["주행거리 갱신"].firstMatch.tap()
         fill(field("계기판 주행거리"), "40000")
         app.navigationBars.buttons["저장"].tap()
+        // 3천km 넘게 뛰면 저장 전에 물음
+        let jump = app.alerts.firstMatch
+        wait(jump, "크게 뛴 주행거리는 저장 전에 물어야 함")
+        wait(text("31,000", in: jump), "어디서 뛰었는지 알려야 함")
+        shot("odometer-jump")
+        jump.buttons["저장"].tap()
         wait(text("40,000"), "주행거리가 올라야 함")
 
         app.tabBars.buttons["홈"].tap()

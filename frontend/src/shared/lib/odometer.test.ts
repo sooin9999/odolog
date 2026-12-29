@@ -16,19 +16,20 @@ describe('looksPast — 기존보다 작은 값', () => {
   })
 })
 
-describe('looksBigJump — 자릿수 오타로 보이는 급증', () => {
-  it('3배이면서 1만km 이상 늘면 경고', () => {
-    // 경계 그대로: 정확히 3배, 정확히 +10,000
-    expect(looksBigJump(15_000, 5_000)).toBe(true)
+describe('looksBigJump — 오타로 보이는 급증', () => {
+  it('한 번에 3천km 이상 늘면 확인', () => {
+    expect(looksBigJump(48_000, 45_000)).toBe(true)
+    expect(looksBigJump(47_999, 45_000)).toBe(false)
   })
 
-  it('3배에 못 미치면 아무리 많이 늘어도 경고하지 않는다', () => {
-    expect(looksBigJump(89_999, 30_000)).toBe(false)
+  it('많이 달린 차의 앞자리 오타도, 새 차의 자릿수 오타도 잡는다', () => {
+    expect(looksBigJump(5_000, 500)).toBe(true)
+    expect(looksBigJump(95_000, 45_000)).toBe(true)
   })
 
-  it('3배여도 1만km 미만 증가면 경고하지 않는다 — 새 차 오탐 방지', () => {
+  it('몇 배로 늘어도 3천km 미만이면 묻지 않는다 — 새 차 오탐 방지', () => {
     expect(looksBigJump(300, 100)).toBe(false)
-    expect(looksBigJump(14_997, 4_999)).toBe(false)
+    expect(looksBigJump(3_500, 1_000)).toBe(false)
   })
 
   it('기존 값 0 은 첫 입력이라 경고하지 않는다', () => {
