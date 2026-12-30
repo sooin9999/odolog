@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -27,9 +27,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionEnded, setSessionEnded] = useState(false)
   // 끊긴 세션의 이메일. 다른 계정으로 다시 로그인하면 앞 계정의 주소로 돌아가지 않게
   const [endedEmail, setEndedEmail] = useState<string | null>(null)
-  // 401 처리기가 끊기기 직전의 사용자를 알도록
+  // 401 처리기가 끊기기 직전의 사용자를 알도록. 화면과 함께 바뀌게 layout effect(useEffect 면 그 사이 온 401 을 놓침)
   const userRef = useRef<UserResponse | null>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     userRef.current = user
   }, [user])
   // 로그인·로그아웃·탈퇴가 먼저 끝났는지. 늦게 온 첫 /me 가 그 결과를 덮지 않게

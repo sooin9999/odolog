@@ -127,6 +127,20 @@ describe('AuthProvider', () => {
     expect(state()).toBe('none me@odolog.com')
   })
 
+  it('사용자가 그려지자마자 온 401 도 끊김으로 본다', async () => {
+    vi.mocked(endpoints.fetchMe).mockResolvedValue(me)
+    renderProvider()
+    // 화면이 바뀐 바로 그때. 기다렸다 부르면 틈이 있어도 가끔만 실패
+    const observer = new MutationObserver(() => {
+      if (state() !== 'me@odolog.com') return
+      observer.disconnect()
+      unauthorized()
+    })
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true })
+
+    await waitFor(() => expect(state()).toBe('none ended me@odolog.com'))
+  })
+
   it('로그아웃한 뒤 늦게 온 401 은 끊김으로 보지 않는다', async () => {
     vi.mocked(endpoints.fetchMe).mockResolvedValue(me)
     vi.mocked(endpoints.logout).mockResolvedValue(undefined)
