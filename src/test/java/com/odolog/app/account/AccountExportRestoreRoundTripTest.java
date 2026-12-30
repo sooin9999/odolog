@@ -262,7 +262,9 @@ class AccountExportRestoreRoundTripTest {
     void reexportIsIdentical() throws Exception {
         User source = userRepository.save(new User("source@odolog.com", "encoded-pw", "원본"));
         Vehicle vehicle = new Vehicle(source, "12가3456", "기아", "EV6", 2024);
-        vehicle.updateOdometer(41000);
+        // 직접 적은 값과 기록이 올린 값이 다른 차
+        vehicle.updateOdometer(40100);
+        vehicle.liftOdometerTo(41000);
         vehicle.changeColor(VehicleColor.BLUE);
         vehicle.changePowertrain(Powertrain.PLUG_IN_HYBRID);
         vehicle.changeFuelType(FuelType.DIESEL);
@@ -320,7 +322,8 @@ class AccountExportRestoreRoundTripTest {
                 // plate_number 에서 다시 만드는 비교용 값
                 "plate_key");
         Map<String, Set<String>> exported = Map.of(
-                "vehicles", Set.of("plate_number", "manufacturer", "model_name", "model_year", "odometer", "color",
+                "vehicles", Set.of("plate_number", "manufacturer", "model_name", "model_year", "odometer",
+                        "stated_odometer", "color",
                         "custom_color", "powertrain", "fuel_type", "body_type"),
                 "maintenance_records", Set.of("type", "custom_type_id", "description", "cost", "currency",
                         "service_odometer", "service_date"),

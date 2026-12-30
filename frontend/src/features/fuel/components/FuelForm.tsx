@@ -136,7 +136,8 @@ export function FuelForm({
         : toMinor(Number(totalCost), currency)
 
   // 주행거리 판정 규칙은 shared/lib/odometer. 막지 않고 안내만
-  const past = odometer !== '' && looksPast(odometerKm, baseOdometer)
+  // 지금 차량 값을 만든 기록을 낮추는 것은 과거 기록이 아니라 정정(차량 값도 따라 내려감)
+  const past = odometer !== '' && record?.odometer !== baseOdometer && looksPast(odometerKm, baseOdometer)
   const bigJump = odometer !== '' && looksBigJump(odometerKm, baseOdometer)
 
   async function handleSubmit(event: FormEvent) {
@@ -159,7 +160,7 @@ export function FuelForm({
       warnings.push(electric ? t.charge.form.warnNoCost : t.fuel.form.warnNoCost)
     }
     if (bigJump) {
-      // 급증은 되돌리기 어려움. force 정정으로만 복구
+      // 급증은 오타일 수 있어 확인
       warnings.push(t.fuel.form.warnBigJump(f.distance(baseOdometer), f.distance(odometerKm)))
     }
 

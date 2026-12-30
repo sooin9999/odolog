@@ -166,6 +166,8 @@
    처럼 의미 있는 이름의 메서드로 연다. 비즈니스 규칙은 엔티티 안에 둔다.
    주행거리는 의도가 셋이라 메서드도 셋이다: `updateOdometer()`(감소 시 409) · `liftOdometerTo()`(크면 올리고
    작으면 넘어감 — 정비·주유를 기록하다 따라오는 경로) · `correctOdometer()`(감소도 반영 — `force` 로만 닿는다).
+   **값을 올린 기록을 낮추거나 비우거나 지우면 차량 값도 내려간다**(`VehicleService.settleOdometer`, 기록 수정·삭제가 부름). 남은 기록의 최댓값까지,
+   단 직접 적은 값(`stated_odometer` — 등록·갱신·정정) 아래로는 안 간다. 기록 쪽 최댓값은 `OdometerSource` 로 묻는다(vehicle 은 주유·정비를 모른다). 주행거리를 적는 기록을 더하면 이것도 구현한다.
 3. **JPA 기본 생성자는 `protected`** 로 좁힌다.
 4. **연관관계는 단방향으로 시작한다.** `User` 에 `@OneToMany` 를 넣지 않았다.
    DB 구조가 동일하고 양방향은 동기화 부담이 크기 때문. 필요해지면 그때 검토한다.
@@ -357,7 +359,7 @@
     **주유 목록은 sort 를 받지 않는다** — 정렬(`odometer DESC, id DESC`)이 곧 연비 계산의 전제라 서버가 고정한다.
     페이지 크기 상한은 100(`spring.data.web.pageable.max-page-size`).
 20. **입력 상한은 "되돌릴 수 없게 망가지는 것"을 막으려고 둔다**(`common/validation/InputLimits`, 프론트 `shared/lib/limits.ts` 와
-    같은 숫자 — 의도한 중복). `liftOdometerTo` 가 최댓값을 잡아 두므로 한 번 크게 잘못 넣으면 그 뒤 모든 폼이 그 값을 기준으로 말한다.
+    같은 숫자 — 의도한 중복). 차량 주행거리는 최댓값을 따라가므로 한 번 크게 잘못 넣으면 고칠 때까지 모든 폼이 그 값을 기준으로 말한다.
     비밀번호는 글자 수가 아니라 **UTF-8 72바이트**(`@MaxBytes`, BCrypt 한계) — 가입·변경·재설정 셋이 같아야 한다.
     **흔한 비밀번호도 그 셋에서 거절한다**(`user/domain/CommonPasswords`, 400 `COMMON_PASSWORD`, BCrypt 전). 목록은 `resources/security/`(SecLists, MIT). 로그인에는 걸지 않는다 — 이미 쓰던 사람이 못 들어온다.
     그래서 진짜 가입을 도는 테스트·스크립트는 `password1234` 를 쓰지 못한다
@@ -514,7 +516,7 @@
                                              APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color) · V25 내 차 사진(vehicle_photos, vehicles.photo_id) · V26 번호판 비교용 값(vehicles.plate_key). 다음은 V27
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color) · V25 내 차 사진(vehicle_photos, vehicles.photo_id) · V26 번호판 비교용 값(vehicles.plate_key) · V27 직접 적은 주행거리(vehicles.stated_odometer). 다음은 V28
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -522,10 +524,10 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1123개):
+테스트 종류 (`./gradlew test`, 1130개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
-- **`@SpringBootTest` 스물** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
+- **`@SpringBootTest` 스물하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
   실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
   웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)
@@ -662,13 +664,13 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 934개(파일 112개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 935개(파일 112개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 43개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 44개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)

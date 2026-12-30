@@ -14032,30 +14032,30 @@
         }
       }
     },
-    "주행거리가 %@ 에서 %@ 로 크게 뜁니다.\n자릿수가 틀리면 차량 주행거리가 그 값에 묶입니다." : {
+    "주행거리가 %@ 에서 %@ 로 크게 뜁니다.\n숫자가 맞는지 확인해 주세요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The odometer jumps from %@ to %@.\nIf a digit is wrong, the vehicle’s odometer gets stuck at that value."
+            "value" : "The odometer jumps from %@ to %@.\nPlease check the number."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "走行距離が %@ から %@ に大きく増えます。\n桁数が違うと、車両の走行距離がその値に固定されます。"
+            "value" : "走行距離が %@ から %@ に大きく増えます。\n数字が正しいか確認してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "주행거리가 %@ 에서 %@ 로 크게 뜁니다.\n자릿수가 틀리면 차량 주행거리가 그 값에 묶입니다."
+            "value" : "주행거리가 %@ 에서 %@ 로 크게 뜁니다.\n숫자가 맞는지 확인해 주세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "里程从 %@ 大幅跳到 %@。\n如果位数错误，车辆里程会被固定在这个值。"
+            "value" : "里程从 %@ 大幅跳到 %@。\n请确认数字是否正确。"
           }
         }
       }

@@ -59,7 +59,7 @@ test('정비 이력 등록·수정·삭제, 폼을 연 채 다른 행을 고르�
   await expect(history.getByText('타이어 A')).toHaveCount(0)
 })
 
-test('주행거리를 낮추면 확인을 거쳐 정정된다 — 자릿수 오타의 유일한 복구 경로', async ({ page }) => {
+test('주행거리를 낮추면 확인을 거쳐 정정된다', async ({ page }) => {
   await signUp(page, uniqueEmail('odometer'))
   await registerVehicle(page, '22가2222', 500000)
 
@@ -68,6 +68,27 @@ test('주행거리를 낮추면 확인을 거쳐 정정된다 — 자릿수 오�
 
   await expect(page.locator('#odometer')).toHaveValue('50000')
   await expect(page.getByText('주행거리 50,000km')).toBeAttached()
+})
+
+test('주유 기록의 주행거리를 낮춰 고치거나 지우면 차량 주행거리도 따라 내려간다', async ({ page }) => {
+  await signUp(page, uniqueEmail('follow'))
+  await registerVehicle(page, '66가6666', 100)
+  const fuelForm = page.locator('form').filter({ has: page.locator('#fuel-odometer') })
+
+  await page.getByRole('button', { name: '주유 추가' }).click()
+  await page.locator('#fuel-odometer').fill('500')
+  await page.locator('#fuel-liters').fill('30')
+  await page.locator('#fuel-cost').fill('50000')
+  await fuelForm.locator('button[type=submit]').click()
+  await expect(page.locator('#odometer')).toHaveValue('500')
+
+  await card(page, '주유 기록').getByRole('button', { name: /수정/ }).first().click()
+  await page.locator('#fuel-odometer').fill('450')
+  await fuelForm.locator('button[type=submit]').click()
+  await expect(page.locator('#odometer')).toHaveValue('450')
+
+  await card(page, '주유 기록').getByRole('button', { name: /삭제/ }).first().click()
+  await expect(page.locator('#odometer')).toHaveValue('100')
 })
 
 test('다음 정비가 한 달 안이면 곧 으로 표시되고 차량 목록에도 붙는다', async ({ page }) => {

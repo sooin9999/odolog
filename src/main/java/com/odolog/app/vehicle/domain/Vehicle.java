@@ -74,6 +74,10 @@ public class Vehicle extends BaseTimeEntity {
     @Column(nullable = false)
     private int odometer;
 
+    /** 직접 적은 주행거리(등록·갱신·정정). 기록을 낮추거나 지워도 이 아래로는 안 내려감 */
+    @Column(name = "stated_odometer", nullable = false)
+    private int statedOdometer;
+
     /** 동력. 받는 기록(주유·충전)을 정함. 기존 차량은 연료 */
     @Convert(converter = Powertrain.Converter.class)
     @ColumnDefault("'COMBUSTION'")
@@ -132,6 +136,7 @@ public class Vehicle extends BaseTimeEntity {
             throw new ConflictException(ErrorCode.ODOMETER_DECREASE, "주행거리는 줄어들 수 없습니다.");
         }
         this.odometer = odometer;
+        this.statedOdometer = odometer;
     }
 
     /**
@@ -140,6 +145,7 @@ public class Vehicle extends BaseTimeEntity {
      */
     public void correctOdometer(int odometer) {
         this.odometer = odometer;
+        this.statedOdometer = odometer;
     }
 
     /**
@@ -150,6 +156,16 @@ public class Vehicle extends BaseTimeEntity {
         if (odometer > this.odometer) {
             this.odometer = odometer;
         }
+    }
+
+    /** 지금 값이 그 기록의 주행거리로 올라간 것인지. 직접 적은 값이면 아님 */
+    public boolean isLiftedBy(Integer recordOdometer) {
+        return recordOdometer != null && recordOdometer == odometer && odometer > statedOdometer;
+    }
+
+    /** 값을 올린 기록이 낮아지거나 지워진 뒤 남은 기록의 최댓값으로. 직접 적은 값이 하한 */
+    public void lowerOdometerTo(int highestRecord) {
+        this.odometer = Math.max(statedOdometer, highestRecord);
     }
 
     // 번호판 중복 검사는 서비스 담당
@@ -251,6 +267,10 @@ public class Vehicle extends BaseTimeEntity {
 
     public int getOdometer() {
         return odometer;
+    }
+
+    public int getStatedOdometer() {
+        return statedOdometer;
     }
 
     public VehicleColor getColor() {

@@ -375,6 +375,13 @@ describe('FuelForm 세부', () => {
     expect(hint()).toContain('계기판 숫자.')
   })
 
+  it('차량 값을 만든 기록을 낮추면 과거 기록이라고 하지 않는다 — 차량 값도 따라 내려가는 정정이라', () => {
+    renderForm({ record: RECORD, defaultOdometer: RECORD.odometer })
+
+    fireEvent.change(screen.getByLabelText(/주행거리/), { target: { value: '14950' } })
+    expect(document.body.textContent).not.toContain('보다 작습니다')
+  })
+
   it('급증한 주행거리는 저장 전에 묻고, 등록 메모는 적었을 때만 싣는다', async () => {
     const { onSaved } = renderForm()
 

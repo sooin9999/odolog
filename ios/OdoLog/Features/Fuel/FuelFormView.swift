@@ -181,9 +181,9 @@ struct FuelFormView: View {
                 ? String(localized: "결제 금액이 비어 있어 충전비 합계와 단가에서\u{00A0}빠집니다.", bundle: .app)
                 : String(localized: "결제 금액이 비어 있어 유류비 합계와 단가에서\u{00A0}빠집니다.", bundle: .app))
         }
-        // 급증은 되돌리기 어려움. 정정으로만 복구
+        // 급증은 오타일 수 있어 확인
         if OdometerCheck.looksBigJump(km, base: vehicle.odometer) {
-            list.append(String(localized: "주행거리가 \(f.distance(vehicle.odometer)) 에서 \(f.distance(km)) 로 크게\u{00A0}뜁니다.\n자릿수가 틀리면 차량 주행거리가 그 값에\u{00A0}묶입니다.", bundle: .app))
+            list.append(String(localized: "주행거리가 \(f.distance(vehicle.odometer)) 에서 \(f.distance(km)) 로 크게\u{00A0}뜁니다.\n숫자가 맞는지 확인해\u{00A0}주세요.", bundle: .app))
         }
         return list
     }

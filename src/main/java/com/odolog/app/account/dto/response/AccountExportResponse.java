@@ -58,6 +58,8 @@ public record AccountExportResponse(
             String modelName,
             Integer modelYear,
             int odometer,
+            /** 직접 적은 주행거리. 빠지면 복원한 차에서 기록을 낮춰도 차량 값이 안 내려감 */
+            int statedOdometer,
             /** 차체 색. 모르면 null */
             String color,
             /** 직접 고른 색(#RRGGBB). 없으면 null */
@@ -207,6 +209,7 @@ public record AccountExportResponse(
                         vehicle.getModelName(),
                         vehicle.getModelYear(),
                         vehicle.getOdometer(),
+                        vehicle.getStatedOdometer(),
                         vehicle.getColor() == null ? null : vehicle.getColor().name(),
                         vehicle.getCustomColor(),
                         vehicle.getPowertrain().name(),

@@ -202,7 +202,15 @@ public class AccountRestoreService {
 
         // 기록 추가 후 한 번만. 새 차량은 파일의 차량 값 그대로(기록보다 작으면 원래 계정에서 정정해 낮춘 값)
         // 있던 차량은 넣은 기록만 따라 올림. 파일의 차량 값·건너뛴 기록은 손으로 낮춘 주행거리를 되살림
-        vehicle.liftOdometerTo(created ? data.odometer() : addedHighest);
+        if (created && data.statedOdometer() != null) {
+            vehicle.updateOdometer(Math.min(data.statedOdometer(), data.odometer()));
+            vehicle.liftOdometerTo(data.odometer());
+        } else if (created) {
+            // 직접 적은 값이 없는 옛 파일. 차량 값을 그대로 직접 적은 것으로
+            vehicle.updateOdometer(data.odometer());
+        } else {
+            vehicle.liftOdometerTo(addedHighest);
+        }
     }
 
     /** 정비 기록 추가. 넣은 기록 중 가장 큰 주행거리 반환(없으면 0) */

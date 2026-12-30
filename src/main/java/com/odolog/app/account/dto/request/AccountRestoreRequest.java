@@ -103,7 +103,10 @@ public record AccountRestoreRequest(
 
             /** 직접 고른 색. 옛 파일에는 없어 null 허용 */
             @Pattern(regexp = InputLimits.CUSTOM_COLOR, message = "#RRGGBB 모양이어야 합니다")
-            String customColor
+            String customColor,
+
+            /** 직접 적은 주행거리. 옛 파일에는 없어 null 허용 */
+            @PositiveOrZero @Max(InputLimits.MAX_ODOMETER) Integer statedOdometer
     ) {
 
         /** 유종 칸이 생기기 전의 생성자 */
@@ -112,7 +115,7 @@ public record AccountRestoreRequest(
                            List<ExpenseData> expenses, List<IntervalData> serviceIntervals, VehicleColor color,
                            List<RenewalData> renewals, Powertrain powertrain) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    expenses, serviceIntervals, color, renewals, powertrain, null, null, null);
+                    expenses, serviceIntervals, color, renewals, powertrain, null, null, null, null);
         }
 
         /** 지출 칸이 생기기 전의 모양. 테스트가 씀 */
@@ -120,7 +123,7 @@ public record AccountRestoreRequest(
                            Integer odometer, List<MaintenanceData> maintenanceRecords,
                            List<FuelData> fuelRecords, List<IntervalData> serviceIntervals) {
             this(plateNumber, manufacturer, modelName, modelYear, odometer, maintenanceRecords, fuelRecords,
-                    null, serviceIntervals, null, null, null, null, null, null);
+                    null, serviceIntervals, null, null, null, null, null, null, null);
         }
 
         /** 옛 파일 대비 빈 목록 반환 */

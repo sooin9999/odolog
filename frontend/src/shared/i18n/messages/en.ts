@@ -669,7 +669,7 @@ export const en: Messages = {
     past: (base: string) => `Lower than the recorded ${base}. Leave it if this is an older record.`,
     bigJump: (base: string) => `A big jump from the recorded ${base}. Please check the digits.`,
     bigJumpConfirm: (from: string, to: string) =>
-      `The odometer jumps from ${from} to ${to}.\nIf a digit is wrong, the vehicle’s odometer gets stuck at that value.\n\nSave anyway?`,
+      `The odometer jumps from ${from} to ${to}.\nPlease check the number.\n\nSave anyway?`,
   },
 
   serviceTypes: {
@@ -920,7 +920,7 @@ export const en: Messages = {
       warnNoVolume: '· The fuel amount is empty, so this stretch won’t get a fuel economy.',
       warnNoCost: '· The amount paid is empty, so it won’t count toward spending or unit price.',
       warnBigJump: (from: string, to: string) =>
-        `· The odometer jumps from ${from} to ${to}.\n  If a digit is wrong, the vehicle’s odometer gets stuck at that value.`,
+        `· The odometer jumps from ${from} to ${to}.\n  Please check the number.`,
     },
     summary: {
       title: 'Fuel economy',

@@ -662,7 +662,7 @@ export const ja: Messages = {
     past: (base: string) => `車両に記録された ${base} より小さい値です。過去の記録ならそのままで大丈夫です。`,
     bigJump: (base: string) => `車両に記録された ${base} から大きく増えます。桁数を確認してください。`,
     bigJumpConfirm: (from: string, to: string) =>
-      `走行距離が ${from} から ${to} に大きく増えます。\n桁数が違うと、車両の走行距離がその値に固定されます。\n\nこのまま保存しますか？`,
+      `走行距離が ${from} から ${to} に大きく増えます。\n数字が正しいか確認してください。\n\nこのまま保存しますか？`,
   },
 
   serviceTypes: {
@@ -913,7 +913,7 @@ export const ja: Messages = {
       warnNoVolume: '· 給油量が空欄のため、今回の区間の燃費を計算できません。',
       warnNoCost: '· 支払金額が空欄のため、燃料費の合計と単価から外れます。',
       warnBigJump: (from: string, to: string) =>
-        `· 走行距離が ${from} から ${to} に大きく増えます。\n  桁数が違うと、車両の走行距離がその値に固定されます。`,
+        `· 走行距離が ${from} から ${to} に大きく増えます。\n  数字が正しいか確認してください。`,
     },
     summary: {
       title: '燃費',

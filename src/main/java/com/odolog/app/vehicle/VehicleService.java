@@ -28,12 +28,14 @@ public class VehicleService {
     private final VehicleRepository vehicleRepository;
     private final VehicleMemberRepository vehicleMemberRepository;
     private final UserRepository userRepository;
+    private final List<OdometerSource> odometerSources;
 
     public VehicleService(VehicleRepository vehicleRepository, VehicleMemberRepository vehicleMemberRepository,
-                          UserRepository userRepository) {
+                          UserRepository userRepository, List<OdometerSource> odometerSources) {
         this.vehicleRepository = vehicleRepository;
         this.vehicleMemberRepository = vehicleMemberRepository;
         this.userRepository = userRepository;
+        this.odometerSources = odometerSources;
     }
 
     @Transactional
@@ -143,6 +145,25 @@ public class VehicleService {
         }
 
         return vehicle;
+    }
+
+    /**
+     * 기록을 고치거나 지운 뒤 호출. before 는 그 기록의 바뀌기 전 주행거리
+     * 지금 값을 올린 기록일 때만 내림. before 보다 큰 기록은 정정으로 물린 값이라 되살리지 않음
+     */
+    @Transactional
+    public void settleOdometer(Vehicle vehicle, Integer before) {
+        if (!vehicle.isLiftedBy(before)) {
+            return;
+        }
+        int highest = 0;
+        for (OdometerSource source : odometerSources) {
+            Integer found = source.findHighestOdometer(vehicle.getId(), before);
+            if (found != null) {
+                highest = Math.max(highest, found);
+            }
+        }
+        vehicle.lowerOdometerTo(highest);
     }
 
     /** 소유 차량 전부, 행 잠금. 회원 탈퇴 전용(페이지를 나눌 수 없음) */

@@ -672,7 +672,7 @@ export const ko = {
     past: (base: string) => `차량에 기록된 ${base} 보다 작습니다. 과거 기록이면 그대로 두세요.`,
     bigJump: (base: string) => `차량에 기록된 ${base} 에서 크게 뜁니다. 자릿수를 확인해 주세요.`,
     bigJumpConfirm: (from: string, to: string) =>
-      `주행거리가 ${from} 에서 ${to} 로 크게 뜁니다.\n자릿수가 틀리면 차량 주행거리가 그 값에 묶입니다.\n\n이대로 저장할까요?`,
+      `주행거리가 ${from} 에서 ${to} 로 크게 뜁니다.\n숫자가 맞는지 확인해 주세요.\n\n이대로 저장할까요?`,
   },
 
   serviceTypes: {
@@ -925,7 +925,7 @@ export const ko = {
       warnNoVolume: '· 주유량이 비어 있어 이번 구간의 연비를 계산할 수 없습니다.',
       warnNoCost: '· 결제 금액이 비어 있어 유류비 합계와 단가에서 빠집니다.',
       warnBigJump: (from: string, to: string) =>
-        `· 주행거리가 ${from} 에서 ${to} 로 크게 뜁니다.\n  자릿수가 틀리면 차량 주행거리가 그 값에 묶입니다.`,
+        `· 주행거리가 ${from} 에서 ${to} 로 크게 뜁니다.\n  숫자가 맞는지 확인해 주세요.`,
     },
     summary: {
       title: '연비',

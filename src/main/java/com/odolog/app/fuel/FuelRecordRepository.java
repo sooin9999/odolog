@@ -2,6 +2,7 @@ package com.odolog.app.fuel;
 
 import com.odolog.app.fuel.domain.Energy;
 import com.odolog.app.fuel.domain.FuelRecord;
+import com.odolog.app.vehicle.OdometerSource;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,7 +14,11 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface FuelRecordRepository extends JpaRepository<FuelRecord, Long> {
+public interface FuelRecordRepository extends JpaRepository<FuelRecord, Long>, OdometerSource {
+
+    @Override
+    @Query("select max(r.odometer) from FuelRecord r where r.vehicle.id = :vehicleId and r.odometer <= :limit")
+    Integer findHighestOdometer(@Param("vehicleId") Long vehicleId, @Param("limit") int limit);
 
     Page<FuelRecord> findByVehicleId(Long vehicleId, Pageable pageable);
 

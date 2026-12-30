@@ -138,7 +138,8 @@ export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, 
     cost === '' ? null : cost === initialCost ? (record?.cost ?? null) : toMinor(Number(cost), currency)
 
   // 주행거리 판정 규칙은 shared/lib/odometer. 안내만
-  const past = odometerKm !== null && looksPast(odometerKm, baseOdometer)
+  // 지금 차량 값을 만든 기록을 낮추는 것은 과거 기록이 아니라 정정(차량 값도 따라 내려감)
+  const past = odometerKm !== null && record?.serviceOdometer !== baseOdometer && looksPast(odometerKm, baseOdometer)
   const bigJump = odometerKm !== null && looksBigJump(odometerKm, baseOdometer)
 
   async function handleSubmit(event: FormEvent) {
@@ -147,7 +148,7 @@ export function MaintenanceForm({ vehicleId, currency: vehicleCurrency, record, 
     // select 의 required 가 먼저 막음
     if (type === '') return
 
-    // 급증은 되돌리기 어려움. force 정정으로만 복구
+    // 급증은 오타일 수 있어 확인
     if (bigJump) {
       const confirmed = await dialog.confirm(
         t.odometerHints.bigJumpConfirm(f.distance(baseOdometer), f.distance(odometerKm ?? 0)),

@@ -651,7 +651,7 @@ export const zh: Messages = {
     past: (base: string) => `小于车辆记录的 ${base}。如果是过去的记录，保持不变即可。`,
     bigJump: (base: string) => `比车辆记录的 ${base} 大幅增加。请检查位数。`,
     bigJumpConfirm: (from: string, to: string) =>
-      `里程从 ${from} 大幅跳到 ${to}。\n如果位数错误，车辆里程会被固定在这个值。\n\n要按此保存吗？`,
+      `里程从 ${from} 大幅跳到 ${to}。\n请确认数字是否正确。\n\n要按此保存吗？`,
   },
 
   serviceTypes: {
@@ -899,7 +899,7 @@ export const zh: Messages = {
       warnNoVolume: '· 加油量为空，无法计算本区间的油耗。',
       warnNoCost: '· 支付金额为空，不计入燃油费合计和单价。',
       warnBigJump: (from: string, to: string) =>
-        `· 里程从 ${from} 大幅跳到 ${to}。\n  如果位数错误，车辆里程会被固定在这个值。`,
+        `· 里程从 ${from} 大幅跳到 ${to}。\n  请确认数字是否正确。`,
     },
     summary: {
       title: '油耗',

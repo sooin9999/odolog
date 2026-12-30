@@ -148,6 +148,7 @@ public class MaintenanceRecordService {
         if (request.description() != null) {
             record.changeDescription(InputText.optional(request.description()));
         }
+        Integer odometerBefore = record.getServiceOdometer();
         // 비움이 값보다 우선
         if (Boolean.TRUE.equals(request.clearCost())) {
             record.changeCost(null, record.getCurrency());
@@ -159,8 +160,10 @@ public class MaintenanceRecordService {
         } else if (request.serviceOdometer() != null) {
             record.changeServiceOdometer(request.serviceOdometer());
             // 수정에도 같은 규칙
-            record.getVehicle().liftOdometerTo(request.serviceOdometer());
+            vehicle.liftOdometerTo(request.serviceOdometer());
         }
+        // 낮췄거나 비웠으면 이 기록이 올린 차량 값도 내림
+        vehicleService.settleOdometer(vehicle, odometerBefore);
         if (request.serviceDate() != null) {
             record.changeServiceDate(request.serviceDate());
         }
@@ -174,6 +177,7 @@ public class MaintenanceRecordService {
         MaintenanceRecord record = findRecordInVehicle(vehicle.getId(), recordId);
 
         maintenanceRecordRepository.delete(record);
+        vehicleService.settleOdometer(vehicle, record.getServiceOdometer());
     }
 
     /** 한 차량의 이력·주기 전부 삭제. 차량 삭제 조율 전용, 소유 확인은 부르는 쪽 */

@@ -150,6 +150,40 @@ class FlywayMigrationTest {
         }
     }
 
+    @Test
+    @DisplayName("V27: 직접 적은 주행거리는 지금 값을 만든 기록이 있으면 가장 작은 기록, 아니면 지금 값")
+    void fillsStatedOdometerFromRecords() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        Flyway clean = Flyway.configure().dataSource(dataSource).cleanDisabled(false).load();
+        clean.clean();
+        try {
+            Flyway.configure().dataSource(dataSource).target("26").load().migrate();
+            jdbc.update("insert into users (email, password, nickname, created_at, updated_at)"
+                    + " values ('a@b.c', 'h', 'n', now(), now())");
+            for (String name : List.of("lifted", "typed", "empty")) {
+                jdbc.update("insert into vehicles (public_id, user_id, plate_number, plate_key, manufacturer,"
+                        + " model_name, odometer, created_at, updated_at)"
+                        + " select ?, id, ?, ?, '현대', '아반떼', 500, now(), now() from users", name, name, name);
+            }
+            String fuel = "insert into fuel_records (public_id, vehicle_id, fueled_at, odometer, currency,"
+                    + " created_at, updated_at) select ?, id, '2026-01-02', ?, 'KRW', now(), now()"
+                    + " from vehicles where public_id = ?";
+            jdbc.update(fuel, "f1", 300, "lifted");
+            jdbc.update(fuel, "f2", 500, "lifted");
+            jdbc.update(fuel, "f3", 300, "typed");
+            jdbc.update("insert into maintenance_records (public_id, vehicle_id, type, service_odometer, service_date,"
+                    + " currency, created_at, updated_at) select 'm1', id, 'ENGINE_OIL', 200, '2026-01-02', 'KRW',"
+                    + " now(), now() from vehicles where public_id = 'lifted'");
+            clean.migrate();
+
+            assertThat(jdbc.queryForList("select concat(public_id, ' ', stated_odometer) from vehicles order by id",
+                    String.class)).containsExactly("lifted 200", "typed 500", "empty 500");
+        } finally {
+            clean.clean();
+            clean.migrate();
+        }
+    }
+
     private static int migrationFileCount() {
         try {
             return new PathMatchingResourcePatternResolver().getResources("classpath:db/migration/V*__*.sql").length;

@@ -2,6 +2,7 @@ package com.odolog.app.maintenance;
 
 import com.odolog.app.maintenance.domain.MaintenanceRecord;
 import com.odolog.app.maintenance.domain.ServiceType;
+import com.odolog.app.vehicle.OdometerSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -13,7 +14,11 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRecord, Long> {
+public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRecord, Long>, OdometerSource {
+
+    @Override
+    @Query("select max(r.serviceOdometer) from MaintenanceRecord r where r.vehicle.id = :vehicleId and r.serviceOdometer <= :limit")
+    Integer findHighestOdometer(@Param("vehicleId") Long vehicleId, @Param("limit") int limit);
 
     // 목록은 만든 종류를 함께 읽음(이름이 응답에 실림). 트랜잭션 밖 LAZY 초기화·줄마다 조회 방지
     @EntityGraph(attributePaths = "customType")

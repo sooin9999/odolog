@@ -115,7 +115,7 @@ extension [String] {
     }
 }
 
-/// 급증 확인을 기다리는 값. 올라간 주행거리는 정정으로만 되돌아가서 저장 전에 한 번 묻는다
+/// 급증 확인을 기다리는 값. 오타로 크게 올라가지 않게 저장 전에 한 번 묻는다
 struct OdometerJump: Identifiable {
     let from: Int
     let to: Int
@@ -146,7 +146,7 @@ private struct OdometerJumpConfirm: ViewModifier {
             }
             Button("취소", role: .cancel) { jump = nil }
         } message: { jump in
-            Text("주행거리가 \(f.distance(jump.from)) 에서 \(f.distance(jump.to)) 로 크게\u{00A0}뜁니다.\n자릿수가 틀리면 차량 주행거리가 그 값에\u{00A0}묶입니다.")
+            Text("주행거리가 \(f.distance(jump.from)) 에서 \(f.distance(jump.to)) 로 크게\u{00A0}뜁니다.\n숫자가 맞는지 확인해\u{00A0}주세요.")
         }
     }
 }

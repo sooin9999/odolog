@@ -144,9 +144,11 @@ public class FuelRecordService {
 
         if (request.fueledAt() != null) record.changeFueledAt(request.fueledAt());
         if (request.odometer() != null) {
+            int before = record.getOdometer();
             record.changeOdometer(request.odometer());
-            // 등록과 같은 규칙. 올리기만 하므로 낮춘 정정은 차량 값에 안 닿음(주행거리 카드의 force 경로)
+            // 올렸으면 등록과 같은 규칙, 낮췄으면 이 기록이 올린 차량 값도 내림
             record.getVehicle().liftOdometerTo(request.odometer());
+            vehicleService.settleOdometer(record.getVehicle(), before);
         }
         // 에너지에 맞는 칸만. 비움이 값보다 우선
         BigDecimal amount = amountOf(record.getEnergy(), request.liters(), request.kwh());
@@ -197,7 +199,9 @@ public class FuelRecordService {
 
     @Transactional
     public void delete(Long requesterId, String vehicleId, String recordId) {
-        fuelRecordRepository.delete(findRecordInVehicle(requesterId, vehicleId, recordId));
+        FuelRecord record = findRecordInVehicle(requesterId, vehicleId, recordId);
+        fuelRecordRepository.delete(record);
+        vehicleService.settleOdometer(record.getVehicle(), record.getOdometer());
     }
 
     /** 한 차량의 주유 기록 전부 삭제. 차량 삭제 조율 전용, 소유 확인은 부르는 쪽 */
