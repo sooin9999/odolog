@@ -1179,7 +1179,7 @@ export const ko = {
     },
     previewTitle: '한 화면이면 충분합니다.',
     previewBody: '주행거리, 연비, 다음 정비. 찾아다니지 마세요.',
-    previewPlate: '12가 3456',
+    previewPlate: '12가3456',
     previewModel: '현대 아반떼',
     previewAverage: '평균 연비',
     closing: '오늘 주행거리부터 적어 보세요.',

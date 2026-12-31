@@ -36,7 +36,7 @@ struct VehicleFormView: View {
         NavigationStack {
             OdoForm(error: errorMessage) {
                 Section {
-                    NamedTextField(title: "차량 번호", text: $plate, prompt: "예: 12가 3456")
+                    NamedTextField(title: "차량 번호", text: $plate, prompt: "예: 12가3456")
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                     NamedTextField(title: "제조사", text: $manufacturer, prompt: "예: 현대")

@@ -18905,7 +18905,7 @@
         }
       }
     },
-    "예: 12가 3456" : {
+    "예: 12가3456" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18922,7 +18922,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예: 12가 3456"
+            "value" : "예: 12가3456"
           }
         },
         "zh-Hans" : {
