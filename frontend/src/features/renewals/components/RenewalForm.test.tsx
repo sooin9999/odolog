@@ -118,4 +118,24 @@ describe('RenewalForm 세부', () => {
     expect(screen.getByRole('button', { name: '등록' })).toHaveProperty('disabled', false)
     expect(onSaved).not.toHaveBeenCalled()
   })
+
+  it('답을 못 받아 다시 누르면 같은 번호로 보내고, 고친 뒤에는 새 번호다', async () => {
+    vi.mocked(registerRenewal).mockRejectedValue(new TypeError('Failed to fetch'))
+    renderWithProviders(<RenewalForm vehicleId="vehicle00001" renewal={null} onSaved={() => {}} onCancel={() => {}} />)
+    const submit = async (times: number) => {
+      fireEvent.click(screen.getByRole('button', { name: '등록' }))
+      await vi.waitFor(() => expect(registerRenewal).toHaveBeenCalledTimes(times))
+      await vi.waitFor(() => expect(screen.getByRole('button', { name: '등록' })).toHaveProperty('disabled', false))
+    }
+
+    await submit(1)
+    await submit(2)
+    fireEvent.change(screen.getByLabelText('반복 (개월)'), { target: { value: '6' } })
+    await submit(3)
+
+    const keys = vi.mocked(registerRenewal).mock.calls.map((call) => call[2])
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/)
+    expect(keys[1]).toBe(keys[0])
+    expect(keys[2]).not.toBe(keys[0])
+  })
 })

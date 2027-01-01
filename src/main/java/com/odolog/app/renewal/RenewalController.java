@@ -1,6 +1,7 @@
 package com.odolog.app.renewal;
 
 import com.odolog.app.common.auth.LoginUser;
+import com.odolog.app.common.domain.IdempotencyKey;
 import com.odolog.app.renewal.dto.request.RenewalRequest;
 import com.odolog.app.renewal.dto.response.RenewalResponse;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,9 +41,10 @@ public class RenewalController {
     @PostMapping
     public ResponseEntity<RenewalResponse> register(@PathVariable String vehicleId,
                                                     @Valid @RequestBody RenewalRequest request,
-                                                    @LoginUser Long requesterId) {
+                                                    @LoginUser Long requesterId,
+                                                    @RequestHeader(name = IdempotencyKey.HEADER, required = false) String clientKey) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(renewalService.register(requesterId, vehicleId, request));
+                .body(renewalService.register(requesterId, vehicleId, request, IdempotencyKey.normalize(clientKey)));
     }
 
     /** 전체 교체지만 PATCH. 정비 주기 변경과 같은 이유(PUT 추가 비용 회피, 칸을 늘 함께 전송) */

@@ -502,6 +502,31 @@ class HomeSummaryServiceTest {
         assertThat(summary.renewals().get(1).dueSoon()).isTrue();
     }
 
+    @Test
+    @DisplayName("알림 메일이 쓰는 목록은 5건에서 끊지 않고, 순서는 홈과 같다")
+    void findUpcomingHasNoLimit() {
+        Vehicle car = vehicle(10L, "12가3456", 10000);
+        List<ServiceType> types = List.of(ServiceType.ENGINE_OIL, ServiceType.TRANSMISSION_FLUID, ServiceType.COOLANT,
+                ServiceType.BRAKE_FLUID, ServiceType.TIRE, ServiceType.AIR_FILTER, ServiceType.BATTERY);
+        List<MaintenanceRecord> records = new java.util.ArrayList<>();
+        for (ServiceType type : types) {
+            records.add(undatedOdometer((long) records.size(), car, type, TODAY.minusYears(15)));
+        }
+        given(List.of(car), records, List.of());
+        List<Renewal> renewals = new java.util.ArrayList<>();
+        for (int day = 0; day < 6; day++) {
+            renewals.add(new Renewal(car, RenewalKind.TAX, null, TODAY.plusDays(day), 12));
+        }
+        when(renewalRepository.findAllAccessibleBy(1L)).thenReturn(renewals);
+
+        HomeSummaryService.Upcoming all = homeSummaryService.findUpcoming(1L, TODAY);
+
+        assertThat(all.services()).hasSize(7).allMatch(HomeSummaryResponse.UpcomingService::overdue);
+        assertThat(all.renewals()).hasSize(6);
+        assertThat(homeSummaryService.summarize(1L, TODAY, "KRW").upcoming())
+                .isEqualTo(all.services().subList(0, 5));
+    }
+
     /** 주행거리를 안 적은 정비. 하루 평균 계산에 안 들어감 */
     private MaintenanceRecord undatedOdometer(Long id, Vehicle vehicle, ServiceType type, LocalDate date) {
         MaintenanceRecord record = new MaintenanceRecord(vehicle, type, null, null, "KRW", null, date);

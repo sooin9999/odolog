@@ -1,7 +1,6 @@
 package com.odolog.app.reminder;
 
 import com.odolog.app.summary.HomeSummaryService;
-import com.odolog.app.summary.dto.response.HomeSummaryResponse;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingRenewal;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingService;
 import com.odolog.app.user.UserRepository;
@@ -76,11 +75,11 @@ public class ReminderService {
             return false;
         }
 
-        HomeSummaryResponse summary = homeSummaryService.summarize(userId, today, user.getCurrency());
-        List<UpcomingService> services = summary.upcoming().stream()
+        HomeSummaryService.Upcoming upcoming = homeSummaryService.findUpcoming(userId, today);
+        List<UpcomingService> services = upcoming.services().stream()
                 .filter(service -> service.overdue() || service.dueSoon())
                 .toList();
-        List<UpcomingRenewal> renewals = summary.renewals().stream()
+        List<UpcomingRenewal> renewals = upcoming.renewals().stream()
                 .filter(renewal -> renewal.overdue() || renewal.dueSoon())
                 .toList();
         if (services.isEmpty() && renewals.isEmpty()) {

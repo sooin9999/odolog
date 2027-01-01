@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional(readOnly = true)
@@ -38,16 +39,29 @@ public class RenewalService {
                 .toList();
     }
 
+    /** 번호 없이. 다시 와도 새 일정 */
     @Transactional
     public RenewalResponse register(Long requesterId, String vehicleId, RenewalRequest request) {
+        return register(requesterId, vehicleId, request, null);
+    }
+
+    /** clientKey 가 이미 있으면 저장하지 않고 처음 일정. 그 사이 고친 값도 그대로 */
+    @Transactional
+    public RenewalResponse register(Long requesterId, String vehicleId, RenewalRequest request, String clientKey) {
         // 차량 행 잠금. 삭제 중인 차에 끼어들면 차량 DELETE 가 FK 로 500
         Vehicle vehicle = vehicleService.findAccessibleVehicleForUpdate(requesterId, vehicleId);
         LocalDate today = userToday.of(requesterId);
+        Optional<Renewal> already = clientKey == null
+                ? Optional.empty() : renewalRepository.findByClientKeyAndVehicleId(clientKey, vehicle.getId());
+        if (already.isPresent()) {
+            return RenewalResponse.of(already.get(), today);
+        }
         Renewal.rejectOutOfRange(today, request.dueDate(), "dueDate");
 
-        Renewal renewal = renewalRepository.save(new Renewal(vehicle, request.kind(),
-                Renewal.cleanName(request.kind(), request.name()), request.dueDate(), request.repeatMonths()));
-        return RenewalResponse.of(renewal, today);
+        Renewal renewal = new Renewal(vehicle, request.kind(),
+                Renewal.cleanName(request.kind(), request.name()), request.dueDate(), request.repeatMonths());
+        renewal.identifyBy(clientKey);
+        return RenewalResponse.of(renewalRepository.save(renewal), today);
     }
 
     @Transactional

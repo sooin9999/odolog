@@ -327,8 +327,9 @@ public class AccountRestoreService {
                 continue;
             }
 
-            renewalRepository.save(new Renewal(vehicle, renewal.kind(), name, renewal.dueDate(),
-                    renewal.repeatMonths()));
+            Renewal restored = new Renewal(vehicle, renewal.kind(), name, renewal.dueDate(), renewal.repeatMonths());
+            restored.restoreIntendedDay(renewal.intendedDay());
+            renewalRepository.save(restored);
             tally.addedRenewals++;
         }
     }

@@ -10,8 +10,8 @@ export function fetchRenewals(vehicleId: string) {
   return api.get<RenewalResponse[]>(base(vehicleId))
 }
 
-export function registerRenewal(vehicleId: string, request: RenewalRequest) {
-  return api.post<RenewalResponse>(base(vehicleId), request)
+export function registerRenewal(vehicleId: string, request: RenewalRequest, saveKey?: string) {
+  return api.post<RenewalResponse>(base(vehicleId), request, saveKey)
 }
 
 export function updateRenewal(vehicleId: string, renewalId: string, request: RenewalRequest) {

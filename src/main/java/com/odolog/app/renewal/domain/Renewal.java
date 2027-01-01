@@ -1,6 +1,7 @@
 package com.odolog.app.renewal.domain;
 
 import com.odolog.app.common.domain.BaseTimeEntity;
+import com.odolog.app.common.domain.IdempotencyKey;
 import com.odolog.app.common.domain.PublicId;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.InvalidRequestException;
@@ -30,7 +31,10 @@ import java.time.temporal.ChronoUnit;
 @Entity
 @Table(
         name = "renewals",
-        uniqueConstraints = @UniqueConstraint(name = "uk_renewals_public_id", columnNames = "public_id"))
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_renewals_public_id", columnNames = "public_id"),
+                @UniqueConstraint(name = "uk_renewals_client_key", columnNames = {"client_key", "vehicle_id"})
+        })
 public class Renewal extends BaseTimeEntity {
 
     /** 곧의 기준. 정비의 곧과 같은 한 달 */
@@ -47,6 +51,10 @@ public class Renewal extends BaseTimeEntity {
     @Column(name = "public_id", nullable = false, updatable = false, length = PublicId.LENGTH,
             columnDefinition = PublicId.COLUMN_DEFINITION)
     private String publicId;
+
+    /** 화면이 붙인 번호. 다시 보낸 요청을 알아보는 용도라 응답·내보내기에 싣지 않음 */
+    @Column(name = IdempotencyKey.COLUMN, updatable = false, length = IdempotencyKey.LENGTH)
+    private String clientKey;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
@@ -69,6 +77,10 @@ public class Renewal extends BaseTimeEntity {
     @Column(name = "due_date", nullable = false)
     private LocalDate dueDate;
 
+    /** 짧은 달이라 앞당겨진 마감의 원래 날(29~31). 앞당겨지지 않았으면 null */
+    @Column(name = "intended_day")
+    private Integer intendedDay;
+
     /** 반복 개월. null 이면 한 번뿐 */
     @Column(name = "repeat_months")
     private Integer repeatMonths;
@@ -83,6 +95,11 @@ public class Renewal extends BaseTimeEntity {
         this.name = name;
         this.dueDate = dueDate;
         this.repeatMonths = repeatMonths;
+    }
+
+    /** 저장 전에만. 번호는 만든 뒤 바뀌지 않음 */
+    public void identifyBy(String clientKey) {
+        this.clientKey = clientKey;
     }
 
     public Long getId() {
@@ -109,6 +126,16 @@ public class Renewal extends BaseTimeEntity {
         return dueDate;
     }
 
+    public Integer getIntendedDay() {
+        return intendedDay;
+    }
+
+    /** 가져오기 전용. 말일 마감의 원래 날일 때만 받음. 고친 파일의 어긋난 값은 버림 */
+    public void restoreIntendedDay(Integer day) {
+        boolean monthEnd = dueDate.getDayOfMonth() == dueDate.lengthOfMonth();
+        this.intendedDay = day != null && monthEnd && day > dueDate.getDayOfMonth() ? day : null;
+    }
+
     public Integer getRepeatMonths() {
         return repeatMonths;
     }
@@ -117,10 +144,13 @@ public class Renewal extends BaseTimeEntity {
         return repeatMonths != null;
     }
 
-    /** 전체 교체. 칸 넷을 늘 함께 받음 */
+    /** 전체 교체. 칸 넷을 늘 함께 받음. 마감일을 새로 적으면 그날이 원래 날 */
     public void change(RenewalKind kind, String name, LocalDate dueDate, Integer repeatMonths) {
         this.kind = kind;
         this.name = name;
+        if (!dueDate.equals(this.dueDate)) {
+            this.intendedDay = null;
+        }
         this.dueDate = dueDate;
         this.repeatMonths = repeatMonths;
     }
@@ -142,20 +172,27 @@ public class Renewal extends BaseTimeEntity {
 
     /**
      * 했음. 반복 개월만큼 넘기되 오늘 이후가 될 때까지
-     * 원래 마감일에서 배수로 더함. 한 달씩 이어 더하면 31일이 28일로 줄어든 채 남음
+     * 원래 마감일에서 배수로 더하고, 짧은 달에서 줄어든 날은 기억해 다음에 되돌림. 31일이 28일로 굳지 않게
      */
     public void complete(LocalDate today) {
         if (repeatMonths == null) {
             throw new IllegalStateException("한 번뿐인 일은 했음 대신 삭제");
         }
         LocalDate base = dueDate;
+        int day = intendedDay != null ? intendedDay : base.getDayOfMonth();
         long times = 1;
-        LocalDate next = base.plusMonths(repeatMonths);
+        LocalDate next = onDay(base.plusMonths(repeatMonths), day);
         while (!next.isAfter(today)) {
             times++;
-            next = base.plusMonths(repeatMonths * times);
+            next = onDay(base.plusMonths(repeatMonths * times), day);
         }
         this.dueDate = next;
+        this.intendedDay = day > next.getDayOfMonth() ? day : null;
+    }
+
+    /** 그 달의 day 일. 없는 달이면 말일 */
+    private static LocalDate onDay(LocalDate month, int day) {
+        return month.withDayOfMonth(Math.min(day, month.lengthOfMonth()));
     }
 
     /** 이름 정리. 기타는 필수(보이는 글자가 없으면 400), 나머지는 비면 null. 등록·수정·가져오기 공용 */

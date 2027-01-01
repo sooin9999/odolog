@@ -16,6 +16,8 @@ nonisolated struct UserResponse: Codable, Equatable {
     var companionColor: String? = nil
     /// 외부 로그인으로만 가입했으면 false. 옛 서버면 없음
     var passwordSet: Bool? = nil
+    /// 이메일이 바뀌어도 그대로인 계정 번호. 기기에 남은 기록의 주인을 알아봄. 옛 서버면 없음
+    var accountId: String? = nil
 }
 
 nonisolated struct LoginRequest: Encodable {

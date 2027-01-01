@@ -19,7 +19,9 @@ public record UserResponse(
         CompanionShape companionShape,
         CompanionColor companionColor,
         /** false 면 카카오로만 가입. 비밀번호를 묻는 폼 대신 정하는 길을 안내 */
-        boolean passwordSet
+        boolean passwordSet,
+        /** 이메일이 바뀌어도 그대로인 무작위 번호. 앱이 보내지 못한 기록의 주인을 알아봄 */
+        String accountId
 ) {
 
     public static UserResponse from(User user) {
@@ -33,7 +35,8 @@ public record UserResponse(
                 user.isReminderEmail(),
                 user.getCompanionShape(),
                 user.getCompanionColor(),
-                user.isPasswordSet()
+                user.isPasswordSet(),
+                user.getPublicId()
         );
     }
 }

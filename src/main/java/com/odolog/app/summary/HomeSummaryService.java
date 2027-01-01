@@ -67,6 +67,21 @@ public class HomeSummaryService {
         this.renewalRepository = renewalRepository;
     }
 
+    /** 다가오는 정비와 일정 전부. 홈은 앞 5건만 쓰고, 알림 메일은 빠뜨리지 않게 이것을 씀 */
+    public record Upcoming(List<UpcomingService> services, List<UpcomingRenewal> renewals) {
+    }
+
+    /** 홈과 같은 계산·순서, 건수 제한 없음 */
+    public Upcoming findUpcoming(Long ownerId, LocalDate today) {
+        List<Vehicle> vehicles = vehicleRepository.findAllAccessibleBy(ownerId);
+        Map<Long, List<NextService>> nextByVehicle = nextByVehicle(vehicles,
+                maintenanceRecordRepository.findAllAccessibleBy(ownerId),
+                fuelRecordRepository.findAllAccessibleBy(ownerId),
+                serviceIntervalRepository.findAllAccessibleBy(ownerId), today);
+        return new Upcoming(upcoming(vehicles, nextByVehicle, today),
+                renewalLines(renewalRepository.findAllAccessibleBy(ownerId), vehicles, today));
+    }
+
     /** currency: 합계에 넣을 통화(사용자 설정). 다른 통화 기록은 금액 합계에서만 제외 */
     public HomeSummaryResponse summarize(Long ownerId, LocalDate today, String currency) {
         // 쿼리 6번(차량·정비·주유·지출·주기·일정)
@@ -81,13 +96,7 @@ public class HomeSummaryService {
 
         List<ServiceInterval> overrides = serviceIntervalRepository.findAllAccessibleBy(ownerId);
         // 차량마다 한 번 계산해 차량 줄과 다가오는 정비가 같이 씀
-        Map<Long, List<NextService>> nextByVehicle = new LinkedHashMap<>();
-        for (Vehicle vehicle : vehicles) {
-            List<MaintenanceRecord> mine = recordsOf(records, vehicle.getId());
-            DrivingPace pace = DrivingPace.of(readings(mine, fuelsOf(fuels, vehicle.getId())), today).orElse(null);
-            nextByVehicle.put(vehicle.getId(), NextService.of(mine,
-                    intervalsOf(overrides, vehicle.getId()), vehicle.getOdometer(), today, pace));
-        }
+        Map<Long, List<NextService>> nextByVehicle = nextByVehicle(vehicles, records, fuels, overrides, today);
         List<UpcomingService> upcoming = upcoming(vehicles, nextByVehicle, today);
         // 마감 이른 순으로 읽음. 지난 것이 자연히 먼저
         List<Renewal> renewals = renewalRepository.findAllAccessibleBy(ownerId);
@@ -109,8 +118,21 @@ public class HomeSummaryService {
                 recent(records, fuels, expenses, vehicles),
                 upcoming.stream().limit(UPCOMING_LIMIT).toList(),
                 upcoming.size(),
-                renewalLines(renewals, vehicles, today),
+                renewalLines(renewals.stream().limit(UPCOMING_LIMIT).toList(), vehicles, today),
                 renewals.size());
+    }
+
+    private Map<Long, List<NextService>> nextByVehicle(List<Vehicle> vehicles, List<MaintenanceRecord> records,
+                                                       List<FuelRecord> fuels, List<ServiceInterval> overrides,
+                                                       LocalDate today) {
+        Map<Long, List<NextService>> nextByVehicle = new LinkedHashMap<>();
+        for (Vehicle vehicle : vehicles) {
+            List<MaintenanceRecord> mine = recordsOf(records, vehicle.getId());
+            DrivingPace pace = DrivingPace.of(readings(mine, fuelsOf(fuels, vehicle.getId())), today).orElse(null);
+            nextByVehicle.put(vehicle.getId(), NextService.of(mine,
+                    intervalsOf(overrides, vehicle.getId()), vehicle.getOdometer(), today, pace));
+        }
+        return nextByVehicle;
     }
 
     /** 한 번 읽어 차량별로 분배. 차량별 조회 방지 */
@@ -127,14 +149,13 @@ public class HomeSummaryService {
                 .toList();
     }
 
-    /** 일정 앞 5건. 차량 이름은 이미 읽은 목록에서(LAZY 프록시 초기화 회피) */
+    /** 일정 줄. 차량 이름은 이미 읽은 목록에서(LAZY 프록시 초기화 회피) */
     private List<UpcomingRenewal> renewalLines(List<Renewal> renewals, List<Vehicle> vehicles, LocalDate today) {
         Map<Long, Vehicle> byId = new LinkedHashMap<>();
         for (Vehicle vehicle : vehicles) {
             byId.put(vehicle.getId(), vehicle);
         }
         return renewals.stream()
-                .limit(UPCOMING_LIMIT)
                 .map(renewal -> {
                     Vehicle vehicle = byId.get(renewal.getVehicle().getId());
                     return new UpcomingRenewal(vehicle.getPublicId(),

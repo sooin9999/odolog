@@ -5,6 +5,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -71,6 +73,61 @@ class RenewalTest {
         Renewal monthly = renewal(LocalDate.of(2026, 1, 31), 1);
         monthly.complete(LocalDate.of(2026, 3, 1));
         assertThat(monthly.getDueDate()).isEqualTo(LocalDate.of(2026, 3, 31));
+    }
+
+    @Test
+    @DisplayName("짧은 달에서 줄어든 마감은 긴 달에서 원래 날로 돌아온다")
+    void completeRestoresIntendedDay() {
+        Renewal monthly = renewal(LocalDate.of(2027, 1, 31), 1);
+        List<LocalDate> dues = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            monthly.complete(monthly.getDueDate());
+            dues.add(monthly.getDueDate());
+        }
+        assertThat(dues).containsExactly(LocalDate.of(2027, 2, 28), LocalDate.of(2027, 3, 31),
+                LocalDate.of(2027, 4, 30), LocalDate.of(2027, 5, 31));
+        assertThat(monthly.getIntendedDay()).isNull();
+
+        // 3/29 에 누르면 3/31 이 아직 남음. 줄어든 28일로 견주면 3월을 건너뜀
+        Renewal late = renewal(LocalDate.of(2027, 1, 31), 1);
+        late.complete(LocalDate.of(2027, 1, 31));
+        late.complete(LocalDate.of(2027, 3, 29));
+        assertThat(late.getDueDate()).isEqualTo(LocalDate.of(2027, 3, 31));
+
+        // 윤년의 2월 29일. 해마다
+        Renewal yearly = renewal(LocalDate.of(2028, 2, 29), 12);
+        yearly.complete(LocalDate.of(2028, 2, 29));
+        assertThat(yearly.getDueDate()).isEqualTo(LocalDate.of(2029, 2, 28));
+        yearly.complete(LocalDate.of(2031, 3, 1));
+        assertThat(yearly.getDueDate()).isEqualTo(LocalDate.of(2032, 2, 29));
+    }
+
+    @Test
+    @DisplayName("이름만 고치면 원래 날을 기억하고, 마감일을 새로 적으면 그날이 원래 날이다")
+    void changeKeepsOrResetsIntendedDay() {
+        Renewal monthly = renewal(LocalDate.of(2027, 1, 31), 1);
+        monthly.complete(LocalDate.of(2027, 1, 31));
+
+        monthly.change(RenewalKind.INSURANCE, "이름만", LocalDate.of(2027, 2, 28), 1);
+        assertThat(monthly.getIntendedDay()).isEqualTo(31);
+
+        monthly.change(RenewalKind.INSURANCE, "이름만", LocalDate.of(2027, 2, 20), 1);
+        monthly.complete(LocalDate.of(2027, 2, 20));
+        assertThat(monthly.getDueDate()).isEqualTo(LocalDate.of(2027, 3, 20));
+    }
+
+    @Test
+    @DisplayName("가져온 원래 날은 말일 마감보다 뒤일 때만 받는다")
+    void restoreIntendedDayRejectsNonsense() {
+        Renewal monthEnd = renewal(LocalDate.of(2027, 2, 28), 1);
+        monthEnd.restoreIntendedDay(31);
+        assertThat(monthEnd.getIntendedDay()).isEqualTo(31);
+        monthEnd.restoreIntendedDay(28);
+        assertThat(monthEnd.getIntendedDay()).isNull();
+
+        Renewal middle = renewal(LocalDate.of(2027, 2, 15), 1);
+        middle.restoreIntendedDay(31);
+        assertThat(middle.getIntendedDay()).isNull();
     }
 
     @Test

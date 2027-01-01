@@ -85,11 +85,13 @@ public record AccountExportResponse(
             String kind,
             String name,
             LocalDate dueDate,
-            Integer repeatMonths
+            Integer repeatMonths,
+            /** 짧은 달이라 앞당겨진 마감의 원래 날. 앞당겨지지 않았으면 null */
+            Integer intendedDay
     ) {
         static RenewalData from(Renewal renewal) {
             return new RenewalData(renewal.getKind().name(), renewal.getName(),
-                    renewal.getDueDate(), renewal.getRepeatMonths());
+                    renewal.getDueDate(), renewal.getRepeatMonths(), renewal.getIntendedDay());
         }
     }
 

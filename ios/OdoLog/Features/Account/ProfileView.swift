@@ -410,7 +410,7 @@ struct WithdrawView: View {
             do throws(APIError) {
                 try await AccountAPI.withdraw(.init(password: password))
                 // 보내지 못한 기록은 보낼 계정이 없어짐
-                if let email = auth.user?.email { Outbox.shared.removeAll(owner: email) }
+                if let user = auth.user { Outbox.shared.removeAll(of: user) }
                 auth.endLocally(notice: .withdrawn)
             } catch {
                 errorMessage = error.displayMessage

@@ -454,7 +454,7 @@ struct VehicleDetailView: View {
     private func sheetView(_ sheet: Sheet, vehicle: VehicleResponse) -> some View {
         let refresh = { Task { await reload() } }
         // 새 기록 폼은 아직 안 보낸 기록의 주행거리까지 기준으로
-        let base = auth.user.map { outbox.lifted(vehicle, owner: $0.email) } ?? vehicle
+        let base = auth.user.map { outbox.lifted(vehicle, for: $0) } ?? vehicle
         switch sheet {
         case .odometer:
             OdometerSheet(vehicle: vehicle) { _ in _ = refresh() }

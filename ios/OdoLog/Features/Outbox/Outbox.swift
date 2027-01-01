@@ -22,8 +22,10 @@ nonisolated struct OutboxEntry: Codable, Identifiable {
 
     /// 서버에 보내는 번호이기도 함. 몇 번을 보내도 한 건
     let id: UUID
-    /// 적은 계정의 이메일. 다른 계정으로는 보내지 않음
+    /// 적은 계정의 이메일. 계정 번호를 모를 때(옛 서버·번호가 없던 때 적은 기록)만 주인을 가름
     let owner: String
+    /// 적은 계정의 번호. 이메일을 바꿔도 같은 계정으로 알아봄. 다른 계정으로는 보내지 않음
+    var accountId: String? = nil
     let vehicleId: String
     let vehicleName: String
     /// 적을 때의 통화. 금액의 뜻이 여기에 묶임
@@ -34,6 +36,11 @@ nonisolated struct OutboxEntry: Codable, Identifiable {
     var errorStatus: Int?
     var errorCode: String?
     var errorField: String?
+
+    func belongs(to user: UserResponse) -> Bool {
+        if let accountId, let mine = user.accountId { return accountId == mine }
+        return owner == user.email
+    }
 
     /// 금액을 적었는지. 통화가 바뀌면 보내지 않는 기준
     var hasMoney: Bool {
@@ -79,14 +86,14 @@ final class Outbox {
         }
     }
 
-    func entries(owner: String, vehicleId: String? = nil) -> [OutboxEntry] {
-        entries.filter { $0.owner == owner && (vehicleId == nil || $0.vehicleId == vehicleId) }
+    func entries(of user: UserResponse, vehicleId: String? = nil) -> [OutboxEntry] {
+        entries.filter { $0.belongs(to: user) && (vehicleId == nil || $0.vehicleId == vehicleId) }
     }
 
     /// id 는 첫 시도에 쓴 번호. 그 요청이 서버에 닿았어도 다시 보낼 때 같은 기록이 됨
     func add(_ payload: OutboxEntry.Payload, id: UUID, vehicle: VehicleResponse, user: UserResponse) {
         entries.append(OutboxEntry(
-            id: id, owner: user.email, vehicleId: vehicle.id, vehicleName: vehicle.displayName,
+            id: id, owner: user.email, accountId: user.accountId, vehicleId: vehicle.id, vehicleName: vehicle.displayName,
             // 기록의 통화는 차 주인의 설정(공유받은 차)
             currency: vehicle.currency ?? user.currency, createdAt: Date(), payload: payload
         ))
@@ -100,8 +107,9 @@ final class Outbox {
             for delay in [5, 20, 60] {
                 try? await Task.sleep(for: .seconds(delay))
                 // 그 사이 로그아웃했거나 다른 계정이면 그만
-                guard OfflineCache.user?.email == user.email,
-                      entries.contains(where: { $0.owner == user.email && $0.state == .waiting }) else { return }
+                guard let current = OfflineCache.user, current.accountId == user.accountId,
+                      current.accountId != nil || current.email == user.email,
+                      entries.contains(where: { $0.belongs(to: user) && $0.state == .waiting }) else { return }
                 await flush(for: user)
             }
         }
@@ -113,8 +121,17 @@ final class Outbox {
     }
 
     /// 탈퇴. 그 계정의 기록은 보낼 곳이 없음
-    func removeAll(owner: String) {
-        entries.removeAll { $0.owner == owner }
+    func removeAll(of user: UserResponse) {
+        entries.removeAll { $0.belongs(to: user) }
+        save()
+    }
+
+    /// 계정 번호가 없던 때 적은 기록에 번호를 붙임. 이메일이 아직 같을 때 해 두어야 바꾼 뒤에도 이어짐
+    private func adopt(for user: UserResponse) {
+        guard let accountId = user.accountId else { return }
+        let missing = entries.indices.filter { entries[$0].accountId == nil && entries[$0].owner == user.email }
+        guard !missing.isEmpty else { return }
+        for index in missing { entries[index].accountId = accountId }
         save()
     }
 
@@ -127,8 +144,8 @@ final class Outbox {
     }
 
     /// 보낼 것이 남은 차의 주행거리를 줄의 값까지 올림. 다음 폼의 판정 기준
-    func lifted(_ vehicle: VehicleResponse, owner: String) -> VehicleResponse {
-        let highest = entries(owner: owner, vehicleId: vehicle.id)
+    func lifted(_ vehicle: VehicleResponse, for user: UserResponse) -> VehicleResponse {
+        let highest = entries(of: user, vehicleId: vehicle.id)
             .filter { $0.state != .rejected }
             .compactMap(\.odometer)
             .max() ?? 0
@@ -137,12 +154,13 @@ final class Outbox {
 
     /// 적은 순서대로 보냄. 연결이 없으면 멈추고, 거절된 것은 표시하고 다음으로
     func flush(for user: UserResponse) async {
+        adopt(for: user)
         guard !sending else { return }
         sending = true
         defer { sending = false }
 
         var delivered = false
-        let ids = entries.filter { $0.owner == user.email && $0.state == .waiting }.map(\.id)
+        let ids = entries.filter { $0.belongs(to: user) && $0.state == .waiting }.map(\.id)
         sendLoop: for id in ids {
             guard let entry = entries.first(where: { $0.id == id }), entry.state == .waiting else { continue }
             // 서버는 차 주인의 지금 통화로 받음. 그사이 바꿨으면 금액이 다른 돈이 됨

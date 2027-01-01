@@ -300,7 +300,9 @@ class SocialLoginFlowTest {
 
         MockHttpServletResponse done = signUp(session(first), "{\"nickname\":\"새차주\"}");
         assertThat(done.getStatus()).isEqualTo(201);
-        assertThat(me(done)).contains("new@example.com").contains("\"passwordSet\":false");
+        assertThat(me(done)).contains("new@example.com").contains("\"passwordSet\":false")
+                // 앱이 기기에 남은 기록의 주인을 알아보는 번호
+                .containsPattern("\"accountId\":\"[0-9A-Za-z]{12}\"");
     }
 
     @Test

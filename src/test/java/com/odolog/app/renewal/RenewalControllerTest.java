@@ -60,7 +60,7 @@ class RenewalControllerTest {
     @Test
     @DisplayName("등록은 201, 종류·마감일이 없으면 400")
     void register() throws Exception {
-        when(renewalService.register(eq(1L), eq("V10"), any(RenewalRequest.class))).thenReturn(new RenewalResponse(
+        when(renewalService.register(eq(1L), eq("V10"), any(RenewalRequest.class), any())).thenReturn(new RenewalResponse(
                 "R1", RenewalKind.TAX, null, LocalDate.of(2027, 6, 30), 12, false, false, 272));
 
         mockMvc.perform(post("/api/vehicles/V10/renewals").session(loginSessionOf(1L))
@@ -72,6 +72,23 @@ class RenewalControllerTest {
         mockMvc.perform(post("/api/vehicles/V10/renewals").session(loginSessionOf(1L))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"kind\":\"TAX\",\"repeatMonths\":0}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("새 일정의 번호를 소문자로 맞춰 넘기고, 모양이 틀리면 400")
+    void idempotencyKey() throws Exception {
+        String body = "{\"kind\":\"TAX\",\"dueDate\":\"2027-06-30\",\"repeatMonths\":12}";
+
+        mockMvc.perform(post("/api/vehicles/V10/renewals").session(loginSessionOf(1L))
+                        .header("Idempotency-Key", "0F8FAD5B-D9CB-469F-A165-70867728950E")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+        verify(renewalService).register(eq(1L), eq("V10"), any(), eq("0f8fad5b-d9cb-469f-a165-70867728950e"));
+
+        mockMvc.perform(post("/api/vehicles/V10/renewals").session(loginSessionOf(1L))
+                        .header("Idempotency-Key", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());
     }
 

@@ -6,7 +6,6 @@ import static org.mockito.Mockito.lenient;
 import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.renewal.domain.RenewalKind;
 import com.odolog.app.summary.HomeSummaryService;
-import com.odolog.app.summary.dto.response.HomeSummaryResponse;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingRenewal;
 import com.odolog.app.summary.dto.response.HomeSummaryResponse.UpcomingService;
 import com.odolog.app.user.UserRepository;
@@ -69,7 +68,7 @@ class ReminderServiceTest {
     @DisplayName("월요일 9시 이후면 그날을 차지하고 지남·곧인 정비와 일정만 보낸다")
     void sendsOnlyDueItems() {
         when(userRepository.claimReminder(1L, MONDAY)).thenReturn(1);
-        when(homeSummaryService.summarize(1L, MONDAY, "KRW")).thenReturn(summary(
+        when(homeSummaryService.findUpcoming(1L, MONDAY)).thenReturn(upcoming(
                 List.of(service(ServiceType.ENGINE_OIL, true, false), service(ServiceType.TIRE, false, true),
                         service(ServiceType.BATTERY, false, false)),
                 List.of(renewal(true), renewal(false))));
@@ -108,15 +107,15 @@ class ReminderServiceTest {
         when(userRepository.claimReminder(1L, MONDAY)).thenReturn(0);
 
         assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isZero();
-        verify(homeSummaryService, never()).summarize(any(), any(), any());
+        verify(homeSummaryService, never()).findUpcoming(any(), any());
     }
 
     @Test
     @DisplayName("챙길 것이 없으면 메일을 보내지 않는다")
     void staysQuietWhenNothingDue() {
         when(userRepository.claimReminder(1L, MONDAY)).thenReturn(1);
-        when(homeSummaryService.summarize(1L, MONDAY, "KRW"))
-                .thenReturn(summary(List.of(service(ServiceType.BATTERY, false, false)), List.of(renewal(false))));
+        when(homeSummaryService.findUpcoming(1L, MONDAY))
+                .thenReturn(upcoming(List.of(service(ServiceType.BATTERY, false, false)), List.of(renewal(false))));
 
         assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isZero();
         verify(mailer, never()).send(any(), anyList(), anyList());
@@ -132,9 +131,8 @@ class ReminderServiceTest {
                 LocalDate.of(2027, 1, 5), 12, false, dueSoon, dueSoon ? 15 : 200);
     }
 
-    private static HomeSummaryResponse summary(List<UpcomingService> upcoming, List<UpcomingRenewal> renewals) {
-        return new HomeSummaryResponse(1, 0, 0, "KRW", 0, 0, 0, 0, 0, List.of(), List.of(), List.of(), List.of(),
-                List.of(), upcoming, upcoming.size(), renewals, renewals.size());
+    private static HomeSummaryService.Upcoming upcoming(List<UpcomingService> services, List<UpcomingRenewal> renewals) {
+        return new HomeSummaryService.Upcoming(services, renewals);
     }
 
     @Test
@@ -146,9 +144,9 @@ class ReminderServiceTest {
         when(userRepository.findReminderRecipientIds()).thenReturn(List.of(1L, 2L));
         when(userRepository.findById(2L)).thenReturn(Optional.of(other));
         when(userRepository.claimReminder(any(), eq(MONDAY))).thenReturn(1);
-        when(homeSummaryService.summarize(1L, MONDAY, "KRW")).thenThrow(new IllegalStateException("집계 실패"));
-        when(homeSummaryService.summarize(2L, MONDAY, "KRW"))
-                .thenReturn(summary(List.of(service(ServiceType.ENGINE_OIL, true, false)), List.of()));
+        when(homeSummaryService.findUpcoming(1L, MONDAY)).thenThrow(new IllegalStateException("집계 실패"));
+        when(homeSummaryService.findUpcoming(2L, MONDAY))
+                .thenReturn(upcoming(List.of(service(ServiceType.ENGINE_OIL, true, false)), List.of()));
 
         assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isEqualTo(1);
         verify(mailer).send(eq(other), anyList(), anyList());
@@ -158,8 +156,8 @@ class ReminderServiceTest {
     @DisplayName("메일 발송이 실패해도 다음 사람으로 넘어간다")
     void mailFailureIsIsolated() {
         when(userRepository.claimReminder(1L, MONDAY)).thenReturn(1);
-        when(homeSummaryService.summarize(1L, MONDAY, "KRW"))
-                .thenReturn(summary(List.of(), List.of(renewal(true))));
+        when(homeSummaryService.findUpcoming(1L, MONDAY))
+                .thenReturn(upcoming(List.of(), List.of(renewal(true))));
         doThrow(new IllegalStateException("SMTP")).when(mailer).send(any(), anyList(), anyList());
 
         assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isZero();
@@ -212,7 +210,7 @@ class ReminderServiceTest {
         UpcomingRenewal soon = renewal(true);
         UpcomingRenewal later = renewal(false);
         when(userRepository.claimReminder(1L, MONDAY)).thenReturn(1);
-        when(homeSummaryService.summarize(1L, MONDAY, "KRW")).thenReturn(summary(
+        when(homeSummaryService.findUpcoming(1L, MONDAY)).thenReturn(upcoming(
                 List.of(service(ServiceType.BATTERY, false, false)), List.of(overdue, soon, later)));
 
         assertThat(reminderService.sendDue(MONDAY_0930_SEOUL)).isEqualTo(1);

@@ -45,6 +45,8 @@ export interface UserResponse {
   companionColor?: string
   /** false 면 카카오로만 가입해 비밀번호가 없음. 옛 백엔드는 안 보냄(있는 것으로) */
   passwordSet?: boolean
+  /** 이메일이 바뀌어도 그대로인 계정 번호. iOS 앱만 씀 */
+  accountId?: string
 }
 
 /** 재설정 링크 요청. 가입 여부와 무관하게 같은 응답 */

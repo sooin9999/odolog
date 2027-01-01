@@ -184,6 +184,28 @@ class FlywayMigrationTest {
         }
     }
 
+    @Test
+    @DisplayName("V29: 있던 계정마다 서로 다른 번호가 채워진다")
+    void fillsUserPublicIds() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        Flyway clean = Flyway.configure().dataSource(dataSource).cleanDisabled(false).load();
+        clean.clean();
+        try {
+            Flyway.configure().dataSource(dataSource).target("28").load().migrate();
+            for (int i = 0; i < 50; i++) {
+                jdbc.update("insert into users (email, password, nickname, created_at, updated_at)"
+                        + " values (?, 'h', 'n', now(), now())", i + "@b.c");
+            }
+            clean.migrate();
+
+            assertThat(jdbc.queryForList("select public_id from users", String.class))
+                    .doesNotHaveDuplicates().allMatch(id -> id.length() == 12);
+        } finally {
+            clean.clean();
+            clean.migrate();
+        }
+    }
+
     private static int migrationFileCount() {
         try {
             return new PathMatchingResourcePatternResolver().getResources("classpath:db/migration/V*__*.sql").length;
@@ -196,7 +218,7 @@ class FlywayMigrationTest {
     @DisplayName("공개 id 는 대소문자를 구분한다 — 대소문자만 바꾼 주소가 같은 차량을 열지 않게")
     void publicIdIsCaseSensitive() {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
-        for (String table : List.of("vehicles", "maintenance_records", "fuel_records")) {
+        for (String table : List.of("users", "vehicles", "maintenance_records", "fuel_records")) {
             String collation = jdbc.queryForObject("select COLLATION_NAME from information_schema.COLUMNS"
                     + " where TABLE_SCHEMA = database() and TABLE_NAME = ? and COLUMN_NAME = 'public_id'",
                     String.class, table);

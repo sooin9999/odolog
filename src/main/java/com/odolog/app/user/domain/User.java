@@ -1,6 +1,7 @@
 package com.odolog.app.user.domain;
 
 import com.odolog.app.common.domain.BaseTimeEntity;
+import com.odolog.app.common.domain.PublicId;
 import com.odolog.app.common.exception.ErrorCode;
 import com.odolog.app.common.exception.type.InvalidRequestException;
 import com.odolog.app.common.validation.CurrencyCode;
@@ -22,6 +23,7 @@ import java.time.ZoneId;
         name = "users",
         uniqueConstraints = {
                 @UniqueConstraint(name = "uk_users_email", columnNames = "email"),
+                @UniqueConstraint(name = "uk_users_public_id", columnNames = "public_id"),
                 @UniqueConstraint(name = "uk_users_reminder_token", columnNames = "reminder_token")
         }
 )
@@ -30,6 +32,11 @@ public class User extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** 이메일이 바뀌어도 그대로인 계정 번호. 본인의 /me 에만. 앱이 기기에 남은 기록의 주인을 알아봄 */
+    @Column(name = "public_id", nullable = false, updatable = false, length = PublicId.LENGTH,
+            columnDefinition = PublicId.COLUMN_DEFINITION)
+    private String publicId;
 
     @Column(nullable = false, length = 100)
     private String email;
@@ -94,6 +101,7 @@ public class User extends BaseTimeEntity {
     }
 
     public User(String email, String password, String nickname) {
+        this.publicId = PublicId.generate();
         this.email = email;
         this.password = password;
         this.nickname = nickname;
@@ -101,6 +109,10 @@ public class User extends BaseTimeEntity {
 
     public Long getId() {
         return id;
+    }
+
+    public String getPublicId() {
+        return publicId;
     }
 
     public String getEmail() {

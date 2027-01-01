@@ -85,8 +85,8 @@ enum RenewalsAPI {
         try await APIClient.shared.get(base(vehicleId))
     }
 
-    static func register(_ vehicleId: String, _ request: RenewalRequest) async throws(APIError) -> RenewalResponse {
-        try await APIClient.shared.post(base(vehicleId), body: request)
+    static func register(_ vehicleId: String, _ request: RenewalRequest, saveKey: String) async throws(APIError) -> RenewalResponse {
+        try await APIClient.shared.post(base(vehicleId), body: request, saveKey: saveKey)
     }
 
     static func update(_ vehicleId: String, _ renewalId: String, _ request: RenewalRequest) async throws(APIError) -> RenewalResponse {

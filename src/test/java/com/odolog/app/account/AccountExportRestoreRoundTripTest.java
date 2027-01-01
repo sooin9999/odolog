@@ -289,6 +289,10 @@ class AccountExportRestoreRoundTripTest {
         serviceIntervalRepository.save(new ServiceInterval(vehicle, ServiceType.TIRE, 30000, null));
         expenseRepository.save(new Expense(vehicle, ExpenseCategory.PARKING, 0, "KRW", LocalDate.of(2026, 3, 1), "무료"));
         renewalRepository.save(new Renewal(vehicle, RenewalKind.INSPECTION, null, LocalDate.of(2028, 2, 29), 24));
+        // 31일이 2월에 앞당겨진 마감. 원래 날이 빠지면 복원한 계정에서 28일로 굳음
+        Renewal shortened = new Renewal(vehicle, RenewalKind.OTHER, "주차비", LocalDate.of(2027, 1, 31), 1);
+        shortened.complete(LocalDate.of(2027, 1, 31));
+        renewalRepository.save(shortened);
 
         String first = exportedVehicles(source);
         User target = userRepository.save(new User("target@odolog.com", "encoded-pw", "대상"));
@@ -298,7 +302,8 @@ class AccountExportRestoreRoundTripTest {
 
         assertThat(exportedVehicles(target)).isEqualTo(first);
         // 비어 있는 채로 같은 것이 아닌지
-        assertThat(first).contains("BLUE", "#1F8A8C", "DIESEL", "PLUG_IN_HYBRID", "블랙박스 점검", "INSPECTION", "PARKING", "TIRE");
+        assertThat(first).contains("BLUE", "#1F8A8C", "DIESEL", "PLUG_IN_HYBRID", "블랙박스 점검", "INSPECTION", "PARKING", "TIRE",
+                "\"intendedDay\":31");
     }
 
     /** 차량과 만든 종류. 넣은 시각은 계정마다 달라 뺌 */
@@ -330,7 +335,7 @@ class AccountExportRestoreRoundTripTest {
                 "fuel_records", Set.of("fueled_at", "odometer", "liters", "total_cost", "currency", "memo",
                         "reset_point", "full_tank", "energy", "kwh", "fuel_type"),
                 "expenses", Set.of("category", "amount", "currency", "expense_date", "memo"),
-                "renewals", Set.of("kind", "name", "due_date", "repeat_months"),
+                "renewals", Set.of("kind", "name", "due_date", "intended_day", "repeat_months"),
                 "service_intervals", Set.of("type", "interval_km", "interval_months"),
                 "custom_service_types", Set.of("name", "interval_km", "interval_months"));
 

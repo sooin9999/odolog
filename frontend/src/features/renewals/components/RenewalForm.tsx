@@ -8,6 +8,7 @@ import { DateInput } from '@/shared/ui/form/date-input'
 import { controlClassName } from '@/shared/ui/form/control'
 import { FormActions } from '@/shared/ui/layout/page'
 import { ErrorText } from '@/shared/ui/state'
+import { useSaveKeys } from '@/shared/lib/hooks/useSaveKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { todayString } from '@/shared/lib/format'
@@ -37,6 +38,7 @@ export function RenewalForm({
   onCancel: () => void
 }) {
   const { t, timeZone } = useI18n()
+  const { keyFor, saved } = useSaveKeys()
 
   const [kind, setKind] = useState<RenewalKind>(renewal?.kind ?? 'INSURANCE')
   const [name, setName] = useState(renewal?.name ?? '')
@@ -67,7 +69,8 @@ export function RenewalForm({
 
     try {
       if (renewal === null) {
-        await registerRenewal(vehicleId, request)
+        await registerRenewal(vehicleId, request, keyFor(request))
+        saved(request)
       } else {
         await updateRenewal(vehicleId, renewal.id, request)
       }

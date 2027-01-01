@@ -14,6 +14,10 @@ import com.odolog.app.maintenance.domain.CustomServiceType;
 import com.odolog.app.maintenance.domain.ServiceType;
 import com.odolog.app.maintenance.dto.request.MaintenanceRecordRegisterRequest;
 import com.odolog.app.maintenance.dto.response.MaintenanceRecordResponse;
+import com.odolog.app.renewal.RenewalRepository;
+import com.odolog.app.renewal.RenewalService;
+import com.odolog.app.renewal.domain.RenewalKind;
+import com.odolog.app.renewal.dto.request.RenewalRequest;
 import com.odolog.app.user.UserRepository;
 import com.odolog.app.user.domain.User;
 import com.odolog.app.vehicle.VehicleRepository;
@@ -63,6 +67,10 @@ class RecordIdempotencyTest {
     @Autowired
     private ExpenseRepository expenseRepository;
     @Autowired
+    private RenewalService renewalService;
+    @Autowired
+    private RenewalRepository renewalRepository;
+    @Autowired
     private CustomServiceTypeRepository customServiceTypeRepository;
     @Autowired
     private VehicleRepository vehicleRepository;
@@ -82,6 +90,7 @@ class RecordIdempotencyTest {
 
     @AfterEach
     void tearDown() {
+        renewalRepository.deleteAll();
         expenseRepository.deleteAll();
         fuelRecordRepository.deleteAll();
         maintenanceRecordRepository.deleteAll();
@@ -98,6 +107,11 @@ class RecordIdempotencyTest {
     private String expense(String key) {
         return expenseService.register(user.getId(), car.getPublicId(),
                 new ExpenseRegisterRequest(ExpenseCategory.TOLL, 3000, DAY, null), key).getPublicId();
+    }
+
+    private String renewal(String key) {
+        return renewalService.register(user.getId(), car.getPublicId(),
+                new RenewalRequest(RenewalKind.INSURANCE, null, DAY, 12), key).id();
     }
 
     private String maintenance(String key) {
@@ -145,10 +159,12 @@ class RecordIdempotencyTest {
         assertThat(together(key -> fuel(car, 1000, key))).hasSize(1);
         assertThat(together(this::maintenance)).hasSize(1);
         assertThat(together(this::expense)).hasSize(1);
+        assertThat(together(this::renewal)).hasSize(1);
 
         assertThat(fuelRecordRepository.count()).isEqualTo(1);
         assertThat(maintenanceRecordRepository.count()).isEqualTo(1);
         assertThat(expenseRepository.count()).isEqualTo(1);
+        assertThat(renewalRepository.count()).isEqualTo(1);
     }
 
     private interface Save {

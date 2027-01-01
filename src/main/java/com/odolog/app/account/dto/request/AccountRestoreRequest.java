@@ -177,8 +177,15 @@ public record AccountRestoreRequest(
             @Pattern(regexp = InputLimits.SINGLE_LINE_TEXT, message = "줄바꿈·제어 문자는 쓸 수 없습니다")
             String name,
             @NotNull LocalDate dueDate,
-            @Positive @Max(InputLimits.MAX_INTERVAL_MONTHS) Integer repeatMonths
+            @Positive @Max(InputLimits.MAX_INTERVAL_MONTHS) Integer repeatMonths,
+            /** 옛 파일에는 없음 */
+            @Positive @Max(31) Integer intendedDay
     ) {
+
+        /** 원래 날 칸이 생기기 전의 생성자 */
+        public RenewalData(RenewalKind kind, String name, LocalDate dueDate, Integer repeatMonths) {
+            this(kind, name, dueDate, repeatMonths, null);
+        }
     }
 
     public record ExpenseData(

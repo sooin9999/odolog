@@ -93,6 +93,7 @@ struct RenewalFormView: View {
     @State private var filled = false
     @State private var saving = false
     @State private var errorMessage: String?
+    @State private var saveKeys = SaveKeys()
 
     var body: some View {
         NavigationStack {
@@ -184,7 +185,8 @@ struct RenewalFormView: View {
                 if let renewal {
                     _ = try await RenewalsAPI.update(vehicle.id, renewal.id, request)
                 } else {
-                    _ = try await RenewalsAPI.register(vehicle.id, request)
+                    // 답을 못 받아 다시 눌러도 같은 번호
+                    _ = try await RenewalsAPI.register(vehicle.id, request, saveKey: saveKeys.key(for: request))
                 }
                 dismiss()
                 onSaved()

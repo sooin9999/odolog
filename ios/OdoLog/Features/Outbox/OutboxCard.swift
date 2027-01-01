@@ -12,7 +12,7 @@ struct OutboxCard: View {
 
     private var entries: [OutboxEntry] {
         guard let user = auth.user else { return [] }
-        return outbox.entries(owner: user.email, vehicleId: vehicleId)
+        return outbox.entries(of: user, vehicleId: vehicleId)
     }
 
     var body: some View {

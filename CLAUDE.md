@@ -194,7 +194,7 @@
     서비스는 공개 id 로 `findOwnedVehicle` 을 부른 뒤로는 `vehicle.getId()` 만 쓴다.
     기록은 `findByPublicIdAndVehicleId` — 공개 id 를 알아도 다른 차량 경로로는 못 건드린다.
     **정렬에는 공개 id 를 쓰지 않는다**(무작위라 "나중에 넣은 것"을 말하지 못한다) — 동점은 서버 안에서 숫자 id 로 가른다.
-    **사용자 id 는 응답에 아예 싣지 않는다** — URL 에 안 나오고 화면이 쓰는 곳도 없다.
+    **사용자는 본인의 `/me` 에 무작위 `accountId`(`users.public_id`)만 싣는다** — iOS 앱이 기기에 남은 기록의 주인을 이메일이 바뀐 뒤에도 알아보는 용도. 다른 응답·URL 에는 싣지 않고, 요청으로 받지도 않는다(규칙 10).
 10. **로그인한 사용자 식별은 세션에서만 한다.** 요청 바디나 URL의 사용자 ID는 클라이언트가
     조작할 수 있으므로 신뢰하지 않는다 (`SessionConst.LOGIN_USER_ID`, `@LoginUser`).
 11. **예외는 의미에 맞는 상태 코드로 세분화한다**: 400(입력 검증 실패) / 401(미인증) /
@@ -428,10 +428,10 @@
                    유종은 기록마다(안 보내면 null, 충전이면 400), 연비 구간은 유종으로 나누지 않음. 구간·평균·기준점·성립 범위는 에너지마다 따로, 동력이 받는 에너지만 등록(안 보내면 동력의 기본). 요약의 건수·비용·주행은 합계, 충전은 electric 안에
     expense/       기타 지출(보험·세금·주차 등 열 종류, ExpenseCategory). 금액 필수, 통화는 기록마다. 주행거리와 무관
     renewal/       날짜로 돌아오는 일(정기검사·보험 만기·자동차세·기타, RenewalKind). 마감일 + 반복 개월, 했음(complete — 화면이 본 마감일을 받아 다르면 409, 연타가 두 주기를 넘기지 않게)이 원래 날에서
-                   개월 배수로 오늘 뒤까지 넘기고 한 번뿐이면 지운다. 마감일 당일은 지남이 아니다. 정비 판정·차량 목록 수와는 따로
+                   개월 배수로 오늘 뒤까지 넘기고 한 번뿐이면 지운다. 짧은 달이라 앞당겨진 마감은 원래 날을 `intended_day` 에 두었다가 긴 달에서 되돌린다(31 → 2/28 → 3/31). 마감일 당일은 지남이 아니다. 정비 판정·차량 목록 수와는 따로
     share/         차량 공유 — 초대(주소로 링크, 가입 여부와 무관하게 204, 7일)·수락(로그인 필요, 차량 행 → 초대 행 순으로 잠금)·내보내기·그만두기. 차 한 대 10명.
                    멤버·초대 FK 는 ON DELETE CASCADE 라 차량 삭제·탈퇴가 공유를 모른다. 링크 실패는 404 SHARE_LINK_INVALID(로그인한 채로 열어 401 이면 세션 만료로 읽힘)
-    reminder/      주 1회 정비 알림 메일. 매시 5분 예약 작업이 사용자 시간대의 월요일 9시 이후 첫 확인에서 홈 요약(summarize)의 지남·곧만 골라 보낸다.
+    reminder/      주 1회 정비 알림 메일. 매시 5분 예약 작업이 사용자 시간대의 월요일 9시 이후 첫 확인에서 홈 요약과 같은 계산(`findUpcoming`)의 지남·곧을 모두 보낸다(홈의 5건 제한은 `summarize` 에만).
                    보내기 전 reminder_sent_on 을 UPDATE 로 차지(1 이면 이 실행이 보냄 — 두 번·두 서버 방지). MAIL_USERNAME 이 없으면 예약 작업째 안 뜬다.
                    수신 거부는 로그인 무관(POST /api/reminders/unsubscribe, 없는 토큰도 204). 토큰은 알림 끄기만 하므로 해시하지 않고 껐다 켜도 같다
     photo/         영수증 사진(RecordPhoto, 기록당 3장·계정당 500장·한 장 2MB·JPEG 만. 올릴 때 사용자 행 → 차량 행 순으로 잠금). 정비·주유·지출 기록 셋을 리포지토리로 찾아 소유를 확인해서
@@ -470,7 +470,7 @@
 - **시도 제한(`LoginAttemptLimiter`)은 인메모리**다. 재시작하면 잊고, 맵이 10만 개를 넘으면 잠기지 않은 키 중 가장 오래 쉰 것부터 버린다.
   한도는 `odolog.rate-limit.max-attempts`(E2E 만 1000 으로 늘린다). 운영 한도로 잠금을 보려면
   `./gradlew bootTestRun --args='--odolog.rate-limit.max-attempts=10'` — 같은 키를 넘기면 `TestOdoLogApplication` 이 기본값을 뺀다
-- **새 기록의 번호**(`common/domain/IdempotencyKey`, 헤더 `Idempotency-Key`, 정비·주유·지출의 등록 셋): 답을 못 받아 다시 보낸 요청이 두 건이 되지 않게. 같은 차에 같은 번호가 있으면 저장하지 않고 처음 기록을 201 로 돌려준다(그 사이 고친 값 그대로).
+- **새 기록의 번호**(`common/domain/IdempotencyKey`, 헤더 `Idempotency-Key`, 정비·주유·지출·일정의 등록 넷): 답을 못 받아 다시 보낸 요청이 두 건이 되지 않게. 같은 차에 같은 번호가 있으면 저장하지 않고 처음 기록을 201 로 돌려준다(그 사이 고친 값 그대로).
   차량 행을 잠근 **뒤에** 찾아야 겹쳐 온 요청이 앞선 저장을 본다. 안 보내면 확인하지 않는다. 응답·내보내기에 싣지 않는다. 새 기록을 만드는 API 를 더하면 여기도.
   웹은 `useSaveKeys`, iOS 는 `SaveKeys`·`OutboxEntry.id` — **내용이 같을 때만 같은 번호**(고친 뒤에도 같은 번호면 고친 내용이 버려진다)
 - **세션은 DB**(Spring Session JDBC, 표는 V3). 쿠키 이름 `JSESSIONID`, 14일 — `timeout` 과 `cookie.max-age` 를 **같이** 늘려야 한다
@@ -516,7 +516,7 @@
                                              APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color) · V25 내 차 사진(vehicle_photos, vehicles.photo_id) · V26 번호판 비교용 값(vehicles.plate_key) · V27 직접 적은 주행거리(vehicles.stated_odometer). 다음은 V28
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color) · V25 내 차 사진(vehicle_photos, vehicles.photo_id) · V26 번호판 비교용 값(vehicles.plate_key) · V27 직접 적은 주행거리(vehicles.stated_odometer) · V28 일정의 원래 날과 새 일정의 번호(renewals.intended_day·client_key) · V29 계정 번호(users.public_id). 다음은 V30
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -524,7 +524,7 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1130개):
+테스트 종류 (`./gradlew test`, 1136개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
 - **`@SpringBootTest` 스물하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
@@ -664,7 +664,7 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 936개(파일 112개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 937개(파일 112개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
@@ -731,7 +731,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   등록 폼에서는 안내만(붙일 기록 id 가 아직 없다). 목록 행의 카메라 표시는 차량의 사진 목록 한 번으로 센다(`PhotosAPI.counts`)
 - **오프라인 저장**(`Features/Outbox`): 연결 없이 적은 **새** 주유·정비·지출만 기기의 줄(`outbox.json`)에 두고 연결되면 적은 순서대로 보낸다. 고치기·지우기·빠른 정비는 넣지 않는다.
   답을 못 받은 저장(`.network`)도 넣는다 — 첫 시도의 번호를 그대로 써서 서버에 닿았어도 한 건이다. 연결은 있는데 답만 끊기면 신호가 없으므로 5초·20초·60초 뒤에 다시 보낸다.
-  `확인 필요`(`.uncertain`)는 번호가 없던 때의 옛 기록에만 남아 있다. 기록은 계정 이메일을 달고 있어 다른 계정으로는 안 보내고, 세션이 끊겨도 남는다(탈퇴만 지움). 적을 때 통화와 지금 통화가 다르면 금액 있는 기록은 안 보낸다.
+  `확인 필요`(`.uncertain`)는 번호가 없던 때의 옛 기록에만 남아 있다. 기록은 계정 번호(`accountId`, 없던 때 적은 것은 이메일)를 달고 있어 이메일을 바꿔도 이어지고 다른 계정으로는 안 보내고, 세션이 끊겨도 남는다(탈퇴만 지움). 적을 때 통화와 지금 통화가 다르면 금액 있는 기록은 안 보낸다.
   연결 없이 켜면 마지막 계정(`OfflineCache`)으로 들어가고(`AuthStore.provisional`) 연결되면 `/me` 로 확인한다. 차량 상세는 마지막 차량 값으로 새 기록 버튼만. 이 캐시는 로그아웃·세션 끊김에 지운다
 - **정비 예정일 알림은 로컬 알림**(`ServiceReminders`). 다음 정비 날짜(주행거리 기준은 서버의 예상 날짜가 있을 때만 — 문구에 "예상")와 일정 마감일을 일주일 전·당일 오전 9시(사용자 시간대)에 예약.
   다시 예약은 로그인·설정 변경·앱 열기·백그라운드 진입, 조회가 하나라도 실패하면 이전 예약 유지. 로그아웃은 `AuthStore.endLocally` 가 지운다. 켜기는 기기 설정(`odolog-service-reminders`)
@@ -755,7 +755,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - 기록의 삭제는 수정 폼 맨 아래 `DeleteSection`. 밀기의 삭제 버튼에는 `.tint(Odo.destructiveFill)` 을 꼭 준다 — 안 주면 앱 tint 를 물려받아 다크 모드에서 흰 버튼에 흰 글자가 된다
 - 숫자 칸(`NumberField`)은 누르면 적힌 값을 통째로 고른다. 차를 더하거나 빼는 화면은 `WidgetSync.refresh` 를 불러야 탭 바 위 버튼·위젯·아이콘 메뉴의 차 목록이 바로 바뀐다
 - 모으는 정보나 `UserDefaults` 같은 사유 필요 API 가 늘면 `PrivacyInfo.xcprivacy`(앱·위젯)와 `docs/APPSTORE.md` 를 같이 고친다
-- 빌드 확인: `xcodebuild -project ios/OdoLog.xcodeproj -scheme OdoLog -destination 'platform=iOS Simulator,name=iPhone 17' build`
+- 빌드 확인(`-configuration Debug` 를 빼면 운영 서버에 붙는 Release 로 만들어진다): `xcodebuild -project ios/OdoLog.xcodeproj -scheme OdoLog -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17' build`
 
 ### 의존 방향
 
