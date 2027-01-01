@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { errorGuard, registerVehicle, signUp, uniqueEmail } from './helpers.ts'
 
+// 움직임까지 보는 시험이라 연출을 켬(기본은 끔, playwright.config)
+test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
 const guard = errorGuard()
 
 test.beforeEach(({ page }) => {

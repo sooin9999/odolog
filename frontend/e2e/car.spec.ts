@@ -34,8 +34,7 @@ test('모델명을 적으면 그 종류의 차가 그려지고, 돌아가고, �
   await registerVehicle(page, '88하8888', 1000)
   const van = page.getByRole('img', { name: /^승합차/ })
   await expect(van.locator('canvas')).toBeVisible()
-  // 한 번에 돌게. GPU 없는 CI 는 부드럽게 도는 34장을 그리느라 캡처가 제한 시간을 넘김
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // 연출이 꺼져 있어 한 번에 돎(playwright.config). 켜면 GPU 없는 CI 는 34장을 그리느라 캡처가 제한 시간을 넘김
   const before = await van.screenshot()
   await van.focus()
   await page.keyboard.press('ArrowRight')

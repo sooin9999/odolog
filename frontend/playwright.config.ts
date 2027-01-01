@@ -15,6 +15,9 @@ export default defineConfig({
     locale: 'ko-KR',
     timezoneId: 'Asia/Seoul',
     trace: 'retain-on-failure',
+    // 연출 없이. 펼쳐지는 폼의 버튼을 느린 CI 가 누르면, 누름과 뗌 사이에 버튼이 밀려 클릭이 사라짐
+    // 움직임을 보는 시험(wheel·keyboard·theme)만 파일에서 다시 켬
+    contextOptions: { reducedMotion: 'reduce' },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [

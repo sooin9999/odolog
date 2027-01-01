@@ -4,6 +4,8 @@ import { errorGuard, signUp, uniqueEmail } from './helpers.ts'
 
 // 폰 폭. 헤더의 세 칸 토글은 sm 미만에서 숨기고, 반대 모드로 바꾸는 버튼 하나를 헤더에 둠
 test.use({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true })
+// 움직임까지 보는 시험이라 연출을 켬(기본은 끔, playwright.config)
+test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
 const guard = errorGuard()
 

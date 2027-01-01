@@ -5,6 +5,8 @@ import { errorGuard, registerVehicle, signUp, uniqueEmail } from './helpers.ts'
 // 폰에서 키보드가 올라오면 입력하는 칸이 헤더와 키보드 사이 가운데로
 // 브라우저 시험에는 화면 키보드가 없어 visualViewport 를 흉내 냄. 진짜 폰은 docs/QA.md 13-37
 test.use({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true })
+// 움직임까지 보는 시험이라 연출을 켬(기본은 끔, playwright.config)
+test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
 const KEYBOARD = 330
 const guard = errorGuard()
