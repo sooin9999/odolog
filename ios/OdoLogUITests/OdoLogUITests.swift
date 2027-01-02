@@ -68,6 +68,12 @@ final class OdoLogUITests: XCTestCase {
         field.typeText(value)
     }
 
+    /// 앱이 아니라 시스템이 띄운 창의 버튼. 앱은 한국어로 켜도 이 창은 시뮬레이터의 언어를 따름
+    private func systemButton(_ korean: String, _ english: String) -> XCUIElement {
+        XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons
+            .matching(NSPredicate(format: "label IN %@", [korean, english])).firstMatch
+    }
+
     private func launchLoggedIn() {
         app.launchEnvironment["ODOLOG_DEBUG_EMAIL"] = email
         app.launchEnvironment["ODOLOG_DEBUG_PASSWORD"] = password
@@ -101,7 +107,7 @@ final class OdoLogUITests: XCTestCase {
         fill(secret, password)
         app.buttons["로그인"].firstMatch.tap()
         // 키체인 저장을 묻는 시스템 창
-        let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["나중에"]
+        let later = systemButton("나중에", "Not Now")
         if later.waitForExistence(timeout: 3) { later.tap() }
         wait(app.tabBars.buttons["홈"], "맞으면 홈으로", timeout: 15)
     }
@@ -122,9 +128,9 @@ final class OdoLogUITests: XCTestCase {
         let palette = app.descendants(matching: .any)["color-palette"].firstMatch
         for _ in 0..<4 where !palette.isHittable { app.swipeUp(velocity: .slow) }
         tap(palette, "색상판")
-        tap(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '빨간색 5'")).firstMatch, "격자의 빨강")
+        tap(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] '빨간색 5' OR label BEGINSWITH[c] 'red 5'")).firstMatch, "격자의 빨강")
         shot("color-palette")
-        app.buttons["닫기"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label ==[c] '닫기' OR label ==[c] 'close'")).firstMatch.tap()
         wait(text("직접 고른 색 #"), "고른 색의 값이 보여야 함")
         tap(app.buttons["파랑"].firstMatch, "이름 색으로")
         XCTAssertTrue(text("직접 고른 색 #").waitForNonExistence(timeout: 5), "이름 색으로 바뀌어야 함")
@@ -345,7 +351,9 @@ final class OdoLogUITests: XCTestCase {
     func test5_연간_리포트를_본다() {
         launchLoggedIn()
         openVehicle()
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '리포트 보기'")).firstMatch, "리포트 보기")
+        let report = app.buttons.matching(NSPredicate(format: "label CONTAINS '리포트 보기'")).firstMatch
+        raise(report)
+        tap(report, "리포트 보기")
         wait(text("년 차량 리포트"), "리포트 화면")
         wait(text("엔진오일"), "그 해의 정비")
         sleep(1)
@@ -673,7 +681,7 @@ final class OdoLogUITests: XCTestCase {
         secret.tap()
         secret.typeText("brand-new-7305")
         app.buttons["로그인"].firstMatch.tap()
-        let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["나중에"]
+        let later = systemButton("나중에", "Not Now")
         if later.waitForExistence(timeout: 3) { later.tap() }
         wait(app.tabBars.buttons["홈"], "새 비밀번호로 들어가야 함", timeout: 15)
     }
@@ -706,7 +714,7 @@ final class OdoLogUITests: XCTestCase {
     func test8_카카오_창을_취소해도_다시_열린다() {
         app.launch()
         if app.tabBars.buttons["내 정보"].waitForExistence(timeout: 5) { logOut() }
-        let cancel = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["취소"]
+        let cancel = systemButton("취소", "Cancel")
         for (screen, title) in [("로그인", "카카오 로그인"), ("회원가입", "카카오로 시작하기")] {
             if screen == "회원가입" { tap(app.buttons["계정이 없으신가요? 회원가입"].firstMatch, "회원가입") }
             for attempt in 1...3 {
@@ -793,7 +801,7 @@ final class OdoLogUITests: XCTestCase {
 
     /// "로그인하려고 합니다" 를 묻는 시스템 창. 대역이라 그쪽 화면 없이 바로 돌아옴
     private func allowLoginWindow() {
-        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["계속"]
+        let allow = systemButton("계속", "Continue")
         if allow.waitForExistence(timeout: 8) { allow.tap() }
     }
 
