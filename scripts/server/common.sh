@@ -15,8 +15,10 @@ SSH_OPTS="-i $SSH_KEY -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAl
 find_server() {
   SERVER="${ODOLOG_SERVER:-}"
   if [ -z "$SERVER" ]; then
-    local ip
-    ip=$(tailscale ip -4 odolog 2>/dev/null | head -1) || true
+    local ip cli=tailscale
+    # 앱만 깔면 터미널 명령이 없음. 앱 안의 것을 씀
+    command -v tailscale >/dev/null || cli=/Applications/Tailscale.app/Contents/MacOS/Tailscale
+    ip=$("$cli" ip -4 odolog 2>/dev/null | head -1) || true
     [ -n "$ip" ] || die "서버 주소를 찾지 못했습니다. 맥의 Tailscale 이 켜져 있는지 보세요."
     SERVER="ubuntu@$ip"
   fi
