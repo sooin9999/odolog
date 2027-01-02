@@ -31,7 +31,7 @@ struct VehiclePicture: View {
             if let errorMessage {
                 ErrorBox(message: errorMessage)
             }
-            if !vehicle.isShared {
+            if !vehicle.isShared, !vehicle.isArchived {
                 controls
             }
         }

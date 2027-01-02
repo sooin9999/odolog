@@ -17,6 +17,7 @@ struct MaintenanceListView: View {
     @State private var creating = false
     @State private var deleting: MaintenanceRecordResponse?
     @State private var actionError: String?
+    @State private var viewingPhotos: RecordPhotosRoute?
     /// 지금 차량 값. 여기서 적은 기록이 주행거리를 올리면 다음 폼의 기본값·급증 판정이 따라감
     @State private var latest: VehicleResponse?
 
@@ -39,12 +40,18 @@ struct MaintenanceListView: View {
             } else {
                 OdoList {
                     ForEach(records) { record in
-                        Button { editing = record } label: { MaintenanceRow(record: record, photoCount: photoCounts[record.id] ?? 0) }
-                            .buttonStyle(.row)
-                            .swipeActions {
-                                Button("삭제", role: .destructive) { deleting = record }
-                                    .tint(Odo.destructiveFill)
+                        if vehicle.isArchived {
+                            ReadOnlyRecordRow(photoCount: photoCounts[record.id] ?? 0) { viewingPhotos = .init(recordId: record.id) } row: {
+                                MaintenanceRow(record: record, photoCount: photoCounts[record.id] ?? 0, fullMemo: true)
                             }
+                        } else {
+                            Button { editing = record } label: { MaintenanceRow(record: record, photoCount: photoCounts[record.id] ?? 0) }
+                                .buttonStyle(.row)
+                                .swipeActions {
+                                    Button("삭제", role: .destructive) { deleting = record }
+                                        .tint(Odo.destructiveFill)
+                                }
+                        }
                     }
                     if hasNext {
                         Button("더 보기") { Task { await loadMore() } }
@@ -72,8 +79,10 @@ struct MaintenanceListView: View {
                     Label("종류", systemImage: filter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 }
             }
-            ToolbarItem(placement: .primaryAction) {
-                Button("정비 기록", systemImage: "plus") { creating = true }
+            if !vehicle.isArchived {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("정비 기록", systemImage: "plus") { creating = true }
+                }
             }
         }
         .task(id: filter) {
@@ -86,6 +95,7 @@ struct MaintenanceListView: View {
         .sheet(item: $editing, onDismiss: { Task { photoCounts = await PhotosAPI.counts(vehicle.id) } }) { record in
             MaintenanceFormView(vehicle: current, record: record) { Task { await reload() } }
         }
+        .sheet(item: $viewingPhotos) { RecordPhotosSheet(vehicleId: vehicle.id, recordId: $0.recordId) }
         .sheet(isPresented: $creating) {
             MaintenanceFormView(vehicle: current, record: nil) { Task { await reload() } }
         }

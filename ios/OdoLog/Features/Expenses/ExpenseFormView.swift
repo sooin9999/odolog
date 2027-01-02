@@ -139,6 +139,8 @@ struct ExpenseFormView: View {
 struct ExpenseRow: View {
     let record: ExpenseResponse
     var photoCount = 0
+    /// 메모를 끝까지. 수정 폼을 열 수 없는 지난 차량
+    var fullMemo = false
     @Environment(\.formatter) private var f
 
     var body: some View {
@@ -162,7 +164,7 @@ struct ExpenseRow: View {
                 Text(memo)
                     .type(.caption)
                     .foregroundStyle(Odo.foreground)
-                    .lineLimit(2)
+                    .lineLimit(fullMemo ? nil : 2)
             }
         }
         .monospacedDigit()

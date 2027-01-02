@@ -10,6 +10,7 @@ struct RootView: View {
         case resetPassword(String)
         case emailChange(String)
         case shareInvitation(String)
+        case vehicleTransfer(String)
 
         var id: String {
             switch self {
@@ -17,6 +18,7 @@ struct RootView: View {
             case let .resetPassword(token): return "r" + token
             case let .emailChange(token): return "e" + token
             case let .shareInvitation(token): return "v" + token
+            case let .vehicleTransfer(token): return "t" + token
             }
         }
     }
@@ -115,6 +117,7 @@ struct RootView: View {
                 case let .resetPassword(token): ResetPasswordView(token: token)
                 case let .emailChange(token): EmailChangeConfirmView(token: token)
                 case let .shareInvitation(token): AcceptInvitationView(token: token)
+                case let .vehicleTransfer(token): AcceptTransferView(token: token)
                 }
             }
             // 시트는 탭 화면 밖이라 탭에 준 라우터가 닿지 않음. 수락 뒤 그 차를 여는 데 필요
@@ -137,7 +140,7 @@ struct RootView: View {
         }
     }
 
-    /// 웹 링크(https://…/signup/complete?token=)와 odolog://signup/complete?token= 둘 다. 주소 변경은 odolog://email-change/confirm?token=, 공유 초대는 odolog://vehicle-invitations/accept?token=
+    /// 웹 링크(https://…/signup/complete?token=)와 odolog://signup/complete?token= 둘 다. 주소 변경은 odolog://email-change/confirm?token=, 공유 초대는 odolog://vehicle-invitations/accept?token=, 차량 이전은 odolog://vehicle-transfers/accept?token=
     private func open(_ url: URL) {
         let path = url.scheme == "odolog" ? "/" + (url.host() ?? "") + url.path() : url.path()
 
@@ -166,6 +169,7 @@ struct RootView: View {
         case "/reset-password": linkSheet = .resetPassword(token)
         case "/email-change/confirm": linkSheet = .emailChange(token)
         case "/vehicle-invitations/accept": linkSheet = .shareInvitation(token)
+        case "/vehicle-transfers/accept": linkSheet = .vehicleTransfer(token)
         default: break
         }
     }

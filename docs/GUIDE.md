@@ -694,7 +694,7 @@ flowchart TB
 
 ### `transfer` — 차량 이전
 
-웹 화면은 `features/transfers/`, 판 차를 보는 화면은 `/vehicles/archived`. iOS 화면은 아직 없다(2027-01-02).
+웹 화면은 `features/transfers/`, 판 차를 보는 화면은 `/vehicles/archived`. iOS 는 `Features/Transfers/` 와 `PastVehiclesView`.
 
 | | |
 |---|---|
@@ -818,7 +818,7 @@ MariaDB 12.3 (`mariadb-java-client`) · **Flyway** · **Spring Session JDBC** ·
 **프론트엔드** — React 19 / TypeScript 7 / Vite 8 · Tailwind CSS v4 + shadcn/ui · **TanStack Query** · `bot-avatars`(캐릭터, 버전 고정) ·
 vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니라 **oxlint**
 
-**iOS 앱**(`ios/`) — Swift 6 / SwiftUI · Swift Charts · iOS 26 이상 · 외부 라이브러리는 캐릭터(`BotAvatarsKit`, 소스째 저장소에) 하나. 웹의 기능 전부(가입·재설정·홈·차량·시작하기와 빠른 정비·정비·주유/충전·지출·일정·영수증 사진·설정·내보내기/가져오기·탈퇴)에 더해 위젯·정비 알림·앱 아이콘 빠른 동작·탭 바 위 `새 기록 적기`·Siri/단축어·제어 센터 버튼(모두 같은 `odolog://` 링크로 폼을 연다), 연결 없이 적은 새 기록을 기기에 두었다 연결되면 보내는 오프라인 저장, 차량 공유(초대·수락 링크·그만두기). 웹과 같은 `/api` 를 부른다 —
+**iOS 앱**(`ios/`) — Swift 6 / SwiftUI · Swift Charts · iOS 26 이상 · 외부 라이브러리는 캐릭터(`BotAvatarsKit`, 소스째 저장소에) 하나. 웹의 기능 전부(가입·재설정·홈·차량·시작하기와 빠른 정비·정비·주유/충전·지출·일정·영수증 사진·설정·내보내기/가져오기·탈퇴)에 더해 위젯·정비 알림·앱 아이콘 빠른 동작·탭 바 위 `새 기록 적기`·Siri/단축어·제어 센터 버튼(모두 같은 `odolog://` 링크로 폼을 연다), 연결 없이 적은 새 기록을 기기에 두었다 연결되면 보내는 오프라인 저장, 차량 공유(초대·수락 링크·그만두기), 차량 이전과 지난 차량. 웹과 같은 `/api` 를 부른다 —
 로그인 유지도 웹과 같은 세션 쿠키(`JSESSIONID`), 쓰기 요청엔 `XSRF-TOKEN` 쿠키 값을 헤더로 되돌린다
 
 **일부러 안 쓴 것 넷**이 이 저장소의 성격을 말해 준다.

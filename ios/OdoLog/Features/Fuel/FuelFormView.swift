@@ -302,6 +302,8 @@ struct FuelFormView: View {
 struct FuelRow: View {
     let record: FuelRecordResponse
     var photoCount = 0
+    /// 메모를 끝까지. 수정 폼을 열 수 없는 지난 차량
+    var fullMemo = false
     /// 그 에너지의 첫 기록. 연비의 출발점이라 이유가 다름
     var isFirst = false
     @Environment(\.formatter) private var f
@@ -345,7 +347,7 @@ struct FuelRow: View {
                 Text(memo)
                     .type(.caption)
                     .foregroundStyle(Odo.foreground)
-                    .lineLimit(2)
+                    .lineLimit(fullMemo ? nil : 2)
             }
         }
         .monospacedDigit()

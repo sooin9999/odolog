@@ -15,6 +15,7 @@ struct ExpenseListView: View {
     @State private var creating = false
     @State private var deleting: ExpenseResponse?
     @State private var actionError: String?
+    @State private var viewingPhotos: RecordPhotosRoute?
 
     var body: some View {
         Group {
@@ -30,12 +31,18 @@ struct ExpenseListView: View {
             } else {
                 OdoList {
                     ForEach(records) { record in
-                        Button { editing = record } label: { ExpenseRow(record: record, photoCount: photoCounts[record.id] ?? 0) }
-                            .buttonStyle(.row)
-                            .swipeActions {
-                                Button("삭제", role: .destructive) { deleting = record }
-                                    .tint(Odo.destructiveFill)
+                        if vehicle.isArchived {
+                            ReadOnlyRecordRow(photoCount: photoCounts[record.id] ?? 0) { viewingPhotos = .init(recordId: record.id) } row: {
+                                ExpenseRow(record: record, photoCount: photoCounts[record.id] ?? 0, fullMemo: true)
                             }
+                        } else {
+                            Button { editing = record } label: { ExpenseRow(record: record, photoCount: photoCounts[record.id] ?? 0) }
+                                .buttonStyle(.row)
+                                .swipeActions {
+                                    Button("삭제", role: .destructive) { deleting = record }
+                                        .tint(Odo.destructiveFill)
+                                }
+                        }
                     }
                     if hasNext {
                         Button("더 보기") { Task { await loadMore() } }
@@ -48,8 +55,10 @@ struct ExpenseListView: View {
         .background(Odo.background)
         .navigationTitle("기타 지출")
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("지출 기록", systemImage: "plus") { creating = true }
+            if !vehicle.isArchived {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("지출 기록", systemImage: "plus") { creating = true }
+                }
             }
         }
         .task { await reload() }
@@ -58,6 +67,7 @@ struct ExpenseListView: View {
         .sheet(item: $editing, onDismiss: { Task { photoCounts = await PhotosAPI.counts(vehicle.id) } }) { record in
             ExpenseFormView(vehicle: vehicle, record: record) { Task { await reload() } }
         }
+        .sheet(item: $viewingPhotos) { RecordPhotosSheet(vehicleId: vehicle.id, recordId: $0.recordId) }
         .sheet(isPresented: $creating) {
             ExpenseFormView(vehicle: vehicle, record: nil) { Task { await reload() } }
         }

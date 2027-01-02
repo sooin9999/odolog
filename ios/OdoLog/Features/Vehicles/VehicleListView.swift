@@ -10,6 +10,8 @@ struct VehicleListView: View {
     @State private var page = 0
     @State private var hasNext = false
     @State private var loaded = false
+    /// 중고로 넘긴 차의 수. 있을 때만 맨 아래에 링크
+    @State private var pastCount = 0
     @State private var error: APIError?
     @State private var registering = false
 
@@ -20,6 +22,7 @@ struct VehicleListView: View {
                 .navigationDestination(for: VehicleRoute.self) { route in
                     VehicleDetailView(vehicleId: route.id)
                 }
+                .navigationDestination(for: PastVehiclesRoute.self) { _ in PastVehiclesView() }
                 .sheet(isPresented: $registering) {
                     VehicleFormView(mode: .register) { saved in
                         router.vehiclePath.append(VehicleRoute(id: saved.id))
@@ -69,25 +72,21 @@ struct VehicleListView: View {
             } else {
                 // 카드 없이 괘선으로 나눈 행(웹과 같음). 번호판은 번호판끼리, 주행거리는 주행거리끼리 세로로 맞음
                 VStack(spacing: 20) {
-                    // 색을 고른 차가 하나라도 있을 때만 견본 열을 둠
-                    let showsPaint = vehicles.contains { CarPaint.known($0.paint) != nil }
-                    VStack(spacing: 0) {
-                        ForEach(vehicles) { vehicle in
-                            NavigationLink(value: VehicleRoute(id: vehicle.id)) {
-                                VehicleRow(vehicle: vehicle, showsPaint: showsPaint)
-                                    .padding(.vertical, 20)
-                            }
-                            .buttonStyle(.row)
-                            Hairline()
-                        }
-                    }
-                    .padding(.top, -20)
+                    VehicleRows(vehicles: vehicles)
                     if hasNext {
                         Button("더 보기") { Task { await loadMore() } }
                             .buttonStyle(.secondary(.small))
                             .frame(maxWidth: .infinity)
                     }
                 }
+            }
+            if loaded, pastCount > 0 {
+                NavigationLink(value: PastVehiclesRoute()) {
+                    Text("지난 차량 \(f.count(pastCount))대")
+                }
+                .buttonStyle(.ghost(.small))
+                // 버튼 안쪽 여백만큼 당겨 목록의 왼쪽 선에 맞춤
+                .padding(.leading, -14)
             }
         }
     }
@@ -106,6 +105,8 @@ struct VehicleListView: View {
             if case .cancelled = error.api { return }
             self.error = error.api
         }
+        // 못 읽으면 앞의 수 그대로. 목록이 주인공
+        if let past = try? await VehiclesAPI.archived() { pastCount = past.count }
     }
 
     private func loadMore() async {
@@ -115,6 +116,27 @@ struct VehicleListView: View {
         vehicles += next.items.filter { !known.contains($0.id) }
         page += 1
         hasNext = next.hasNext
+    }
+}
+
+/// 카드 없이 괘선으로 나눈 차량 줄. 내 차량과 지난 차량이 같이 씀
+struct VehicleRows: View {
+    let vehicles: [VehicleResponse]
+
+    var body: some View {
+        // 색을 고른 차가 하나라도 있을 때만 견본 열을 둠
+        let showsPaint = vehicles.contains { CarPaint.known($0.paint) != nil }
+        VStack(spacing: 0) {
+            ForEach(vehicles) { vehicle in
+                NavigationLink(value: VehicleRoute(id: vehicle.id)) {
+                    VehicleRow(vehicle: vehicle, showsPaint: showsPaint)
+                        .padding(.vertical, 20)
+                }
+                .buttonStyle(.row)
+                Hairline()
+            }
+        }
+        .padding(.top, -20)
     }
 }
 

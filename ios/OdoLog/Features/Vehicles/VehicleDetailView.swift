@@ -25,12 +25,14 @@ struct VehicleDetailView: View {
     }
 
     enum Sheet: Identifiable {
-        case odometer, editVehicle, newMaintenance, newFuel, newExpense, quickService, newRenewal, share
+        case odometer, editVehicle, newMaintenance, newFuel, newExpense, quickService, newRenewal, share, transfer
         case editMaintenance(MaintenanceRecordResponse)
         case editFuel(FuelRecordResponse)
         case editExpense(ExpenseResponse)
         case editRenewal(RenewalResponse)
         case interval(NextServiceResponse)
+        /// 지난 차량의 영수증 사진. 기록 공개 id
+        case photos(String)
 
         var id: String {
             switch self {
@@ -42,6 +44,8 @@ struct VehicleDetailView: View {
             case .quickService: return "quickService"
             case .newRenewal: return "newRenewal"
             case .share: return "share"
+            case .transfer: return "transfer"
+            case let .photos(recordId): return "p" + recordId
             case let .editRenewal(renewal): return "r" + renewal.id
             case let .editMaintenance(record): return "m" + record.id
             case let .editFuel(record): return "f" + record.id
@@ -105,14 +109,18 @@ struct VehicleDetailView: View {
                 ToolbarItem(placement: .primaryAction) {
                     // 공유받은 차는 기록만. 차량 정보·공유·삭제는 주인만(서버 403)
                     Menu {
-                        if !vehicle.isShared {
-                            Button("차량 정보 수정", systemImage: "pencil") { sheet = .editVehicle }
+                        // 지난 차량은 삭제만(서버 409)
+                        if !vehicle.isArchived {
+                            if !vehicle.isShared {
+                                Button("차량 정보 수정", systemImage: "pencil") { sheet = .editVehicle }
+                            }
+                            Button("주행거리 갱신", systemImage: "gauge.with.dots.needle.67percent") { sheet = .odometer }
+                            if !vehicle.isShared {
+                                Button("함께 쓰기", systemImage: "person.2") { sheet = .share }
+                                Button("차량 이전", systemImage: "arrow.right.arrow.left") { sheet = .transfer }
+                            }
+                            Divider()
                         }
-                        Button("주행거리 갱신", systemImage: "gauge.with.dots.needle.67percent") { sheet = .odometer }
-                        if !vehicle.isShared {
-                            Button("함께 쓰기", systemImage: "person.2") { sheet = .share }
-                        }
-                        Divider()
                         if vehicle.isShared {
                             Button("공유 그만두기", systemImage: "person.crop.circle.badge.minus", role: .destructive) { confirmLeave = true }
                         } else {
@@ -206,20 +214,28 @@ struct VehicleDetailView: View {
             usesColumns: true
         ) {
             VStack(alignment: .leading, spacing: 40) {
+                if vehicle.isArchived {
+                    Text("중고로 넘긴\u{00A0}차입니다.\n기록을 보거나 차를 지울 수만\u{00A0}있습니다.")
+                        .type(.caption)
+                        .foregroundStyle(Odo.muted)
+                }
+
                 VehiclePicture(vehicle: vehicle) { loader.value?.vehicle = $0 }
 
                 // 이 차의 지금과 앞길 한 장(웹과 같은 자리)
-                VehicleRoad(services: detail.nextServices, odometer: vehicle.odometer)
+                if !vehicle.isArchived {
+                    VehicleRoad(services: detail.nextServices, odometer: vehicle.odometer)
+                }
 
                 AdaptiveColumns(spacing: 40) {
-                    OdometerHero(odometer: vehicle.odometer) { sheet = .odometer }
+                    OdometerHero(odometer: vehicle.odometer, update: vehicle.isArchived ? nil : { sheet = .odometer })
 
-                    quickRecord(vehicle)
+                    if !vehicle.isArchived { quickRecord(vehicle) }
 
                     OutboxCard(vehicleId: vehicleId)
 
                     // 타던 차의 첫 단계 안내. 다 끝나거나 닫으면 자리째 사라짐
-                    if GettingStartedCard.isVisible(hidden: gettingStartedHidden, serviceCount: detail.maintenance.totalElements, fuel: detail.fuel) {
+                    if !vehicle.isArchived, GettingStartedCard.isVisible(hidden: gettingStartedHidden, serviceCount: detail.maintenance.totalElements, fuel: detail.fuel) {
                         GettingStartedCard(
                             serviceCount: detail.maintenance.totalElements,
                             fuel: detail.fuel,
@@ -237,32 +253,36 @@ struct VehicleDetailView: View {
                             hint: "적어 둔 기록으로 계산한\u{00A0}값입니다."
                         )
                         // 주기는 차의 설정이라 주인만
-                        NextServiceCard(services: detail.nextServices, editInterval: vehicle.isShared ? nil : { sheet = .interval($0) })
+                        if !vehicle.isArchived {
+                            NextServiceCard(services: detail.nextServices, editInterval: vehicle.isShared ? nil : { sheet = .interval($0) })
+                        }
                         if vehicle.takesFuel {
-                            FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel, plugIn: vehicle.isPlugIn) { Task { await reload() } }
+                            FuelSummaryCard(vehicleId: vehicleId, summary: detail.fuel, plugIn: vehicle.isPlugIn, readOnly: vehicle.isArchived) { Task { await reload() } }
                         }
                         if vehicle.takesCharge, let electric = detail.fuel.electric {
-                            ElectricSummaryCard(vehicleId: vehicleId, summary: detail.fuel, electric: electric, showTotals: vehicle.isElectric) { Task { await reload() } }
+                            ElectricSummaryCard(vehicleId: vehicleId, summary: detail.fuel, electric: electric, showTotals: vehicle.isElectric, readOnly: vehicle.isArchived) { Task { await reload() } }
                         }
                     }
                 } trailing: {
-                    // 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음
-                    VStack(alignment: .leading, spacing: 20) {
-                        GroupHeading(
-                            symbol: "calendar.badge.clock",
-                            title: "일정",
-                            hint: "했음을 누르면 다음 마감으로\u{00A0}넘어갑니다."
-                        )
-                        RenewalCard(
-                            renewals: detail.renewals,
-                            completing: completing,
-                            add: { sheet = .newRenewal },
-                            edit: { sheet = .editRenewal($0) },
-                            complete: { renewal in
-                                if renewal.repeatMonths == nil { pendingOnce = renewal } else { completeRenewal(renewal) }
-                            },
-                            delete: { pendingDelete = .renewal($0) }
-                        )
+                    // 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음. 지난 차량에는 앞날이 없음
+                    if !vehicle.isArchived {
+                        VStack(alignment: .leading, spacing: 20) {
+                            GroupHeading(
+                                symbol: "calendar.badge.clock",
+                                title: "일정",
+                                hint: "했음을 누르면 다음 마감으로\u{00A0}넘어갑니다."
+                            )
+                            RenewalCard(
+                                renewals: detail.renewals,
+                                completing: completing,
+                                add: { sheet = .newRenewal },
+                                edit: { sheet = .editRenewal($0) },
+                                complete: { renewal in
+                                    if renewal.repeatMonths == nil { pendingOnce = renewal } else { completeRenewal(renewal) }
+                                },
+                                delete: { pendingDelete = .renewal($0) }
+                            )
+                        }
                     }
 
                     VStack(alignment: .leading, spacing: 20) {
@@ -313,7 +333,7 @@ struct VehicleDetailView: View {
         ) {
             VStack(alignment: .leading, spacing: 40) {
                 OdometerHero(odometer: vehicle.odometer, update: nil)
-                quickRecord(vehicle)
+                if !vehicle.isArchived { quickRecord(vehicle) }
                 OutboxCard(vehicleId: vehicleId)
                 Card {
                     EmptyState(
@@ -359,8 +379,10 @@ struct VehicleDetailView: View {
     private func maintenanceCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
         Card {
             CardHeader(title: "정비 이력") {
-                Button("정비 추가") { sheet = .newMaintenance }
-                    .buttonStyle(.secondary(.small))
+                if !vehicle.isArchived {
+                    Button("정비 추가") { sheet = .newMaintenance }
+                        .buttonStyle(.secondary(.small))
+                }
             }
             if detail.maintenance.items.isEmpty {
                 Text("아직 등록된 정비 이력이\u{00A0}없습니다.")
@@ -368,12 +390,18 @@ struct VehicleDetailView: View {
                     .foregroundStyle(Odo.muted)
             } else {
                 RowList(data: detail.maintenance.items) { record in
-                    Button { sheet = .editMaintenance(record) } label: { MaintenanceRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0) }
-                        .buttonStyle(.row)
-                        .contextMenu {
-                            Button("수정", systemImage: "pencil") { sheet = .editMaintenance(record) }
-                            Button("삭제", systemImage: "trash", role: .destructive) { pendingDelete = .maintenance(record) }
+                    if vehicle.isArchived {
+                        ReadOnlyRecordRow(photoCount: detail.photoCounts[record.id] ?? 0) { sheet = .photos(record.id) } row: {
+                            MaintenanceRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0, fullMemo: true)
                         }
+                    } else {
+                        Button { sheet = .editMaintenance(record) } label: { MaintenanceRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0) }
+                            .buttonStyle(.row)
+                            .contextMenu {
+                                Button("수정", systemImage: "pencil") { sheet = .editMaintenance(record) }
+                                Button("삭제", systemImage: "trash", role: .destructive) { pendingDelete = .maintenance(record) }
+                            }
+                    }
                 }
                 NavigationLink {
                     MaintenanceListView(vehicle: vehicle)
@@ -388,8 +416,10 @@ struct VehicleDetailView: View {
     private func fuelCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
         Card {
             CardHeader(title: vehicle.isElectric ? "충전 기록" : vehicle.isPlugIn ? "주유·충전 기록" : "주유 기록") {
-                Button(vehicle.isElectric ? "충전 추가" : vehicle.isPlugIn ? "주유·충전 추가" : "주유 추가") { sheet = .newFuel }
-                    .buttonStyle(.secondary(.small))
+                if !vehicle.isArchived {
+                    Button(vehicle.isElectric ? "충전 추가" : vehicle.isPlugIn ? "주유·충전 추가" : "주유 추가") { sheet = .newFuel }
+                        .buttonStyle(.secondary(.small))
+                }
             }
             if detail.fuelRecords.items.isEmpty {
                 Group {
@@ -403,13 +433,20 @@ struct VehicleDetailView: View {
                 .foregroundStyle(Odo.muted)
             } else {
                 RowList(data: detail.fuelRecords.items) { record in
-                    Button { sheet = .editFuel(record) } label: { FuelRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0,
-                                                                          isFirst: detail.fuelRecords.firstRecordIds.contains(record.id)) }
-                        .buttonStyle(.row)
-                        .contextMenu {
-                            Button("수정", systemImage: "pencil") { sheet = .editFuel(record) }
-                            Button("삭제", systemImage: "trash", role: .destructive) { pendingDelete = .fuel(record) }
+                    if vehicle.isArchived {
+                        ReadOnlyRecordRow(photoCount: detail.photoCounts[record.id] ?? 0) { sheet = .photos(record.id) } row: {
+                            FuelRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0, fullMemo: true,
+                                    isFirst: detail.fuelRecords.firstRecordIds.contains(record.id))
                         }
+                    } else {
+                        Button { sheet = .editFuel(record) } label: { FuelRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0,
+                                                                              isFirst: detail.fuelRecords.firstRecordIds.contains(record.id)) }
+                            .buttonStyle(.row)
+                            .contextMenu {
+                                Button("수정", systemImage: "pencil") { sheet = .editFuel(record) }
+                                Button("삭제", systemImage: "trash", role: .destructive) { pendingDelete = .fuel(record) }
+                            }
+                    }
                 }
                 NavigationLink {
                     FuelListView(vehicle: vehicle)
@@ -424,8 +461,10 @@ struct VehicleDetailView: View {
     private func expenseCard(_ detail: Detail, vehicle: VehicleResponse) -> some View {
         Card {
             CardHeader(title: "기타 지출") {
-                Button("지출 추가") { sheet = .newExpense }
-                    .buttonStyle(.secondary(.small))
+                if !vehicle.isArchived {
+                    Button("지출 추가") { sheet = .newExpense }
+                        .buttonStyle(.secondary(.small))
+                }
             }
             if detail.expenses.items.isEmpty {
                 Text("보험·세금·주차·통행료처럼 정비와 주유 밖에서 차에 든 돈을\u{00A0}적습니다.\n홈의 유지비에 함께\u{00A0}더해집니다.")
@@ -433,12 +472,18 @@ struct VehicleDetailView: View {
                     .foregroundStyle(Odo.muted)
             } else {
                 RowList(data: detail.expenses.items) { record in
-                    Button { sheet = .editExpense(record) } label: { ExpenseRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0) }
-                        .buttonStyle(.row)
-                        .contextMenu {
-                            Button("수정", systemImage: "pencil") { sheet = .editExpense(record) }
-                            Button("삭제", systemImage: "trash", role: .destructive) { pendingDelete = .expense(record) }
+                    if vehicle.isArchived {
+                        ReadOnlyRecordRow(photoCount: detail.photoCounts[record.id] ?? 0) { sheet = .photos(record.id) } row: {
+                            ExpenseRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0, fullMemo: true)
                         }
+                    } else {
+                        Button { sheet = .editExpense(record) } label: { ExpenseRow(record: record, photoCount: detail.photoCounts[record.id] ?? 0) }
+                            .buttonStyle(.row)
+                            .contextMenu {
+                                Button("수정", systemImage: "pencil") { sheet = .editExpense(record) }
+                                Button("삭제", systemImage: "trash", role: .destructive) { pendingDelete = .expense(record) }
+                            }
+                    }
                 }
                 NavigationLink {
                     ExpenseListView(vehicle: vehicle)
@@ -477,6 +522,18 @@ struct VehicleDetailView: View {
             QuickServiceView(vehicle: base) { _ = refresh() }
         case .share:
             ShareView(vehicleId: vehicleId)
+        case .transfer:
+            TransferView(vehicleId: vehicleId)
+                // 열어 둔 사이 상대가 수락하면 지난 차량이 되거나 주인이 바뀜
+                .onDisappear {
+                    Task {
+                        await reload()
+                        // 탭 바 위 버튼·위젯의 차 목록에서도 빠지게
+                        if let user = auth.user { await WidgetSync.refresh(for: user) }
+                    }
+                }
+        case let .photos(recordId):
+            RecordPhotosSheet(vehicleId: vehicleId, recordId: recordId)
         case let .interval(service):
             IntervalSheet(vehicleId: vehicleId, service: service) { _ = refresh() }
         case .newRenewal:
@@ -491,7 +548,7 @@ struct VehicleDetailView: View {
     private func openPendingForm() {
         guard let pending = router.pendingForm, pending.vehicleId == vehicleId, loader.value != nil || offlineVehicle != nil else { return }
         router.pendingForm = nil
-        guard sheet == nil else { return }
+        guard sheet == nil, (loader.value?.vehicle ?? offlineVehicle)?.isArchived != true else { return }
         switch pending.kind {
         case .fuel: sheet = .newFuel
         case .maintenance:

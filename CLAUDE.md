@@ -713,7 +713,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
 - **가져오기는 파일의 `vehicles` 를 원래 바이트로 잘라 보낸다**(`JSONSlice`). `JSONSerialization` 으로 다시 쓰면 40.1 이 40.100000000000001 이 되어 400
 - **카카오·네이버·구글 로그인**(`Features/Auth/SocialProvider`(곳마다 다른 문구)·`SocialAPI`·`SocialViews`): SDK 없이 시스템 로그인 창(`WebLoginWindow`). 창이 떠 있는 동안 버튼을 끄지 않는다 — 취소를 앱에 알려 주지 않는 일이 있어, 다시 누르면 앞의 창을 정리하고 새로 연다. 답은 창이 닫히는 중에 먼저 오므로 다 닫힌 뒤에 돌려준다 — 바로 시트를 띄우면 iOS 가 거절한다. 서버의 상태 응답에 `app: true` 가 있을 때만 버튼을 보인다 — 옛 서버면 창이 웹 화면에 갇힌다.
   `passwordSet` 이 false 면 비밀번호를 묻는 화면(이메일 변경·탈퇴) 자리에 `SetPasswordView`. **이 버튼이 있으면 앱 스토어 심사에 Sign in with Apple 같은 로그인이 하나 더 필요하다**(`docs/APPSTORE.md`)
-- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://email-change/confirm?token=`·`odolog://vehicle-invitations/accept?token=`(공유 수락 시트)·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance`·`services`(시작하기의 빠른 정비) 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
+- 메일 링크: `odolog://signup/complete?token=`·`odolog://reset-password?token=`·`odolog://email-change/confirm?token=`·`odolog://vehicle-invitations/accept?token=`(공유 수락 시트)·`odolog://vehicle-transfers/accept?token=`(이전 수락 시트)·`odolog://vehicles/{id}` 를 받는다. `?new=fuel`·`maintenance`·`services`(시작하기의 빠른 정비) 를 붙이면 그 차의 새 기록 폼까지 연다(다른 폼이 열려 있으면 열지 않음).
   **앱 아이콘 빠른 동작**(`App/QuickActions`)이 이 링크를 쓴다 — 홈 요약의 차량으로 위젯과 같은 때에 다시 만들고(한 대면 주유·정비, 여러 대면 차마다 주유, 넷까지), 로그아웃하면 지운다. 웹 https 링크도 같은 경로로 받게 돼 있어 Universal Links 만 붙이면 된다
 - **화면 문구는 `OdoLog/Localizable.xcstrings`**(원문 한국어 + en·ja·zh-Hans). 언어는 웹과 같은 순서 — 계정 언어 > 로그인 전에 고른 언어(`odolog-language`) > 기기 언어.
   `AppLocalization` 이 `Bundle.main` 의 조회를 그 언어로 돌린다. **`String(localized:)` 는 그 조회를 안 거치므로 반드시 `bundle: .app`** 을 넘긴다(빠지면 그 문구만 한국어로 남는다).
@@ -737,6 +737,8 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   바뀌거나 도는 동안만 그린다. `CarView.gestureRecognizerShouldBegin` 은 바깥 스크롤의 손짓에도 불리므로 우리 것(`pan`)만 판단한다 — 다 막으면 차 위에서 화면이 스크롤되지 않는다
 - **내 차 사진**(`Features/Vehicles/VehiclePicture`): 차량 상세 맨 위. 올리는 길은 영수증 사진과 같다(`PhotoEncoder`). 못 받으면 차 그림
 - **연간 리포트 PDF**(`Features/Reports/ReportPDF`): 화면을 찍지 않고 종이용 조각을 따로 그린다 — 화면의 차트는 나타날 때 자라나서 빈 채로 찍힌다. 조각마다 높이를 재서 쪽을 나누고, `ImageRenderer` 는 앱의 환경을 물려받지 않아 언어·표기·밝은 색을 직접 준다. `scale` 을 1 로 두면 얇은 선이 사라진다. 리포트에 칸을 더하면 화면(`AnnualReportView`)·웹과 여기를 같이
+- **차량 이전**(`Features/Transfers`): 차량 상세 더 보기 → `차량 이전` 시트(`TransferView`), 받는 쪽은 `AcceptTransferView`. 시트를 닫을 때 차량과 `WidgetSync` 를 다시 읽는다 — 열어 둔 사이 상대가 수락하면 탭 바 위 버튼에 판 차가 남는다.
+  **지난 차량**(`VehicleResponse.isArchived`)은 있던 상세·목록 화면을 읽기 전용으로 쓴다. 차량에 쓰는 버튼을 더하면 이것도 본다(서버는 409). 수정 폼을 못 열어 기록 줄은 `ReadOnlyRecordRow`(사진이 있으면 누르면 사진만)
 - **영수증 사진**(`Features/Photos`): 기록 수정 폼의 구역(`RecordPhotosSection`)이 고르는 즉시 올리고 지운다(기록 저장과 따로). `PhotosPicker` 로 고르고 `PhotoEncoder` 가 긴 변 2000px JPEG(2MB 이하)로 다시 그린다 — HEIC 도 여기서 JPEG 가 된다.
   등록 폼에서는 안내만(붙일 기록 id 가 아직 없다). 목록 행의 카메라 표시는 차량의 사진 목록 한 번으로 센다(`PhotosAPI.counts`)
 - **오프라인 저장**(`Features/Outbox`): 연결 없이 적은 **새** 주유·정비·지출만 기기의 줄(`outbox.json`)에 두고 연결되면 적은 순서대로 보낸다. 고치기·지우기·빠른 정비는 넣지 않는다.
@@ -755,7 +757,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
   안 실어 보내고, 모든 쓰기가 403 `CSRF_REJECTED` 다. 웹은 브라우저가 `http://localhost` 를 안전한 곳으로 봐서 같은 설정에서도 돈다
 - 화면 문구는 `code` 로 고른다(규칙 16). 서버 enum 값(`language` 등)은 **문자열로 받는다** — 옛 앱이 새 값에 해독 실패하지 않게
 - **앱이 나가면 API 는 뒤로 호환되게만 바꾼다** — 옛 버전 앱이 남는다. 칸을 지우거나 이름을 바꾸지 않고 더한다
-- **화면 시험**: `./scripts/ios-test.sh`(XCUITest 13개, 약 10분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·카카오·구글·네이버·탈퇴를 누른다. 카카오·구글·네이버는 대역(`FakeKakaoClient`·`FakeGoogleClient`·`FakeNaverClient`, `--odolog.fake-kakao=이메일`)이라 그쪽 화면 없이 바로 돌아온다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
+- **화면 시험**: `./scripts/ios-test.sh`(XCUITest 15개, 약 12분) — 테스트 서버(18080)와 새 계정을 스스로 만들고, 로그인·등록·주유·정비·주기·삭제·언어·지출·일정·차량 이전·카카오·구글·네이버·탈퇴를 누른다. 다른 기기의 사람은 시험 안의 `Elsewhere` 가 API 로 흉내 낸다. 카카오·구글·네이버는 대역(`FakeKakaoClient`·`FakeGoogleClient`·`FakeNaverClient`, `--odolog.fake-kakao=이메일`)이라 그쪽 화면 없이 바로 돌아온다. 앞 시험의 기록을 뒤 시험이 쓰므로 순서대로 전부 돌린다. 화면 문구를 바꾸면 `OdoLogUITests` 도 본다. CI 에서는 빌드만 한다(서버가 필요해서)
 - **넓은 화면(펼친 iPhone Duo)**: 배치는 기기·방향·크기 등급이 아니라 **지금 쓸 수 있는 폭**으로 정한다(`Shared/Design/AdaptiveWidth`). 720pt 부터 홈·차량 상세가 두 열(`Screen(usesColumns: true)` + `AdaptiveColumns`), 나머지 화면과 `OdoForm`·`OdoList` 는 640pt 로 제한.
   두 열은 `if` 로 가르지 않고 `AnyLayout` 으로 바꾼다 — 다시 만들면 접고 펼 때 안쪽 상태가 사라진다. 안전 영역은 좌우가 다르다(세로 탭 바가 한쪽에만). `UIScreen.main`·기기 종류·방향으로 배치를 정하지 않는다.
   시험은 `ODOLOG_SIMULATOR="iPhone Duo" ./scripts/ios-test.sh -only-testing:OdoLogUITests/DuoUITests`(iOS 27.1 이상 시뮬레이터). 나머지 화면 시험은 가로 탭 바를 찾으므로 일반 아이폰에서 돌린다

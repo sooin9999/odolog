@@ -14,6 +14,7 @@ struct FuelListView: View {
     @State private var editing: FuelRecordResponse?
     @State private var creating = false
     @State private var deleting: FuelRecordResponse?
+    @State private var viewingPhotos: RecordPhotosRoute?
     @State private var actionError: String?
     /// 지금 차량 값. 여기서 적은 기록이 주행거리를 올리면 다음 폼의 기본값·급증 판정이 따라감
     @State private var latest: VehicleResponse?
@@ -38,13 +39,20 @@ struct FuelListView: View {
             } else {
                 OdoList {
                     ForEach(records) { record in
-                        Button { editing = record } label: { FuelRow(record: record, photoCount: photoCounts[record.id] ?? 0,
-                                                                       isFirst: !hasNext && records.firstOfEachEnergy.contains(record.id)) }
-                            .buttonStyle(.row)
-                            .swipeActions {
-                                Button("삭제", role: .destructive) { deleting = record }
-                                    .tint(Odo.destructiveFill)
+                        if vehicle.isArchived {
+                            ReadOnlyRecordRow(photoCount: photoCounts[record.id] ?? 0) { viewingPhotos = .init(recordId: record.id) } row: {
+                                FuelRow(record: record, photoCount: photoCounts[record.id] ?? 0, fullMemo: true,
+                                        isFirst: !hasNext && records.firstOfEachEnergy.contains(record.id))
                             }
+                        } else {
+                            Button { editing = record } label: { FuelRow(record: record, photoCount: photoCounts[record.id] ?? 0,
+                                                                           isFirst: !hasNext && records.firstOfEachEnergy.contains(record.id)) }
+                                .buttonStyle(.row)
+                                .swipeActions {
+                                    Button("삭제", role: .destructive) { deleting = record }
+                                        .tint(Odo.destructiveFill)
+                                }
+                        }
                     }
                     if hasNext {
                         Button("더 보기") { Task { await loadMore() } }
@@ -57,8 +65,10 @@ struct FuelListView: View {
         .background(Odo.background)
         .navigationTitle(vehicle.isElectric ? "충전 기록" : vehicle.isPlugIn ? "주유·충전 기록" : "주유 기록")
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button(vehicle.isElectric ? "충전 추가" : vehicle.isPlugIn ? "주유·충전 추가" : "주유 추가", systemImage: "plus") { creating = true }
+            if !vehicle.isArchived {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(vehicle.isElectric ? "충전 추가" : vehicle.isPlugIn ? "주유·충전 추가" : "주유 추가", systemImage: "plus") { creating = true }
+                }
             }
         }
         .task { await reload() }
@@ -67,6 +77,7 @@ struct FuelListView: View {
         .sheet(item: $editing, onDismiss: { Task { photoCounts = await PhotosAPI.counts(vehicle.id) } }) { record in
             FuelFormView(vehicle: current, record: record) { Task { await reload() } }
         }
+        .sheet(item: $viewingPhotos) { RecordPhotosSheet(vehicleId: vehicle.id, recordId: $0.recordId) }
         .sheet(isPresented: $creating) {
             FuelFormView(vehicle: current, record: nil) { Task { await reload() } }
         }
@@ -128,6 +139,8 @@ struct FuelSummaryCard: View {
     let summary: FuelSummaryResponse
     /// 플러그인이면 합계 칸에 충전량을 함께
     var plugIn = false
+    /// 지난 차량. 초기화 버튼 없이
+    var readOnly = false
     let onChanged: () -> Void
 
     /// 바깥 건수는 충전까지 합친 값이라 주유만 다시 셈
@@ -141,7 +154,9 @@ struct FuelSummaryCard: View {
     var body: some View {
         Card {
             CardHeader(title: "연비") {
-                if summary.resetPointId != nil {
+                if readOnly {
+                    EmptyView()
+                } else if summary.resetPointId != nil {
                     Button(pending ? "처리 중" : "초기화 해제") { setResetPoint(summary.resetPointId, on: false) }
                         .buttonStyle(.secondary(.small))
                         .disabled(pending)
@@ -256,6 +271,8 @@ struct ElectricSummaryCard: View {
     let electric: ElectricSummary
     /// 전기차면 true. 플러그인은 합계를 연비 카드가 보임
     var showTotals = false
+    /// 지난 차량. 초기화 버튼 없이
+    var readOnly = false
     let onChanged: () -> Void
 
     @Environment(\.formatter) private var f
@@ -266,7 +283,9 @@ struct ElectricSummaryCard: View {
     var body: some View {
         Card {
             CardHeader(title: "전비") {
-                if electric.resetPointId != nil {
+                if readOnly {
+                    EmptyView()
+                } else if electric.resetPointId != nil {
                     Button(pending ? "처리 중" : "초기화 해제") { setResetPoint(electric.resetPointId, on: false) }
                         .buttonStyle(.secondary(.small))
                         .disabled(pending)

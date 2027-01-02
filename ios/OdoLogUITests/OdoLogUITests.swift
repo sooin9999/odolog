@@ -422,6 +422,179 @@ final class OdoLogUITests: XCTestCase {
         shot("companion-happy")
     }
 
+    func test5_파는_차를_받아_다시_팔고_지난_차량에서_지운다() throws {
+        // 판매자는 다른 기기. 종류를 만들어 적은 정비까지 두 건
+        let seller = Elsewhere(server: try XCTUnwrap(env["ODOLOG_TEST_SERVER"]), log: try XCTUnwrap(env["ODOLOG_TEST_LOG"]))
+        let dealer = "dealer-\(email)"
+        let received = try elsewhere {
+            try await seller.signUp(dealer, nickname: "판매자", password: self.password)
+            let vehicle = try await seller.send("POST", "/api/vehicles", [
+                "plateNumber": "34나7890", "manufacturer": "현대", "modelName": "아반떼", "modelYear": 2021, "odometer": 20000,
+            ])["id"] as? String
+            let id = try XCTUnwrap(vehicle)
+            try await seller.send("POST", "/api/vehicles/\(id)/maintenance-records", [
+                "type": "ENGINE_OIL", "serviceDate": "2026-05-01", "serviceOdometer": 18000, "cost": 77000, "description": "단골집",
+            ])
+            try await seller.send("POST", "/api/vehicles/\(id)/transfer", [
+                "email": self.email, "purpose": "SALE", "includeCustomTypes": false, "keepSharing": false,
+            ])
+            return try await seller.token(for: self.email, path: "vehicle-transfers/accept")
+        }
+
+        app.launchEnvironment["ODOLOG_DEBUG_URL"] = "odolog://vehicle-transfers/accept?token=\(received)"
+        launchLoggedIn()
+        wait(text("판매자 님이 판매한 차의"), "누가 무엇을 보냈는지")
+        wait(text("34나7890"), "받을 차")
+        shot("transfer-accept")
+        tap(app.buttons["수락하기"].firstMatch, "수락하기")
+        wait(app.buttons["정비 기록하기"].firstMatch, "받은 차의 상세로", timeout: 15)
+        let oil = app.buttons.matching(NSPredicate(format: "label CONTAINS '엔진오일' AND label CONTAINS '금액 미입력'")).firstMatch
+        raise(oil)
+        XCTAssertTrue(oil.exists, "정비는 오되 금액은 오지 않아야 함")
+        XCTAssertFalse(text("단골집").exists, "메모는 오지 않아야 함")
+
+        // 만든 종류로 적은 정비와 영수증 사진을 다른 기기에서 더함
+        let me = Elsewhere(server: try XCTUnwrap(env["ODOLOG_TEST_SERVER"]), log: try XCTUnwrap(env["ODOLOG_TEST_LOG"]))
+        _ = try elsewhere {
+            try await me.send("POST", "/api/users/login", ["email": self.email, "password": self.password])
+            let type = try await me.send("POST", "/api/service-types", ["name": "언더코팅", "intervalMonths": 24])["id"] as? String
+            let list = try await me.send("GET", "/api/vehicles?size=100")["items"] as? [[String: Any]]
+            let id = try XCTUnwrap(list?.first { $0["plateNumber"] as? String == "34나7890" }?["id"] as? String)
+            let record = try await me.send("POST", "/api/vehicles/\(id)/maintenance-records", [
+                "type": "OTHER", "customTypeId": try XCTUnwrap(type), "serviceDate": "2026-06-01", "serviceOdometer": 19000,
+            ])["id"] as? String
+            try await me.upload("/api/vehicles/\(id)/maintenance-records/\(try XCTUnwrap(record))/photos")
+            return id
+        }
+
+        app.navigationBars.buttons["더 보기"].tap()
+        app.buttons["차량 이전"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH '가족에게'")).firstMatch, "가족")
+        wait(app.switches["넘긴 뒤에도 함께 쓰기"].firstMatch, "가족이면 함께 쓰기를 고름")
+        shot("transfer-family")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH '중고로'")).firstMatch, "중고")
+        XCTAssertTrue(app.switches["넘긴 뒤에도 함께 쓰기"].waitForNonExistence(timeout: 5), "중고에는 함께 쓰기가 없음")
+        wait(text("함께\u{00A0}이전할까요"), "만든 종류의 기록이 있으면 물어야 함")
+        wait(text("정비, 1건"), "고르기 전에는 만든 종류를 뺀 수")
+        shot("transfer-sale")
+        let with = app.buttons["종류와 기록을 함께 이전"].firstMatch
+        tap(with, "함께 이전")
+        wait(text("정비, 2건"), "함께 보내면 그 기록까지")
+        requestTransfer(to: dealer)
+        shot("transfer-pending")
+        // 취소하면 다시 처음부터
+        tap(app.buttons["요청 취소"].firstMatch, "요청 취소")
+        wait(text("보낸 링크는 더"), "취소하기 전에 물어야 함")
+        app.buttons.matching(identifier: "요청 취소").allElementsBoundByIndex.last { $0.isHittable }?.tap()
+        wait(text("어떻게\u{00A0}넘기나요"), "취소하면 폼으로")
+        requestTransfer(to: dealer)
+
+        // 상대가 받으면 시트를 닫는 순간 지난 차량
+        _ = try elsewhere {
+            let token = try await seller.token(for: dealer, path: "vehicle-transfers/accept")
+            try await seller.send("POST", "/api/vehicle-transfers/accept", ["token": token, "mergeIntoExisting": true])
+            return token
+        }
+        app.navigationBars["차량 이전"].buttons["닫기"].tap()
+        wait(text("중고로 넘긴"), "지난 차량이라고 알려야 함")
+        XCTAssertTrue(app.buttons["정비 기록하기"].firstMatch.waitForNonExistence(timeout: 5), "지난 차량에는 적을 수 없음")
+        XCTAssertFalse(app.buttons["정비 추가"].exists, "지난 차량에는 추가 버튼이 없음")
+        XCTAssertFalse(text("새 기록 적기, 현대").exists, "탭 바 위 버튼에서도 빠져야 함")
+        for _ in 0..<5 { app.swipeDown(velocity: .fast) }
+        shot("past-vehicle")
+        let coated = app.buttons.matching(NSPredicate(format: "label CONTAINS '언더코팅' AND label CONTAINS '사진 1장'")).firstMatch
+        raise(coated)
+        tap(coated, "사진이 있는 기록")
+        wait(app.navigationBars["영수증 사진"], "고치는 폼 대신 사진")
+        wait(app.images["영수증 사진"].firstMatch, "받은 사진")
+        shot("past-photos")
+        app.navigationBars["영수증 사진"].buttons["닫기"].tap()
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        wait(app.navigationBars.firstMatch, "차량 목록")
+        XCTAssertTrue(text("34나7890").waitForNonExistence(timeout: 10), "내 차량에서 빠져야 함")
+        let past = app.buttons["지난 차량 1대"].firstMatch
+        raise(past)
+        shot("vehicles-with-past")
+        tap(past, "지난 차량 링크")
+        wait(text("34나7890"), "지난 차량 목록")
+        shot("past-vehicles")
+        text("34나7890").tap()
+        app.navigationBars.buttons["더 보기"].tap()
+        XCTAssertFalse(app.buttons["차량 정보 수정"].exists, "지난 차량은 고칠 수 없음")
+        app.buttons["차량 삭제"].firstMatch.tap()
+        wait(text("이 차량을 삭제할까요?"), "지우기 전에 물어야 함")
+        app.buttons.matching(identifier: "차량 삭제").allElementsBoundByIndex.last { $0.isHittable }?.tap()
+        wait(text("중고로 넘긴 차가"), "지우면 비어야 함")
+    }
+
+    func test5_하나뿐인_번호판이면_더할지_묻는다() throws {
+        let seller = Elsewhere(server: try XCTUnwrap(env["ODOLOG_TEST_SERVER"]), log: try XCTUnwrap(env["ODOLOG_TEST_LOG"]))
+        // 판 차의 번호판은 비켜 두어 같은 번호로 또 등록할 수 있음. 정비 한 건을 적어 목적대로 보냄
+        func send(_ purpose: String) async throws -> String {
+            let vehicle = try await seller.send("POST", "/api/vehicles", [
+                "plateNumber": "12가 3456", "manufacturer": "기아", "modelName": "카니발", "modelYear": 2020, "odometer": 25000,
+            ])["id"] as? String
+            let id = try XCTUnwrap(vehicle)
+            try await seller.send("POST", "/api/vehicles/\(id)/maintenance-records", [
+                "type": "TIRE", "serviceDate": "2025-03-01", "serviceOdometer": 21000,
+            ])
+            try await seller.send("POST", "/api/vehicles/\(id)/transfer", [
+                "email": self.email, "purpose": purpose, "includeCustomTypes": false, "keepSharing": false,
+            ])
+            return try await seller.token(for: self.email, path: "vehicle-transfers/accept")
+        }
+        let sale = try elsewhere {
+            try await seller.signUp("plate-\(self.email)", nickname: "앞주인", password: self.password)
+            return try await send("SALE")
+        }
+        app.launchEnvironment["ODOLOG_DEBUG_URL"] = "odolog://vehicle-transfers/accept?token=\(sale)"
+        launchLoggedIn()
+        wait(text("같은 번호판의 차가 이미"), "이미 있는 차라고 알려야 함")
+        XCTAssertFalse(app.buttons["수락하기"].exists, "그냥 수락할 수는 없음")
+        shot("transfer-merge")
+        tap(app.buttons["내 차에 더하기"].firstMatch, "더하기")
+        let ask = app.alerts.firstMatch
+        wait(ask, "더하기 전에 물어야 함")
+        ask.buttons["내 차에 더하기"].tap()
+        wait(app.buttons["정비 기록하기"].firstMatch, "내 차의 상세로", timeout: 15)
+        wait(text("21,000"), "받은 정비가 들어와야 함")
+
+        // 가족은 주유·지출까지 겹칠 수 있어 더할 수 없음
+        let family = try elsewhere { try await send("FAMILY") }
+        app.terminate()
+        app.launchEnvironment["ODOLOG_DEBUG_URL"] = "odolog://vehicle-transfers/accept?token=\(family)"
+        launchLoggedIn()
+        wait(text("이미 있어 수락할 수"), "먼저 정리하라고 알려야 함")
+        XCTAssertFalse(app.buttons["수락하기"].exists, "버튼이 없어야 함")
+        XCTAssertFalse(app.buttons["내 차에 더하기"].exists, "더하기도 없어야 함")
+        shot("transfer-plate-taken")
+    }
+
+    private func requestTransfer(to address: String) {
+        let mail = field("받는 사람의 이메일")
+        for _ in 0..<6 where !mail.exists || !mail.isHittable { app.swipeUp(velocity: .slow) }
+        mail.tap()
+        mail.typeText(address)
+        tap(app.buttons["이전 요청 보내기"].firstMatch, "보내기 버튼")
+        let ask = app.alerts.firstMatch
+        wait(ask, "보내기 전에 물어야 함")
+        ask.buttons["보내기"].tap()
+        wait(text("수락 기다림"), "기다리는 요청이 보여야 함")
+    }
+
+    /// 다른 기기에서 하는 일. 시험 함수를 async 로 만들면 실패했을 때 끝나지 않고 멈춰 있음
+    private func elsewhere(_ work: @escaping @MainActor () async throws -> String) throws -> String {
+        let done = expectation(description: "다른 기기")
+        var result: Result<String, Error>?
+        Task {
+            do { result = .success(try await work()) } catch { result = .failure(error) }
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 40)
+        return try XCTUnwrap(result).get()
+    }
+
     func test6_차량을_지우고_탈퇴한다() {
         launchLoggedIn()
         openVehicle()
@@ -638,5 +811,75 @@ final class OdoLogUITests: XCTestCase {
         tap(app.buttons["로그아웃"].firstMatch, "로그아웃")
         let confirm = app.buttons.matching(identifier: "로그아웃")
         if confirm.count > 1 { confirm.allElementsBoundByIndex.last?.tap() }
+    }
+}
+
+/// 앱과 쿠키를 나누지 않는 두 번째 사람. API 로만 움직임
+@MainActor
+private final class Elsewhere {
+    private let server: String
+    private let log: String
+    private let session = URLSession(configuration: .ephemeral)
+
+    init(server: String, log: String) {
+        self.server = server
+        self.log = log
+    }
+
+    func signUp(_ email: String, nickname: String, password: String) async throws {
+        try await send("POST", "/api/users/signup-verification", ["email": email, "language": "KO"])
+        try await send("POST", "/api/users", [
+            "token": try await token(for: email, path: "signup/complete"), "password": password, "nickname": nickname,
+            "language": "KO", "timeZone": "Asia/Seoul", "currency": "KRW", "unitSystem": "KM_PER_L",
+        ])
+    }
+
+    /// 서버 로그에서 그 주소로 간 마지막 링크
+    func token(for email: String, path: String) async throws -> String {
+        for _ in 0..<20 {
+            try await Task.sleep(for: .milliseconds(500))
+            let line = try String(contentsOfFile: log, encoding: .utf8).split(separator: "\n")
+                .last { $0.contains("(\(email))") && $0.contains(path) }
+            if let token = line?.split(separator: "=").last { return String(token) }
+        }
+        throw Failure(message: "\(path) 링크가 로그에 없음")
+    }
+
+    /// 영수증 대신 한 가지 색의 사진
+    func upload(_ path: String) async throws {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 400)).image { context in
+            UIColor.systemTeal.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 300, height: 400))
+        }
+        try await send("POST", path, data: try XCTUnwrap(image.jpegData(compressionQuality: 0.8)), type: "image/jpeg")
+    }
+
+    @discardableResult
+    func send(_ method: String, _ path: String, _ body: [String: Any]? = nil) async throws -> [String: Any] {
+        try await send(method, path, data: try body.map { try JSONSerialization.data(withJSONObject: $0) }, type: "application/json")
+    }
+
+    @discardableResult
+    private func send(_ method: String, _ path: String, data body: Data?, type: String) async throws -> [String: Any] {
+        var status = 0
+        // 첫 쓰기는 403 이 CSRF 쿠키를 줌
+        for _ in 0..<2 {
+            var request = URLRequest(url: try XCTUnwrap(URL(string: server + path)))
+            request.httpMethod = method
+            request.setValue(type, forHTTPHeaderField: "Content-Type")
+            let csrf = session.configuration.httpCookieStorage?.cookies?.first { $0.name == "XSRF-TOKEN" }
+            request.setValue(csrf?.value, forHTTPHeaderField: "X-XSRF-TOKEN")
+            request.httpBody = body
+            let (data, response) = try await session.data(for: request)
+            status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if 200..<300 ~= status { return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:] }
+            if status != 403 { break }
+        }
+        throw Failure(message: "\(method) \(path) → \(status)")
+    }
+
+    private struct Failure: LocalizedError {
+        let message: String
+        var errorDescription: String? { message }
     }
 }

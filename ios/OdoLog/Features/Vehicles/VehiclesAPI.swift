@@ -9,7 +9,7 @@ nonisolated struct VehicleResponse: Codable, Identifiable, Hashable {
     let modelName: String
     /// 예전 데이터는 null 가능
     let modelYear: Int?
-    let odometer: Int
+    var odometer: Int
     /// 차체 색 이름(WHITE…). 모르면 null. 모르는 값도 문자열 그대로
     let color: String?
     /// COMBUSTION · ELECTRIC · PLUG_IN_HYBRID. 옛 서버면 없음(연료)
@@ -31,12 +31,15 @@ nonisolated struct VehicleResponse: Codable, Identifiable, Hashable {
     var customColor: String? = nil
     /// 내 차 사진의 공개 id. 없거나 옛 서버면 nil(3D 그림)
     var photoId: String? = nil
+    /// 중고로 넘긴 차. 보기와 삭제만(서버 409). 옛 서버면 없음
+    var archived: Bool? = nil
 
     /// 두 색 칸을 하나로. 이름 또는 #RRGGBB
     var paint: String? { customColor ?? color }
     var displayName: String { "\(manufacturer) \(modelName)" }
     /// 공유받은 차. 차량 정보·주기·삭제·공유는 주인만
     var isShared: Bool { role == "MEMBER" }
+    var isArchived: Bool { archived == true }
 }
 
 extension VehicleResponse {
@@ -169,6 +172,11 @@ nonisolated struct UpdateOdometerRequest: Encodable {
 enum VehiclesAPI {
     static func list(page: Int, size: Int = 20) async throws(APIError) -> Page<VehicleResponse> {
         try await APIClient.shared.get("/api/vehicles?page=\(page)&size=\(size)")
+    }
+
+    /// 중고로 넘긴 차. 최근에 넘긴 순
+    static func archived() async throws(APIError) -> [VehicleResponse] {
+        try await APIClient.shared.get("/api/vehicles/archived")
     }
 
     static func fetch(_ id: String) async throws(APIError) -> VehicleResponse {

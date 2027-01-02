@@ -225,13 +225,10 @@ final class Outbox {
 }
 
 extension VehicleResponse {
-    /// 주행거리만 바꾼 사본
+    /// 주행거리만 바꾼 사본. 칸을 하나씩 옮겨 적으면 새로 더한 칸이 빠짐
     func with(odometer: Int) -> VehicleResponse {
-        VehicleResponse(
-            id: id, plateNumber: plateNumber, manufacturer: manufacturer, modelName: modelName, modelYear: modelYear,
-            odometer: odometer, color: color, powertrain: powertrain,
-            overdueServiceCount: overdueServiceCount, dueSoonServiceCount: dueSoonServiceCount,
-            role: role, ownerNickname: ownerNickname, currency: currency, fuelType: fuelType
-        )
+        var copy = self
+        copy.odometer = odometer
+        return copy
     }
 }

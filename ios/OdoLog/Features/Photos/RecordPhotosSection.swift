@@ -174,6 +174,76 @@ nonisolated enum PhotoEncoder {
     }
 }
 
+/// 지난 차량의 기록 하나
+struct RecordPhotosRoute: Identifiable {
+    let recordId: String
+    var id: String { recordId }
+}
+
+/// 지난 차량의 기록 줄. 고치는 폼이 없어 누르면 영수증 사진만. 사진이 없으면 누를 것도 없음
+struct ReadOnlyRecordRow<Row: View>: View {
+    let photoCount: Int
+    let open: () -> Void
+    @ViewBuilder var row: Row
+
+    var body: some View {
+        if photoCount > 0 {
+            Button(action: open) { row }
+                .buttonStyle(.row)
+                .accessibilityHint(Text("영수증 사진 보기"))
+        } else {
+            row.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// 기록 하나의 사진을 보기만. 올리기·지우기 없음
+struct RecordPhotosSheet: View {
+    let vehicleId: String
+    let recordId: String
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var loader = Loader<[UIImage]>()
+
+    var body: some View {
+        NavigationStack {
+            LoadStateView(loader: loader, retry: reload) { images in
+                ScrollView {
+                    VStack(spacing: 16) {
+                        ForEach(Array(images.enumerated()), id: \.offset) { _, image in
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .accessibilityLabel(Text("영수증 사진"))
+                        }
+                    }
+                    .padding(20)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Odo.background)
+            .navigationTitle("영수증 사진")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("닫기") { dismiss() }
+                }
+            }
+            .task { await reload() }
+        }
+    }
+
+    private func reload() async {
+        await loader.load {
+            var images: [UIImage] = []
+            for photo in try await PhotosAPI.list(vehicleId) where photo.recordId == recordId {
+                if let image = UIImage(data: try await PhotosAPI.content(vehicleId, photo.id)) { images.append(image) }
+            }
+            return images
+        }
+    }
+}
+
 /// 사진 크게 보기
 private struct PhotoViewer: View {
     let image: UIImage?

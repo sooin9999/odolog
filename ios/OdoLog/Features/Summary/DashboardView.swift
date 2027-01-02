@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 홈. 0대면 등록 권유, 아니면 요약(계산은 서버, GET /api/summary 한 번)
+/// 홈. 차도 기록도 없으면 등록 권유, 아니면 요약(계산은 서버, GET /api/summary 한 번)
 /// 순서는 웹 Dashboard 와 같음: 다가오는 정비 → 통계 → 월별 → 종류별 → 최근 → 차량별
 struct DashboardView: View {
     @Environment(AuthStore.self) private var auth
@@ -15,7 +15,8 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack(path: $path) {
             LoadStateView(loader: loader, retry: reload) { summary in
-                if summary.vehicleCount == 0 {
+                // 차를 모두 팔았어도 쓴 돈과 기록은 통계로
+                if summary.vehicleCount == 0, summary.recordCount == 0 {
                     empty
                 } else {
                     content(summary)
@@ -83,13 +84,15 @@ struct DashboardView: View {
             AdaptiveColumns {
                 // 연결이 없을 때 적어 둔 새 기록. 모든 차의 것
                 OutboxCard()
-                GarageCompanion(summary: s) { vehicleId, service in
-                    // 홈 위에 얹음. 적고 뒤로 오면 캐릭터가 기뻐함
-                    router.pendingForm = .init(vehicleId: vehicleId, kind: .maintenance, service: service)
-                    path.append(VehicleRoute(id: vehicleId))
+                if !s.vehicles.isEmpty {
+                    GarageCompanion(summary: s) { vehicleId, service in
+                        // 홈 위에 얹음. 적고 뒤로 오면 캐릭터가 기뻐함
+                        router.pendingForm = .init(vehicleId: vehicleId, kind: .maintenance, service: service)
+                        path.append(VehicleRoute(id: vehicleId))
+                    }
+                    GarageRoads(vehicles: s.vehicles)
+                    UpcomingCard(summary: s)
                 }
-                GarageRoads(vehicles: s.vehicles)
-                UpcomingCard(summary: s)
                 // 일정을 적은 적이 없으면 카드째 숨김
                 if !s.renewals.isEmpty {
                     RenewalsCard(summary: s)
@@ -107,13 +110,13 @@ struct DashboardView: View {
 
                 MonthlyCostCard(monthly: s.monthly, currency: s.currency, energy: GarageEnergy(s.vehicles))
                 TypeCostCard(byType: s.byType, currency: s.currency, energy: GarageEnergy(s.vehicles),
-                             hasRecords: s.vehicles.contains { $0.maintenanceCount > 0 })
+                             hasRecords: !s.byType.isEmpty || s.vehicles.contains { $0.maintenanceCount > 0 })
                 // 지출을 적은 적이 없으면 카드째 숨김
                 if !s.byExpenseCategory.isEmpty {
                     ExpenseCategoryCard(byCategory: s.byExpenseCategory, currency: s.currency, energy: GarageEnergy(s.vehicles))
                 }
                 RecentCard(recent: s.recent)
-                VehicleBreakdownCard(vehicles: s.vehicles)
+                if !s.vehicles.isEmpty { VehicleBreakdownCard(vehicles: s.vehicles) }
             }
         }
     }
