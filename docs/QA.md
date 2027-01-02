@@ -95,7 +95,7 @@ Phase 1 의 보류 항목(`@EnableJpaAuditing`)은 2026-09-16 에 끝나 남은 
 - [ ] **A-1** IntelliJ 에서 `OdoLogApplication` 실행 → 로그에 `Started OdoLogApplication` 확인
       → `odolog` 계정 비밀번호가 IntelliJ 실행 구성 환경변수에만 있다. 터미널로 띄우지 말 것
       → 접속이 실패하면 계정 문제부터 의심:
-        `/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog; SHOW TABLES;"`
+        `/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog; SHOW TABLES;"`
 - [ ] **A-2** `cd frontend && npm run dev` → `http://localhost:5173`
 - [ ] **A-3** DevTools 를 열고 **Console 탭을 계속 띄워 둔다**. 이후 모든 단계에서 "빨간 줄이
       새로 생기지 않는다"가 판정 기준의 일부다
@@ -108,7 +108,7 @@ Phase 1 의 보류 항목(`@EnableJpaAuditing`)은 2026-09-16 에 끝나 남은 
       판정이 선명하다.** 남은 행 위에서 하면 "원래 있던 행인지 방금 만든 행인지"를 매번 따져야 한다.
       → 비우고 시작한다면 **자식 테이블 먼저**다(FK 제약):
 
-          /opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog; \
+          /opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog; \
             DELETE FROM fuel_records; DELETE FROM maintenance_records; \
             DELETE FROM vehicles; DELETE FROM users;"
 

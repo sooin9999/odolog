@@ -109,7 +109,7 @@ class UserRepositoryTest { ... }
 `@MappedSuperclass` 는 테이블을 만들지 않고 필드만 자식에 합치므로 컬럼 이름·타입은 그대로였다(실제 DB 로 확인):
 
 ```
-/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog; SHOW COLUMNS FROM users LIKE '%_at';"
+/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog; SHOW COLUMNS FROM users LIKE '%_at';"
 ```
 
 ## `mysql` 명령어로 접속 시 `Access denied`
@@ -122,7 +122,7 @@ class UserRepositoryTest { ... }
 **해결**: `--no-defaults` 로 기존 설정 파일을 무시하고 접속한다.
 
 ```
-/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog; SHOW TABLES;"
+/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog; SHOW TABLES;"
 ```
 
 `user@localhost` 계정은 비밀번호 해시가 문자 그대로 `'invalid'` 라서 비밀번호로는 접속되지 않고 유닉스 소켓으로만 붙는다.

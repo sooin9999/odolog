@@ -4,7 +4,10 @@
 
 ## 준비물
 
-Java 17+ · Node 26(`frontend/.nvmrc`) · MariaDB 12 · IntelliJ IDEA(백엔드를 여기서 띄운다).
+Java 17+ · Node 26(`frontend/.nvmrc`) · MariaDB 12.3 · IntelliJ IDEA(백엔드를 여기서 띄운다).
+
+MariaDB 는 버전을 붙여 `brew install mariadb@12.3` 으로 깐다. 그냥 `mariadb` 는 13 이 깔리고, 아래 명령의 경로와도 다르다.
+켜기는 `brew services start mariadb@12.3`.
 
 ## 1. 스키마와 계정
 
@@ -58,7 +61,7 @@ SPRING_DATASOURCE_USERNAME=odolog_test SPRING_DATASOURCE_PASSWORD=odolog_test ./
 기록 표가 만들어지지 않은 채 Hibernate 검증에서 기동이 멈춘다.
 
 ```
-/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog_test;
+/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog_test;
   DROP TABLE IF EXISTS SPRING_SESSION_ATTRIBUTES, SPRING_SESSION, flyway_schema_history;"
 ```
 
@@ -148,20 +151,20 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
 ```
 # 번호판 유니크를 전역 → 소유자별로 (2026-09-07) — 옛 전역 유니크가 남아 있으면 더 엄격한 쪽이 이겨
 # 다른 계정끼리도 같은 번호판을 못 쓴다. 검증도 Flyway 도 잡지 못한다
-/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults \
+/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults \
   -e "USE odolog; ALTER TABLE vehicles DROP INDEX uk_vehicles_plate_number;"
 
 # 정비 종류 5 → 15개 (2026-09-16) — 네이티브 enum 컬럼을 varchar 로. 값은 보존된다
-/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults \
+/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults \
   -e "USE odolog; ALTER TABLE maintenance_records MODIFY COLUMN type VARCHAR(30) NOT NULL;"
 
 # 주유량·금액 선택 입력 (2026-09-23)
-/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog; \
+/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog; \
   ALTER TABLE fuel_records MODIFY COLUMN liters DECIMAL(6,2) NULL; \
   ALTER TABLE fuel_records MODIFY COLUMN total_cost INT NULL;"
 
 # 공개 id (2026-09-26) — 기존 행을 채운 뒤 NOT NULL·유니크. 순서가 중요하다
-/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog;
+/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog;
   ALTER TABLE vehicles ADD COLUMN public_id VARCHAR(12) NULL;
   UPDATE vehicles SET public_id = LEFT(REPLACE(REPLACE(REPLACE(
     TO_BASE64(RANDOM_BYTES(24)), '+', ''), '/', ''), '=', ''), 12);
@@ -179,10 +182,10 @@ DB 는 V1 과 다를 수 있고, 다르면 Hibernate 검증이 기동을 막는�
   ALTER TABLE fuel_records ADD CONSTRAINT uk_fuel_records_public_id UNIQUE (public_id);"
 
 # 영어권 대응 (2026-09-29) — 더 이상 받지 않는 전화번호 컬럼
-/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog; ALTER TABLE users DROP COLUMN phone;"
+/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog; ALTER TABLE users DROP COLUMN phone;"
 
 # 정비 비용·주행거리 선택 입력 (2026-09-30)
-/opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog; ALTER TABLE maintenance_records MODIFY COLUMN cost INT NULL, MODIFY COLUMN service_odometer INT NULL;"
+/opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog; ALTER TABLE maintenance_records MODIFY COLUMN cost INT NULL, MODIFY COLUMN service_odometer INT NULL;"
 ```
 
 `RANDOM_BYTES` 는 암호학적 난수라 앱의 `SecureRandom` 과 같은 성질이다. 그 사이 `ddl-auto` 가 알아서 붙이던 컬럼

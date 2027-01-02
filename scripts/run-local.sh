@@ -25,7 +25,7 @@ listening() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 
 # 테스트 설정(src/test/resources/application.yml)에 그대로 있는 연습용 계정
 db() {
-  "$(brew --prefix)/opt/mariadb/bin/mariadb" --no-defaults -h 127.0.0.1 -uodolog_test -podolog_test -N odolog_test -e "$1"
+  "$(brew --prefix)/opt/mariadb@12.3/bin/mariadb" --no-defaults -h 127.0.0.1 -uodolog_test -podolog_test -N odolog_test -e "$1"
 }
 
 LOG=build/run-local.log
@@ -49,7 +49,7 @@ if listening 8080; then
   [ "$FRESH" = 0 ] || die "--fresh 는 서버가 꺼져 있을 때만 됩니다."
 else
   say "1/2  서버 켜기 (연습용 DB)"
-  db 'SELECT 1' >/dev/null 2>&1 || die "연습용 DB 에 접속하지 못했습니다. MariaDB 를 켜세요: brew services start mariadb"
+  db 'SELECT 1' >/dev/null 2>&1 || die "연습용 DB 에 접속하지 못했습니다. MariaDB 를 켜세요: brew services start mariadb@12.3"
 
   # 테스트가 남긴 반쪽 표가 있으면 켜지지 않음(Flyway 가 V1 을 건너뜀). 온전할 때만 이어서 씀
   WHOLE=$(db "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='odolog_test' AND table_name IN ('flyway_schema_history','users')")

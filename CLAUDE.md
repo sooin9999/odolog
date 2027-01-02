@@ -106,7 +106,7 @@
   - 새 enum 컬럼은 `@Enumerated` 가 아니라 **`@Convert`(enum 안의 `Converter`)** 로 매핑한다(`User.language`·`unitSystem`)
   - 제약을 바꿨으면 실제 상태를 `SHOW CREATE TABLE` 로 확인한다(`SHOW INDEX` 는 복합 유니크가 FK 인덱스를 대신할 때 목록에서 사라진다):
 
-        /opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog; SHOW CREATE TABLE vehicles\G"
+        /opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog; SHOW CREATE TABLE vehicles\G"
 
 - **앱이 쓰는 계정은 `odolog`@localhost**. `odolog.*` 에만 권한이 있다.
   비밀번호는 어떤 파일에도 적지 않는다 — IntelliJ 실행 구성의 환경변수 `DB_USERNAME` / `DB_PASSWORD` 에만 있다.
@@ -134,7 +134,7 @@
 터미널의 `mysql` 명령어는 **MariaDB 클라이언트**이고, `~/.my.cnf` 에 오래된 비밀번호가
 남아 있어 자동으로 전송된다. 그래서 `--no-defaults` 없이 접속하면 `Access denied` 가 난다.
 
-    /opt/homebrew/opt/mariadb/bin/mariadb --no-defaults -e "USE odolog; SHOW TABLES;"
+    /opt/homebrew/opt/mariadb@12.3/bin/mariadb --no-defaults -e "USE odolog; SHOW TABLES;"
 
 이 계정(`user@localhost`)은 **진단용으로만** 쓴다. 권한은 이렇게 되어 있다:
 
