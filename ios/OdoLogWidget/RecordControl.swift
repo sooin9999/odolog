@@ -5,7 +5,7 @@ import WidgetKit
 /// 제어 센터·잠금 화면·동작 버튼의 "새 기록 적기". 누르면 앱이 그 차의 폼으로 열림
 struct RecordControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
-        AppIntentControlConfiguration(kind: "app.odolog.ios.new-record", intent: RecordControlConfiguration.self) { configuration in
+        AppIntentControlConfiguration(kind: "dev.odolog.ios.new-record", intent: RecordControlConfiguration.self) { configuration in
             ControlWidgetButton(action: NewRecordIntent(kind: configuration.kind, vehicle: configuration.vehicle)) {
                 Label {
                     Text(configuration.kind.actionTitle)

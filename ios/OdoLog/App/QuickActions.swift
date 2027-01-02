@@ -52,7 +52,7 @@ final class QuickActions {
         // 전기차는 같은 폼이 충전으로 열림
         let charge = fuel && vehicle.isElectric
         return UIApplicationShortcutItem(
-            type: "app.odolog.ios.new-\(kind.rawValue)",
+            type: "dev.odolog.ios.new-\(kind.rawValue)",
             localizedTitle: charge
                 ? String(localized: "충전 기록하기", bundle: .app)
                 : fuel ? String(localized: "주유 기록하기", bundle: .app) : String(localized: "정비 기록하기", bundle: .app),

@@ -17,7 +17,7 @@ final class WebLoginWindow: NSObject, ASWebAuthenticationPresentationContextProv
     /// 지금 창의 번호. 정리한 창의 늦은 답을 거르려고
     private var current = 0
     private var openedAt = ContinuousClock.now
-    private let log = Logger(subsystem: "app.odolog.ios", category: "WebLogin")
+    private let log = Logger(subsystem: "dev.odolog.ios", category: "WebLogin")
 
     /// 확인 창이 뜨기까지 걸리는 시간. 그 사이 또 누른 것은 같은 누름으로 봄
     private static let opening = Duration.seconds(2)
