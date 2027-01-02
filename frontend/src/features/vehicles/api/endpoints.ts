@@ -13,6 +13,11 @@ export function fetchVehicles(page: number, size = 10) {
   return api.get<PageResponse<VehicleResponse>>(`/api/vehicles?page=${page}&size=${size}`)
 }
 
+/** 중고로 넘긴 차. 최근에 넘긴 순 */
+export function fetchPastVehicles() {
+  return api.get<VehicleResponse[]>('/api/vehicles/archived')
+}
+
 export function fetchVehicle(vehicleId: string) {
   return api.get<VehicleResponse>(`/api/vehicles/${vehicleId}`)
 }

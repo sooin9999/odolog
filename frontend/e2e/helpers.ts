@@ -33,14 +33,19 @@ export async function signUpLink(email: string) {
 export const emailChangeLink = signUpLink
 
 /** 그 주소로 보낸 가장 최근 공유 초대 링크. 같은 주소의 가입 링크와 섞이지 않게 경로로 거름 */
-export async function shareInviteLink(email: string) {
+export const shareInviteLink = (email: string) => linkTo(email, '/vehicle-invitations/accept')
+
+/** 그 주소로 보낸 가장 최근 차량 이전 링크 */
+export const transferLink = (email: string) => linkTo(email, '/vehicle-transfers/accept')
+
+async function linkTo(email: string, path: string) {
   let link: string | null = null
   await expect
     .poll(() => {
       const marker = `(${email}): `
       const line = readFileSync(BACKEND_LOG, 'utf8')
         .split('\n')
-        .findLast((entry) => entry.includes(marker) && entry.includes('/vehicle-invitations/accept'))
+        .findLast((entry) => entry.includes(marker) && entry.includes(path))
       link = line === undefined ? null : line.slice(line.indexOf(marker) + marker.length).trim()
       return link
     }, { timeout: 15_000 })

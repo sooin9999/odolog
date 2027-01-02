@@ -145,6 +145,35 @@ export function RecordPhotos({
   )
 }
 
+/** 지난 차량의 행. 수정 폼을 열 수 없어 사진을 행에 바로 */
+export function ReadOnlyPhotos({
+  vehicleId,
+  recordId,
+  count,
+}: {
+  vehicleId: string
+  recordId: string
+  /** 목록이 이미 센 장수. 없으면 자리째 생략 */
+  count: number | undefined
+}) {
+  const { t } = useI18n()
+  const { data = [] } = useQuery({
+    queryKey: queryKeys.photos(vehicleId),
+    queryFn: () => fetchPhotos(vehicleId),
+  })
+  if (count === undefined || count === 0) return null
+
+  return (
+    <div className="mt-2 flex flex-wrap gap-3">
+      {data
+        .filter((photo) => photo.recordId === recordId)
+        .map((photo, index) => (
+          <PhotoThumb key={photo.id} vehicleId={vehicleId} photoId={photo.id} label={t.photos.open(index + 1)} />
+        ))}
+    </div>
+  )
+}
+
 /** 작은 사진. 누르면 새 탭에서 원래 크기로 */
 function PhotoThumb({ vehicleId, photoId, label }: { vehicleId: string; photoId: string; label: string }) {
   const { t } = useI18n()

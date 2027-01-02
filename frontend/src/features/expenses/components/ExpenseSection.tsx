@@ -18,6 +18,7 @@ import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterExpense, queryKeys } from '@/shared/api/queryKeys'
 import { deleteExpense, fetchExpenses } from '@/features/expenses/api/endpoints'
 import type { ExpenseResponse } from '@/features/expenses/api/types'
+import { ReadOnlyPhotos } from '@/features/photos/components/RecordPhotos'
 import { PhotoBadge } from '@/features/photos/components/PhotoBadge'
 import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
@@ -25,12 +26,14 @@ interface Props {
   vehicleId: string
   /** 새 기록 금액의 통화(차 주인의 설정). 없으면 내 통화 */
   currency?: string
+  /** 지난 차량. 보기만 */
+  readOnly?: boolean
   /** 차량 화면의 기록하기 버튼이 새 기록 폼을 열 때 */
   ref?: Ref<RecordListHandle>
 }
 
 /** 정비·주유 밖의 지출(보험·세금·주차 등). 주행거리와 무관해 차량 값을 건드리지 않음 */
-export function ExpenseSection({ vehicleId, currency, ref }: Props) {
+export function ExpenseSection({ vehicleId, currency, readOnly = false, ref }: Props) {
   const { t, f } = useI18n()
   const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
@@ -89,7 +92,7 @@ export function ExpenseSection({ vehicleId, currency, ref }: Props) {
           <CardTitle>{t.expenses.title}</CardTitle>
           <CardDescription>{t.expenses.description}</CardDescription>
         </div>
-        {editing === 'closed' && (
+        {editing === 'closed' && !readOnly && (
           <Button ref={addButtonRef} size="sm" variant="secondary" onClick={list.openNew}>
             {t.expenses.add}
           </Button>
@@ -150,6 +153,7 @@ export function ExpenseSection({ vehicleId, currency, ref }: Props) {
                     {expense.memo !== null && expense.memo !== '' && (
                       <p className="text-caption leading-relaxed text-muted-foreground">{expense.memo}</p>
                     )}
+                    {readOnly && <ReadOnlyPhotos vehicleId={vehicleId} recordId={expense.id} count={photoCounts.get(expense.id)} />}
                   </div>
 
                   <p className="shrink-0 text-body tabular-nums text-strong sm:text-right">
@@ -157,26 +161,28 @@ export function ExpenseSection({ vehicleId, currency, ref }: Props) {
                   </p>
 
                   {/* 터치 기기에서는 항상 진하게 */}
-                  <div className="ml-auto flex shrink-0 gap-0.5">
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      disabled={isDeleting(expense.id)}
-                      onClick={(event) => list.edit(expense, event.currentTarget)}
-                      aria-label={t.common.editOf(name)}
-                    >
-                      {t.common.edit}
-                    </Button>
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      disabled={isDeleting(expense.id)}
-                      onClick={() => list.handleDelete(expense.id)}
-                      aria-label={isDeleting(expense.id) ? t.common.deleting : t.common.deleteOf(name)}
-                    >
-                      <StableLabel shown={isDeleting(expense.id) ? t.common.deleting : t.common.delete} widest={t.common.deleting} />
-                    </Button>
-                  </div>
+                  {!readOnly && (
+                    <div className="ml-auto flex shrink-0 gap-0.5">
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={isDeleting(expense.id)}
+                        onClick={(event) => list.edit(expense, event.currentTarget)}
+                        aria-label={t.common.editOf(name)}
+                      >
+                        {t.common.edit}
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={isDeleting(expense.id)}
+                        onClick={() => list.handleDelete(expense.id)}
+                        aria-label={isDeleting(expense.id) ? t.common.deleting : t.common.deleteOf(name)}
+                      >
+                        <StableLabel shown={isDeleting(expense.id) ? t.common.deleting : t.common.delete} widest={t.common.deleting} />
+                      </Button>
+                    </div>
+                  )}
                 </li>
               )
             })}

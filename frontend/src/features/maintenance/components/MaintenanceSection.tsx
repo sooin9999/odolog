@@ -24,6 +24,7 @@ import { cn } from '@/shared/ui/cn'
 import type { MaintenanceRecordResponse, TypeChoice } from '@/features/maintenance/api/types'
 import { ALL_MAINTENANCE } from '@/features/maintenance/components/maintenanceView'
 import type { MaintenanceView } from '@/features/maintenance/components/maintenanceView'
+import { ReadOnlyPhotos } from '@/features/photos/components/RecordPhotos'
 import { PhotoBadge } from '@/features/photos/components/PhotoBadge'
 import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
@@ -42,11 +43,13 @@ interface Props {
   onViewChange: Dispatch<SetStateAction<MaintenanceView>>
   /** 이력 변경 시 부모에 알림. 차량 주행거리 409 문구 정리 */
   onChanged: () => void
+  /** 지난 차량. 보기만 */
+  readOnly?: boolean
   /** 차량 화면의 기록하기 버튼이 새 기록 폼을 열 때 */
   ref?: Ref<MaintenanceListHandle>
 }
 
-export function MaintenanceSection({ vehicleId, currency, currentOdometer, view, onViewChange, onChanged, ref }: Props) {
+export function MaintenanceSection({ vehicleId, currency, currentOdometer, view, onViewChange, onChanged, readOnly = false, ref }: Props) {
   const { t, f } = useI18n()
   const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
@@ -185,9 +188,11 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
               )}
             </select>
 
-            <Button ref={addButtonRef} size="sm" variant="secondary" onClick={() => openNew(null)}>
-              {t.maintenance.add}
-            </Button>
+            {!readOnly && (
+              <Button ref={addButtonRef} size="sm" variant="secondary" onClick={() => openNew(null)}>
+                {t.maintenance.add}
+              </Button>
+            )}
           </div>
         )}
       </CardHeader>
@@ -257,6 +262,7 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
                       {record.description}
                     </p>
                   )}
+                  {readOnly && <ReadOnlyPhotos vehicleId={vehicleId} recordId={record.id} count={photoCounts.get(record.id)} />}
                 </div>
 
                 {/* 수치는 오른쪽 정렬 열. 모르고 비운 값은 줄째 생략 — 라벨 없는 — 는 무엇이 비었는지 말하지 못함 */}
@@ -276,27 +282,29 @@ export function MaintenanceSection({ vehicleId, currency, currentOdometer, view,
                 )}
 
                 {/* 터치 기기에서는 항상 진하게 */}
-                <div className="ml-auto flex shrink-0 gap-0.5">
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    disabled={isDeleting(record.id)}
-                    onClick={(event) => list.edit(record, event.currentTarget)}
-                    aria-label={t.common.editOf(`${serviceTypeName(t, record.type, record.customTypeName)} ${f.date(record.serviceDate)}`)}
-                  >
-                    {t.common.edit}
-                  </Button>
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    disabled={isDeleting(record.id)}
-                    onClick={() => list.handleDelete(record.id)}
-                    // 삭제 중에는 보이는 글자 그대로. 이름을 덮어쓰면 삭제 중… 이 안 읽힘
-                    aria-label={isDeleting(record.id) ? t.common.deleting : t.common.deleteOf(`${serviceTypeName(t, record.type, record.customTypeName)} ${f.date(record.serviceDate)}`)}
-                  >
-                    <StableLabel shown={isDeleting(record.id) ? t.common.deleting : t.common.delete} widest={t.common.deleting} />
-                  </Button>
-                </div>
+                {!readOnly && (
+                  <div className="ml-auto flex shrink-0 gap-0.5">
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      disabled={isDeleting(record.id)}
+                      onClick={(event) => list.edit(record, event.currentTarget)}
+                      aria-label={t.common.editOf(`${serviceTypeName(t, record.type, record.customTypeName)} ${f.date(record.serviceDate)}`)}
+                    >
+                      {t.common.edit}
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      disabled={isDeleting(record.id)}
+                      onClick={() => list.handleDelete(record.id)}
+                      // 삭제 중에는 보이는 글자 그대로. 이름을 덮어쓰면 삭제 중… 이 안 읽힘
+                      aria-label={isDeleting(record.id) ? t.common.deleting : t.common.deleteOf(`${serviceTypeName(t, record.type, record.customTypeName)} ${f.date(record.serviceDate)}`)}
+                    >
+                      <StableLabel shown={isDeleting(record.id) ? t.common.deleting : t.common.delete} widest={t.common.deleting} />
+                    </Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

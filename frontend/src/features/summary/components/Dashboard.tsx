@@ -14,13 +14,14 @@ import { useI18n } from '@/shared/i18n/I18nContext'
 import { useCompanionLook } from '@/shared/ui/companion-look'
 import { serviceTypeName } from '@/features/maintenance/components/serviceTypeName'
 
-/** 홈 통계. 차량이 한 대 이상일 때의 얼굴 */
+/** 홈 통계. 차를 모두 팔고 기록만 남은 계정도 */
 export function Dashboard({ data, nickname }: { data: HomeData; nickname: string }) {
   const i18n = useI18n()
   const { t, f } = i18n
   const energy = energyWord(data.vehicles, i18n)
   // 캐릭터의 한마디가 설명을 대신함
-  const spoken = useCompanionLook().shape !== 'NONE'
+  const hasVehicles = data.vehicles.length > 0
+  const spoken = useCompanionLook().shape !== 'NONE' && hasVehicles
 
   return (
     <Page
@@ -47,10 +48,14 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
       }
     >
       {/* 첫눈에 할 일. 통계보다 위 */}
-      <GarageCompanion data={data} />
-      <GarageRoads vehicles={data.vehicles} />
-      <UpcomingServices data={data} />
-      <UpcomingRenewals data={data} />
+      {hasVehicles && (
+        <>
+          <GarageCompanion data={data} />
+          <GarageRoads vehicles={data.vehicles} />
+          <UpcomingServices data={data} />
+          <UpcomingRenewals data={data} />
+        </>
+      )}
 
       <StatTiles data={data} />
 
@@ -73,7 +78,7 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
             byType={data.byType}
             currency={data.currency}
             energy={energy}
-            hasRecords={data.vehicles.some((line) => line.maintenanceCount > 0)}
+            hasRecords={data.byType.length > 0 || data.vehicles.some((line) => line.maintenanceCount > 0)}
           />
           {/* 지출을 적은 적이 없으면 카드째 숨김. 정비·주유만 쓰는 사람에게 빈 카드 */}
           {data.byExpenseCategory.length > 0 && (
@@ -83,7 +88,7 @@ export function Dashboard({ data, nickname }: { data: HomeData; nickname: string
         <RecentActivities recent={data.recent} />
       </div>
 
-      <VehicleBreakdown vehicles={data.vehicles} />
+      {hasVehicles && <VehicleBreakdown vehicles={data.vehicles} />}
     </Page>
   )
 }

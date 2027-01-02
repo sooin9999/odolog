@@ -9,7 +9,7 @@ import { useDialog } from '@/shared/ui/dialog/dialog-context'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
 import { useFocusReturn } from '@/shared/lib/hooks/useFocusReturn'
-import { queryKeys } from '@/shared/api/queryKeys'
+import { invalidateAfterRenewal, queryKeys } from '@/shared/api/queryKeys'
 import { completeRenewal, deleteRenewal, fetchRenewals } from '@/features/renewals/api/endpoints'
 import type { RenewalResponse } from '@/features/renewals/api/types'
 import { describeRemaining, renewalName } from '@/features/renewals/components/renewalText'
@@ -35,7 +35,7 @@ export function RenewalCard({ vehicleId }: { vehicleId: string }) {
   const addButtonRef = useRef<HTMLButtonElement>(null)
   useFocusReturn(editing !== 'closed', opener, addButtonRef)
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.renewals(vehicleId) })
+  const refresh = () => invalidateAfterRenewal(queryClient, vehicleId)
 
   async function run(renewal: RenewalResponse, action: () => Promise<unknown>, failed: string) {
     setActionError(null)

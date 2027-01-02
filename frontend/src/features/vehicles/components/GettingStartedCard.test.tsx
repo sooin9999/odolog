@@ -35,6 +35,7 @@ const vehicle: VehicleResponse = {
   role: 'OWNER',
   ownerNickname: null,
   currency: 'KRW',
+  archived: false,
 }
 
 function page(totalElements: number) {

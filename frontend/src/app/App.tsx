@@ -48,6 +48,12 @@ const VehicleNewPage = lazy(() =>
 const AcceptInvitationPage = lazy(() =>
   import('@/features/shares/AcceptInvitationPage').then((m) => ({ default: m.AcceptInvitationPage })),
 )
+const AcceptTransferPage = lazy(() =>
+  import('@/features/transfers/AcceptTransferPage').then((m) => ({ default: m.AcceptTransferPage })),
+)
+const PastVehiclesPage = lazy(() =>
+  import('@/features/vehicles/pages/PastVehiclesPage').then((m) => ({ default: m.PastVehiclesPage })),
+)
 const VehicleDetailPage = lazy(() =>
   import('@/features/vehicles/pages/VehicleDetailPage').then((m) => ({ default: m.VehicleDetailPage })),
 )
@@ -129,14 +135,16 @@ function App() {
 
                 <Route element={<ProtectedRoute />}>
                   <Route path="/vehicles" element={<VehicleListPage />} />
-                  {/* 'new' 가 ':vehicleId' 보다 우선 */}
+                  {/* 'new'·'archived' 가 ':vehicleId' 보다 우선 */}
                   <Route path="/vehicles/new" element={<VehicleNewPage />} />
+                  <Route path="/vehicles/archived" element={<PastVehiclesPage />} />
                   <Route path="/vehicles/:vehicleId" element={<VehicleDetailByKey />} />
                   {/* 해는 ?year= 로. 바꿔도 화면을 새로 만들지 않음 */}
                   <Route path="/vehicles/:vehicleId/report" element={<AnnualReportPage />} />
                   <Route path="/me" element={<ProfilePage />} />
                   {/* 공유 초대 링크. 로그인한 뒤 돌아와 수락 */}
                   <Route path="/vehicle-invitations/accept" element={<AcceptInvitationPage />} />
+                  <Route path="/vehicle-transfers/accept" element={<AcceptTransferPage />} />
                 </Route>
 
                 <Route path="*" element={<NotFoundPage />} />

@@ -552,7 +552,7 @@
 
     main.tsx        진입점. ThemeProvider > QueryClientProvider > BrowserRouter > AuthProvider > I18nProvider > App
     index.css       디자인 토큰 전부(docs/DESIGN.md). 테스트 파일은 @source not 으로 Tailwind 스캔에서 뺀다
-    app/            조립층 — 주소 24개(App), HomePage(비로그인 랜딩 / 0대 등록 권유 / 대시보드 갈림), LandingPage,
+    app/            조립층 — 주소 26개(App), HomePage(비로그인 랜딩 / 차도 기록도 없으면 등록 권유 / 대시보드 갈림), LandingPage,
                     LegalPage, ProtectedRoute, ScreenErrorBoundary(화면 조각을 못 받으면 본문만 안내), I18nProvider·CompanionLookProvider(사용자를 알아야 해서 여기),
                     landingPaths(소개 화면의 언어별 주소), NotFoundPage, usePageHead(문서 제목·canonical·hreflang·noindex), layout/(Header·Footer·AuthLayout·LanguageMenu)
     features/
@@ -565,6 +565,7 @@
       renewals/     날짜로 돌아오는 일 카드·폼(자기 라우트 없음). 차량 상세의 `일정` 묶음. 마감일 칸만 앞날을 받는다(`DateInput yearsAhead`)
       shares/       차량 공유. 주인의 `ShareCard`·공유받은 차의 `MemberNotice`(삭제 자리에 그만두기)·수락 화면(`/vehicle-invitations/accept`, 보호 라우트).
                     공유받은 차(`vehicle.role === 'MEMBER'`)에서는 차량 정보 카드·주기 버튼·삭제를 빼고, 세 기록 폼은 `vehicle.currency`(주인 통화)로 금액을 받는다
+      transfers/    차량 이전. 주인의 `TransferCard`(목적 고르기 → 넘어갈 수 → 주소, 기다리는 요청과 취소)·수락 화면(`/vehicle-transfers/accept`, 보호 라우트)
       photos/       영수증 사진(자기 라우트 없음). 기록 수정 폼에 얹는 `RecordPhotos`(고르면 바로 캔버스로 JPEG 로 다시 그려 올림)·행의 `PhotoBadge`. 내 차 사진(`vehicles/components/VehiclePicture`)도 `resizePhoto` 를 쓴다.
                     차량의 사진 목록 하나(`queryKeys.photos`)를 세 카드가 나눠 쓰고, 기록을 지우면 `invalidateAfter*` 가 그 목록도 다시 읽는다. 크게 보기는 Blob URL 새 탭(data: 는 크롬이 막는다)
       summary/      홈 대시보드(Dashboard)·차트(HomeCharts). GET /api/summary 한 번 — 계산은 서버가 한다
@@ -597,6 +598,9 @@
 - **차량 상세 본문은 `새 기록 적기` → `자동 계산`(다음 정비·연비) → `일정` → `내 기록`(정비 이력·주유 기록·기타 지출)** 묶음이다. 맨 위 버튼 셋은 세 기록 카드가
   `ref` 로 여는 `RecordListHandle.openNew` 를 부른다(다른 기록을 고치는 중이면 그 폼을 지키고 열지 않음) — 폼은 카드 안 하나뿐이다.
   주인만의 `차량 정보`·`함께 쓰기` 카드는 두 열(lg)이면 왼쪽 열, 한 열이면 기록 아래·삭제 바로 위다. CSS 로 숨기지 않고 `useMediaQuery` 로 한 곳에만 그린다(두 번 그리면 입력칸 id 가 겹친다)
+- **지난 차량**(`vehicle.archived`, 목록은 `/vehicles/archived`): 상세에서 쓰는 카드와 다음 정비·일정을 빼고, 세 기록 카드와 `FuelSummaryCard` 에 `readOnly` 를 준다. 차량 상세에 쓰는 버튼을 더하면 이것도 본다(서버는 409).
+  수정 폼을 열 수 없어 영수증 사진은 행에 바로 보인다(`ReadOnlyPhotos`)
+- **메일 링크를 여는 보호 라우트**(공유·이전 수락)는 토큰을 `useLinkToken` 으로 읽는다 — 주소창에서 지우고 history.state 에 둔다
 - **정비 목록의 쪽·종류 필터는 `VehicleDetailPage` 가 들고 있다.** 빠른 정비로 목록 밖에서 기록이 생기면 1쪽·전체 종류로
   되돌리되 열어 둔 수정 폼은 남긴다
 - 홈·차량 목록도 TanStack Query(`queryKeys.summary`·`vehicleList`, `gcTime: 0` — 다른 화면에서 바뀐 기록이 옛 숫자로 먼저 보이지 않게).
@@ -670,13 +674,13 @@
 
 **서버·웹·iOS 가 따로 가진 같은 값**(종류 목록·입력 상한·환산 숫자·오류 코드, iOS 문구의 네 언어)은 `app/platformSync.test.ts` 가 대조한다 — 한쪽만 고치면 실패한다.
 
-테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 938개(파일 112개) — 순수 함수, 사전 누락,
+테스트: **대상 파일 옆에 둔다**(`format.ts` 옆 `format.test.ts`). `npm run test` 952개(파일 115개) — 순수 함수, 사전 누락,
 의존 방향, `cn` 토큰 인식, 그리고 `renderWithProviders` 로 그려 보는 `MaintenanceSection`·`MaintenanceForm`·`FuelSection`·`FuelForm`·`GettingStartedCard`·`DateInput`(드럼 휠)·`ResetPasswordPage`·`SignUpCompletePage`·`EmailChangeConfirmPage`·`OdometerForm`·`MonthlyCostChart`·`ScreenErrorBoundary`·`DialogProvider`, 화면 단위로 로그인·가입·재설정 요청·내 정보 폼·카드(언어/단위·알림 메일·내보내기·설치)·공유 셋·차량 목록·등록·정보 폼·차량 상세(주인/공유받은 사람)·보호 라우트·홈 갈림·홈 대시보드·헤더,
 카드 단위로 다음 정비·연비/전비·일정·지출·내 정비 종류, 그리고 `AuthProvider`(세션 복구·401·늦게 온 응답)·테마·사진 다시 그리기·차 색 견본·주행선·차 그림(그물·모델명 짐작·정리)·약관 화면, 사전 네 벌의 문장 함수를 전부 불러 보는 `messages.test.ts`(빈칸·undefined 가 섞이면 실패).
 API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E 가 본다.
 `beforeEach(() => mock.mockReset())` 처럼 값을 돌려주는 화살표를 쓰지 않는다 — vitest 가 돌려받은 함수를 뒷정리로 불러 모의 함수가 한 번 더 돈다(중괄호로 감싼다).
 확인 창이 뜨는 시험은 `answerDialog('삭제')` 로 버튼을 누른다(`renderWithProviders` 옆). E2E 는 `errorGuard` 가 확인 창의 맨 끝 버튼을 자동으로 누르고, 문구를 보는 시험만 `answerDialogsByHand` 로 끈다
-실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 44개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
+실제 브라우저 E2E 는 `frontend/e2e`(`npm run e2e`, 46개, Playwright) — 이미 떠 있는 서버를 재사용하지 않는다(평소 서버는 개발 DB 라서).
 콘솔 오류가 하나라도 나면 실패한다.
 
 ### iOS 앱 (`ios/`)
@@ -776,7 +780,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
              renewal → vehicle → user
              maintenance → vehicle → user
     프론트:  app → features → shared
-             기능 사이: vehicles → {maintenance, fuel, expenses, renewals, shares, reports, photos}, reports → {summary, maintenance}, {maintenance, fuel, expenses} → photos, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
+             기능 사이: vehicles → {maintenance, fuel, expenses, renewals, shares, transfers, reports, photos}, reports → {summary, maintenance}, {maintenance, fuel, expenses} → photos, account → {auth, maintenance}, summary → {maintenance, expenses, renewals}(종류 타입·일정 문구만)
 
 **이 방향은 테스트가 지킨다** — 백엔드 `DependencyDirectionTest`, 프론트 `src/dependency-direction.test.ts` 가 import 를 훑어
 허용 목록 밖이면 실패한다. **새 패키지·기능을 만들면 허용 목록에 먼저 더한다** — 등록 안 된 패키지가 있으면 그 자체로 실패한다.

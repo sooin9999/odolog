@@ -38,6 +38,8 @@ export const queryKeys = {
   vehicleServiceTypes: (vehicleId: string) => ['service-types', 'vehicle', vehicleId] as const,
   /** 주인이 보는 공유 상태 */
   shares: (vehicleId: string) => ['vehicles', vehicleId, 'shares'] as const,
+  /** 주인이 보는 이전 요청과 기록 수 */
+  transfer: (vehicleId: string) => ['vehicles', vehicleId, 'transfer'] as const,
   /**
    * 여러 차량을 합친 화면(홈·차량 목록). 어느 차의 기록이 바뀌어도 달라져서 화면을 떠나면 바로 버림(gcTime 0)
    * 남겨 두면 다시 열 때 옛 숫자가 먼저 보임
@@ -46,6 +48,8 @@ export const queryKeys = {
   /** 지난번 홈에서 본 기록 수. 서버 조회가 아니라 방금 적고 왔는지를 아는 표시 */
   seenRecordCount: () => ['seen-record-count'] as const,
   vehicleList: (page: number) => ['overview', 'vehicles', page] as const,
+  /** 중고로 넘긴 차 */
+  pastVehicles: () => ['overview', 'past-vehicles'] as const,
 }
 
 /**
@@ -57,6 +61,7 @@ export function invalidateAfterMaintenance(queryClient: QueryClient, vehicleId: 
     queryClient.invalidateQueries({ queryKey: queryKeys.maintenance(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.photos(vehicleId), exact: true }),
     queryClient.invalidateQueries({ queryKey: queryKeys.reports(vehicleId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.transfer(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.vehicleDetail(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.gettingStarted(vehicleId) }),
   ])
@@ -68,6 +73,7 @@ export function invalidateAfterFuel(queryClient: QueryClient, vehicleId: string)
     queryClient.invalidateQueries({ queryKey: queryKeys.fuel(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.photos(vehicleId), exact: true }),
     queryClient.invalidateQueries({ queryKey: queryKeys.reports(vehicleId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.transfer(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.vehicleDetail(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.nextServices(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.gettingStarted(vehicleId) }),
@@ -80,5 +86,14 @@ export function invalidateAfterExpense(queryClient: QueryClient, vehicleId: stri
     queryClient.invalidateQueries({ queryKey: queryKeys.expenses(vehicleId) }),
     queryClient.invalidateQueries({ queryKey: queryKeys.photos(vehicleId), exact: true }),
     queryClient.invalidateQueries({ queryKey: queryKeys.reports(vehicleId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.transfer(vehicleId) }),
+  ])
+}
+
+/** 일정 변경 뒤 다시 읽을 것. 이전 카드가 넘어갈 일정 수를 셈 */
+export function invalidateAfterRenewal(queryClient: QueryClient, vehicleId: string) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.renewals(vehicleId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.transfer(vehicleId) }),
   ])
 }

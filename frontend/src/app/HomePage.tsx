@@ -23,7 +23,7 @@ const Dashboard = lazy(() =>
 )
 
 /**
- * '/' 의 세 얼굴: 비로그인 → 소개, 0대 → 등록 권유, 1대 이상 → 통계
+ * '/' 의 세 얼굴: 비로그인 → 소개, 차도 기록도 없음 → 등록 권유, 나머지 → 통계
  * 소개는 언어마다 주소가 있음(/en·/ja·/zh). 갈림만 여기. 통계 화면은 features/summary
  */
 export function HomePage() {
@@ -70,7 +70,8 @@ function SignedInHome({ nickname }: { nickname: string }) {
     )
   }
 
-  if (data === undefined || data.vehicleCount === 0) {
+  // 차를 모두 팔았어도 쓴 돈과 기록은 통계로. 처음 온 사람만 등록 권유
+  if (data === undefined || (data.vehicleCount === 0 && !(data.recordCount > 0))) {
     return <EmptyGarage />
   }
 

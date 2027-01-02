@@ -8,14 +8,15 @@ const FEATURE_DEPENDENCIES: Record<string, string[]> = {
   // 백엔드 account → user 와 같은 방향. 프로필 화면이 계정 구역을 얹음
   account: ['auth', 'maintenance'],
   auth: [],
-  // 차량 상세가 정비·주유·지출·일정·공유·리포트 카드를 얹음. photos 는 내 차 사진을 줄여 올리는 도구
-  vehicles: ['maintenance', 'fuel', 'expenses', 'renewals', 'shares', 'reports', 'photos'],
+  // 차량 상세가 정비·주유·지출·일정·공유·이전·리포트 카드를 얹음. photos 는 내 차 사진을 줄여 올리는 도구
+  vehicles: ['maintenance', 'fuel', 'expenses', 'renewals', 'shares', 'transfers', 'reports', 'photos'],
   maintenance: ['photos'],
   fuel: ['photos'],
   expenses: ['photos'],
   photos: [],
   renewals: [],
   shares: [],
+  transfers: [],
   // 홈 요약. 정비 종류(ServiceType)·지출 종류(ExpenseCategory) 타입, 일정의 이름·남은 날 문구
   summary: ['maintenance', 'expenses', 'renewals'],
   // 연간 리포트. 홈의 월별 차트, 정비 종류 이름·남은 양 문구를 같이 씀

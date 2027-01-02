@@ -18,6 +18,7 @@ import type { RecordListHandle } from '@/shared/lib/hooks/useRecordList'
 import { invalidateAfterFuel, queryKeys } from '@/shared/api/queryKeys'
 import { deleteFuelRecord, fetchFuelRecords } from '@/features/fuel/api/endpoints'
 import type { FuelRecordResponse, FuelType, VehiclePowertrain } from '@/features/fuel/api/types'
+import { ReadOnlyPhotos } from '@/features/photos/components/RecordPhotos'
 import { PhotoBadge } from '@/features/photos/components/PhotoBadge'
 import { usePhotoCounts } from '@/features/photos/components/usePhotoCounts'
 
@@ -32,11 +33,13 @@ interface Props {
   currentOdometer: number
   /** 기록 변경 시 부모에 알림. 차량 주행거리 409 문구 정리 */
   onChanged: () => void
+  /** 지난 차량. 보기만 */
+  readOnly?: boolean
   /** 차량 화면의 기록하기 버튼이 새 기록 폼을 열 때 */
   ref?: Ref<RecordListHandle>
 }
 
-export function FuelSection({ vehicleId, powertrain, fuelType, currency, currentOdometer, onChanged, ref }: Props) {
+export function FuelSection({ vehicleId, powertrain, fuelType, currency, currentOdometer, onChanged, readOnly = false, ref }: Props) {
   const { t, f } = useI18n()
   const photoCounts = usePhotoCounts(vehicleId)
   const queryClient = useQueryClient()
@@ -112,7 +115,7 @@ export function FuelSection({ vehicleId, powertrain, fuelType, currency, current
       {/* 좁은 화면은 줄바꿈으로 접기 */}
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-y-3">
         <CardTitle className="min-w-0">{t.fuel.titles[powertrain]}</CardTitle>
-        {editing === 'closed' && (
+        {editing === 'closed' && !readOnly && (
           <Button ref={addButtonRef} size="sm" variant="secondary" onClick={list.openNew}>
             {t.fuel.adds[powertrain]}
           </Button>
@@ -258,6 +261,7 @@ export function FuelSection({ vehicleId, powertrain, fuelType, currency, current
                         {record.memo !== null && record.memo !== '' && (
                           <span className="truncate text-caption text-muted-foreground">{record.memo}</span>
                         )}
+                        {readOnly && <ReadOnlyPhotos vehicleId={vehicleId} recordId={record.id} count={photoCounts.get(record.id)} />}
                       </div>
 
                       {/* 폰에서는 왼쪽 줄로 내려와서 왼쪽 맞춤. 오른쪽 맞춤이면 행마다 시작 위치가 갈림 */}
@@ -275,34 +279,36 @@ export function FuelSection({ vehicleId, powertrain, fuelType, currency, current
                         )}
                       </div>
 
-                      <div className="ml-auto flex shrink-0 gap-1">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={(event) => list.edit(record, event.currentTarget)}
-                          disabled={isDeleting(record.id)}
-                          aria-label={t.common.editOf(`${f.date(record.fueledAt)} ${f.distance(record.odometer)}`)}
-                        >
-                          {t.common.edit}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => list.handleDelete(record.id)}
-                          disabled={isDeleting(record.id)}
-                          // 삭제 중에는 보이는 글자 그대로. 이름을 덮어쓰면 삭제 중… 이 안 읽힘
-                          aria-label={
-                            isDeleting(record.id)
-                              ? t.common.deleting
-                              : t.common.deleteOf(`${f.date(record.fueledAt)} ${f.distance(record.odometer)}`)
-                          }
-                        >
-                          <StableLabel
-                            shown={isDeleting(record.id) ? t.common.deleting : t.common.delete}
-                            widest={t.common.deleting}
-                          />
-                        </Button>
-                      </div>
+                      {!readOnly && (
+                        <div className="ml-auto flex shrink-0 gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={(event) => list.edit(record, event.currentTarget)}
+                            disabled={isDeleting(record.id)}
+                            aria-label={t.common.editOf(`${f.date(record.fueledAt)} ${f.distance(record.odometer)}`)}
+                          >
+                            {t.common.edit}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => list.handleDelete(record.id)}
+                            disabled={isDeleting(record.id)}
+                            // 삭제 중에는 보이는 글자 그대로. 이름을 덮어쓰면 삭제 중… 이 안 읽힘
+                            aria-label={
+                              isDeleting(record.id)
+                                ? t.common.deleting
+                                : t.common.deleteOf(`${f.date(record.fueledAt)} ${f.distance(record.odometer)}`)
+                            }
+                          >
+                            <StableLabel
+                              shown={isDeleting(record.id) ? t.common.deleting : t.common.delete}
+                              widest={t.common.deleting}
+                            />
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   </li>
                 )

@@ -10,8 +10,8 @@ import { renderWithProviders } from '@/shared/lib/renderWithProviders'
 // 캔버스 그림이라 jsdom 에서 못 그림
 vi.mock('@/shared/ui/companion', () => ({ Companion: () => null }))
 
-vi.mock('@/features/vehicles/api/endpoints', () => ({ fetchVehicles: vi.fn() }))
-const { fetchVehicles } = await import('@/features/vehicles/api/endpoints')
+vi.mock('@/features/vehicles/api/endpoints', () => ({ fetchVehicles: vi.fn(), fetchPastVehicles: vi.fn() }))
+const { fetchVehicles, fetchPastVehicles } = await import('@/features/vehicles/api/endpoints')
 
 function vehicle(partial: Partial<VehicleResponse> = {}): VehicleResponse {
   return {
@@ -32,6 +32,7 @@ function vehicle(partial: Partial<VehicleResponse> = {}): VehicleResponse {
     role: 'OWNER',
     ownerNickname: null,
     currency: 'KRW',
+    archived: false,
     ...partial,
   }
 }
@@ -52,6 +53,8 @@ describe('VehicleListPage', () => {
   afterEach(cleanup)
   beforeEach(() => {
     vi.mocked(fetchVehicles).mockReset()
+    vi.mocked(fetchPastVehicles).mockReset()
+    vi.mocked(fetchPastVehicles).mockResolvedValue([])
   })
 
   it('행마다 번호판·이름·연식·주행거리, 대수는 설명에', async () => {
@@ -169,5 +172,19 @@ describe('VehicleListPage', () => {
 
     await waitFor(() => expect(vi.mocked(fetchVehicles).mock.calls.at(-1)?.[0]).toBe(0))
     expect(await screen.findByText('첫쪽')).toBeTruthy()
+  })
+
+  it('중고로 넘긴 차가 있을 때만 맨 아래에 지난 차량 링크를 둔다. 지금 차가 없어도', async () => {
+    vi.mocked(fetchVehicles).mockResolvedValue(page([vehicle()]))
+    const first = renderList()
+    await screen.findByText('현대 아반떼')
+    expect(screen.queryByText(/지난 차량/)).toBeNull()
+    first.unmount()
+
+    vi.mocked(fetchVehicles).mockResolvedValue(page([]))
+    vi.mocked(fetchPastVehicles).mockResolvedValue([vehicle({ archived: true })])
+    renderList()
+    const link = await screen.findByText('지난 차량 1대')
+    expect(link.closest('a')?.getAttribute('href')).toBe('/vehicles/archived')
   })
 })

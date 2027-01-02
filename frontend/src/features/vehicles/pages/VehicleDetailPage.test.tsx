@@ -58,6 +58,7 @@ vi.mock('@/features/maintenance/components/DistanceRoad', () => ({ DistanceRoad:
 vi.mock('@/features/maintenance/components/NextServiceCard', () => ({
   NextServiceCard: ({ canEditIntervals }: { canEditIntervals: boolean }) => <p>다음 정비 {String(canEditIntervals)}</p>,
 }))
+vi.mock('@/features/transfers/components/TransferCard', () => ({ TransferCard: () => <p>이전 카드</p> }))
 vi.mock('@/features/shares/components/ShareCard', () => ({ ShareCard: () => <p>공유 카드</p> }))
 vi.mock('@/features/shares/components/MemberNotice', () => ({
   MemberNotice: ({ ownerNickname, onLeft }: { ownerNickname: string; onLeft: () => void }) => (
@@ -105,6 +106,7 @@ const vehicle: VehicleResponse = {
   role: 'OWNER',
   ownerNickname: null,
   currency: 'KRW',
+  archived: false,
 }
 
 function Where() {
@@ -355,5 +357,18 @@ describe('VehicleDetailPage 콜백', () => {
     expect((await screen.findAllByRole('alert'))[0].textContent).toBe('차량을 불러오지 못했습니다.')
     expect(screen.getByText('정비 카드')).toBeTruthy()
   })
-})
 
+  it('지난 차량은 기록을 읽기만 하고, 쓰는 카드와 앞날을 말하는 카드가 없다. 삭제는 남는다', async () => {
+    vi.mocked(fetchVehicle).mockResolvedValue({ ...vehicle, archived: true })
+    renderPage()
+    await screen.findByText('정비 카드')
+
+    expect(screen.getByText('중고로 넘긴 차입니다. 기록을 보거나 차를 지울 수만 있습니다.')).toBeTruthy()
+    for (const gone of ['차량 정보 카드', '공유 카드', '이전 카드', '일정 카드', /다음 정비/, '정비 기록하기']) {
+      expect(screen.queryByText(gone), String(gone)).toBeNull()
+    }
+    expect(spy.props.maintenance.readOnly).toBe(true)
+    expect(spy.props.fuel.readOnly).toBe(true)
+    expect(screen.getAllByRole('button', { name: '차량 삭제' }).length).toBeGreaterThan(0)
+  })
+})

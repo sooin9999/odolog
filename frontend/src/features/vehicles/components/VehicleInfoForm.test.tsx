@@ -27,6 +27,7 @@ const vehicle: VehicleResponse = {
   role: 'OWNER',
   ownerNickname: null,
   currency: 'KRW',
+  archived: false,
 }
 
 function openForm(v: VehicleResponse = vehicle, onUpdated = vi.fn()) {

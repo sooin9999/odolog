@@ -19,7 +19,7 @@ import { paintOf } from '@/shared/lib/paint'
 import type { Paint } from '@/shared/lib/paint'
 import { usePageInRange } from '@/shared/lib/hooks/usePageInRange'
 import { useShownPage } from '@/shared/lib/hooks/useShownPage'
-import { fetchVehicles } from '@/features/vehicles/api/endpoints'
+import { fetchPastVehicles, fetchVehicles } from '@/features/vehicles/api/endpoints'
 
 export function VehicleListPage() {
   const { t, f } = useI18n()
@@ -53,6 +53,7 @@ export function VehicleListPage() {
     return (
       <Page eyebrow={t.eyebrows.garage} title={t.vehicles.list.title}>
         {error !== null ? <ErrorText message={errorMessage(error, t, t.vehicles.list.loadFailed)} /> : <EmptyGarage />}
+        <PastVehiclesLink />
       </Page>
     )
   }
@@ -147,8 +148,23 @@ export function VehicleListPage() {
           hasNext={shown.hasNext}
           onChange={changePage}
         />
+        <PastVehiclesLink />
       </div>
     </Page>
+  )
+}
+
+/** 중고로 넘긴 차가 있을 때만. 못 읽으면 조용히 생략(목록이 주인공) */
+function PastVehiclesLink() {
+  const { t, f } = useI18n()
+  const { data = [] } = useQuery({ queryKey: queryKeys.pastVehicles(), queryFn: fetchPastVehicles, gcTime: 0 })
+  if (data.length === 0) return null
+
+  return (
+    // -ml-3.5: 버튼 안쪽 여백만큼 당겨 목록의 왼쪽 선에 맞춤
+    <Button size="sm" variant="ghost" className="-ml-3.5 self-start" render={<Link to="/vehicles/archived" />}>
+      {t.transfers.past.link(f.count(data.length))}
+    </Button>
   )
 }
 

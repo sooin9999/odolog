@@ -59,12 +59,21 @@ function energiesOf(powertrain: VehiclePowertrain): Energy[] {
 }
 
 /** 연비·전비 카드. 기록이 바뀌면 캐시 무효화로 재조회. 같은 조회를 카드들이 나눠 씀 */
-export function FuelSummaryCard({ vehicleId, powertrain }: { vehicleId: string; powertrain: VehiclePowertrain }) {
+export function FuelSummaryCard({
+  vehicleId,
+  powertrain,
+  readOnly = false,
+}: {
+  vehicleId: string
+  powertrain: VehiclePowertrain
+  /** 지난 차량. 초기화 버튼 없이 */
+  readOnly?: boolean
+}) {
   return (
     <>
       {energiesOf(powertrain).map((energy, index) => (
         // 합계 칸(건수·주행·비용)은 첫 카드에만. 플러그인에서 두 번 보이지 않게
-        <EnergyCard key={energy} vehicleId={vehicleId} energy={energy} powertrain={powertrain} totals={index === 0} />
+        <EnergyCard key={energy} vehicleId={vehicleId} energy={energy} powertrain={powertrain} totals={index === 0} readOnly={readOnly} />
       ))}
     </>
   )
@@ -75,11 +84,13 @@ function EnergyCard({
   energy,
   powertrain,
   totals,
+  readOnly,
 }: {
   vehicleId: string
   energy: Energy
   powertrain: VehiclePowertrain
   totals: boolean
+  readOnly: boolean
 }) {
   const { t, f } = useI18n()
   const electric = energy === 'ELECTRIC'
@@ -123,7 +134,8 @@ function EnergyCard({
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>{s.title}</CardTitle>
         {/* 계산된 평균이 없으면 초기화할 것도 없어 버튼 없음. 해제는 기준점이 있으면 늘 */}
-        {view !== undefined &&
+        {!readOnly &&
+          view !== undefined &&
           view.latestRecordId !== null &&
           (view.resetPointId === null ? (
             view.average !== null && (

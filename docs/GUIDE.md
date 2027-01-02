@@ -324,7 +324,7 @@ flowchart TB
 
     subgraph Frontend["프론트엔드 frontend/src"]
         direction TB
-        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · expenses · renewals · shares · photos · summary · reports"]
+        APP["app<br/>라우트·레이아웃·홈 갈림"] --> FEAT["features<br/>auth · account · vehicles · maintenance · fuel · expenses · renewals · shares · transfers · photos · summary · reports"]
         FEAT --> SHR["shared<br/>api · i18n · lib · theme · ui"]
     end
 ```
@@ -345,7 +345,7 @@ flowchart TB
 | `transfer` | `common` · `user` · `vehicle` · `maintenance` · `fuel` · `expense` · `renewal` · `share` |
 | `reminder` | `common` · `user` · `maintenance` · `renewal` · `summary` |
 
-프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals·shares·reports·photos`, `reports → summary·maintenance`(상세 화면이 그 카드들을 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
+프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals·shares·transfers·reports·photos`, `reports → summary·maintenance`(상세 화면이 그 카드들을 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
 "회원 탈퇴"처럼 차·정비·주유를 모두 지워야 하는 일을 `UserService` 에 넣으면 거꾸로 가는 화살표가 생긴다 — 그래서 그런 일은
 **조율 층**(`account`·`garage`·`summary`)이 맡는다. 이 방향은 **테스트가 지킨다**: 백엔드 `DependencyDirectionTest`, 프론트
 `src/dependency-direction.test.ts` 가 import 를 훑어 허용 목록 밖이면 실패한다.
@@ -694,7 +694,7 @@ flowchart TB
 
 ### `transfer` — 차량 이전
 
-화면은 아직 없고 서버만 있다(2027-01-02).
+웹 화면은 `features/transfers/`, 판 차를 보는 화면은 `/vehicles/archived`. iOS 화면은 아직 없다(2027-01-02).
 
 | | |
 |---|---|
@@ -787,12 +787,13 @@ URL 은 `/api/users/me/…` 인데 패키지는 `account` 다 — `user` 에 두
 | `app/` | 주소 22개(`App.tsx`), 홈 갈림(`HomePage`), 언어별 소개 화면(`/`·`/en`·`/ja`·`/zh`)·약관·검색용 안내 글 셋(`guide/`)·404, 화면별 제목·검색 노출 설정(`usePageHead`), `ProtectedRoute`, 헤더·푸터, 화면 조각을 못 받았을 때의 안내(`ScreenErrorBoundary`). 여러 기능을 아는 유일한 층 |
 | `features/auth/` | 로그인·가입·재설정·주소 변경 확정·알림 메일 끄기 화면, `AuthContext`(세션 복구·로그인·로그아웃·탈퇴·401 처리) |
 | `features/account/` | 프로필(`/me`) — 계정·이메일 주소·비밀번호·언어/단위/통화/시간대·알림 메일·화면 테마·캐릭터·홈 화면 설치·내 정비 종류·내보내기/가져오기·탈퇴 |
-| `features/vehicles/` | 차량 목록·등록·상세. 상세가 정비·주유·지출·일정·공유 카드를 얹는다. 주행거리·차량 정보 폼, 시작하기 카드 |
+| `features/vehicles/` | 차량 목록·등록·상세. 상세가 정비·주유·지출·일정·공유·이전 카드를 얹는다. 지난 차량 목록(`/vehicles/archived`). 주행거리·차량 정보 폼, 시작하기 카드 |
 | `features/maintenance/` | 정비 이력 목록·폼, 빠른 정비, 다음 정비 카드, 주기 폼, 주행선(`DistanceRoad`), 내 정비 종류(자기 라우트 없음) |
 | `features/fuel/` | 주유·충전 목록·폼, 연비·전비 카드(자기 라우트 없음) |
 | `features/expenses/` | 기타 지출 목록·폼(자기 라우트 없음) |
 | `features/renewals/` | 날짜로 돌아오는 일 카드·폼(자기 라우트 없음). 마감일 칸만 앞날을 받는다 |
 | `features/shares/` | 차량 공유 — 주인의 공유 카드, 공유받은 차의 그만두기, 수락 화면(`/vehicle-invitations/accept`) |
+| `features/transfers/` | 차량 이전 — 주인의 이전 카드, 수락 화면(`/vehicle-transfers/accept`) |
 | `features/photos/` | 영수증 사진(자기 라우트 없음). 기록 수정 폼의 사진 구역과 목록 행의 카메라 표시 |
 | `features/summary/` | 홈 대시보드와 차트(라이브러리 없이 HTML/CSS) |
 | `features/reports/` | 연간 리포트 화면(`/vehicles/:id/report?year=`)과 차량 상세의 카드. PDF 는 브라우저 인쇄(iOS 앱은 `ReportPDF` 가 A4 로 직접 그림) |

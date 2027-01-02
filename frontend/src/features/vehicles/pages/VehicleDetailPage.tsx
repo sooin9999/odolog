@@ -23,11 +23,12 @@ import { RenewalCard } from '@/features/renewals/components/RenewalCard'
 import { FuelSummaryCard } from '@/features/fuel/components/FuelSummaryCard'
 import { AnnualReportCard } from '@/features/reports/components/AnnualReportCard'
 import { ShareCard } from '@/features/shares/components/ShareCard'
+import { TransferCard } from '@/features/transfers/components/TransferCard'
 import { MemberNotice } from '@/features/shares/components/MemberNotice'
 import { Button } from '@/shared/ui/base/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/base/card'
 import { Page } from '@/shared/ui/layout/page'
-import { ErrorText, Skeleton } from '@/shared/ui/state'
+import { ErrorText, NoticeText, Skeleton } from '@/shared/ui/state'
 import { ApiError } from '@/shared/api/client'
 import { invalidateAfterMaintenance, queryKeys } from '@/shared/api/queryKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
@@ -75,14 +76,16 @@ export function VehicleDetailPage() {
   const [requested] = useState(() => readNewMaintenance(state))
   const openedRef = useRef(false)
   const loaded = vehicle !== undefined
+  // 중고로 넘긴 차. 서버가 쓰기를 모두 거절하므로 쓰는 것과 앞날(다음 정비·일정)을 뺌
+  const archived = vehicle?.archived === true
   useEffect(() => {
-    if (!loaded || requested === null || openedRef.current) return
+    if (!loaded || archived || requested === null || openedRef.current) return
     openedRef.current = true
     // 새로 고침·뒤로 가기에 다시 열리지 않게 기록에서 지움. navigate 로 바꾸면 화면이 맨 위로 올라감
     window.history.replaceState({ ...window.history.state, usr: null }, '')
     maintenanceRef.current?.openNew(requested)
     scrollToSection('maintenance-section')
-  }, [loaded, requested])
+  }, [loaded, archived, requested])
 
   // 응답으로 받은 차량으로 캐시 교체. 재조회 불필요
   // 먼저 출발한 재조회(기록 저장 뒤 무효화)가 늦게 도착해 새 값을 옛 값으로 덮지 않게 취소 후 교체
@@ -174,10 +177,11 @@ export function VehicleDetailPage() {
   // 주인만의 카드. 두 열이면 왼쪽 열, 한 열이면 기록 아래
   // CSS 로 숨겨 두 번 그리지 않음. 입력칸 id 가 겹치고 열어 둔 수정 폼이 둘이 됨
   // 응답으로 바로 교체. 재조회 불필요
-  const ownerCards = isOwner && (
+  const ownerCards = isOwner && !archived && (
     <>
       <VehicleInfoForm vehicle={vehicle} onUpdated={replaceVehicle} />
       <ShareCard vehicleId={vehicle.id} />
+      <TransferCard vehicleId={vehicle.id} />
     </>
   )
 
@@ -222,7 +226,11 @@ export function VehicleDetailPage() {
   return (
     // 머리말은 Page 담당
     <Page
-      back={{ to: '/vehicles', label: t.vehicles.myVehicles }}
+      back={
+        archived
+          ? { to: '/vehicles/archived', label: t.transfers.past.title }
+          : { to: '/vehicles', label: t.vehicles.myVehicles }
+      }
       // 차량 식별은 번호판
       eyebrow={vehicle.plateNumber}
       title={`${vehicle.manufacturer} ${vehicle.modelName}`}
@@ -236,8 +244,9 @@ export function VehicleDetailPage() {
       }
     >
       {error !== null && <ErrorText message={errorMessage(error, t, t.vehicles.detail.loadFailed)} />}
+      {archived && <NoticeText message={t.transfers.past.notice} />}
 
-      <VehiclePicture vehicle={vehicle} editable={isOwner} onUpdated={replaceVehicle}>
+      <VehiclePicture vehicle={vehicle} editable={isOwner && !archived} onUpdated={replaceVehicle}>
         {/* 종류를 모르는 차는 그림 없이. 차량 정보에서 고르면 나타남 */}
         {bodyType !== null && (
           <CarStage
@@ -249,7 +258,7 @@ export function VehicleDetailPage() {
       </VehiclePicture>
 
       {/* 이 차의 지금과 앞길 한 장. 두 열보다 먼저, 화면 폭 전체로 */}
-      <DistanceRoad vehicleId={vehicle.id} odometer={vehicle.odometer} />
+      {!archived && <DistanceRoad vehicleId={vehicle.id} odometer={vehicle.odometer} />}
 
       {/*
         왼쪽 현재 상태, 오른쪽 이력·다음 정비
@@ -260,30 +269,32 @@ export function VehicleDetailPage() {
         <div className="flex flex-col gap-8 lg:gap-10">
           <OdometerHero odometer={vehicle.odometer} />
 
-          <div className="lg:hidden">{quickRecord}</div>
+          {!archived && <div className="lg:hidden">{quickRecord}</div>}
 
           {/*
             차량 주행거리를 key 로. 정비·주유로 값이 오르면 폼 재생성, 옛 값 저장 방지
             접두사: 형제 key 충돌 방지
           */}
-          <OdometerForm
-            key={`odometer-form-${vehicle.odometer}`}
-            vehicle={vehicle}
-            onUpdated={(updated) => {
-              replaceVehicle(updated)
-              // 지남 판정이 차량의 현재 주행거리 기준
-              void queryClient.invalidateQueries({ queryKey: queryKeys.nextServices(id) })
-            }}
-            conflict={odometerConflict}
-            onConflict={(message) => {
-              setOdometerConflict(message === null ? null : { message, staleOdometer: vehicle.odometer })
-              // 다른 곳에서 값이 오름. 최신 값을 받아 입력 기준도 맞춤
-              if (message !== null) {
-                void queryClient.invalidateQueries({ queryKey: queryKeys.vehicleDetail(id) })
+          {!archived && (
+            <OdometerForm
+              key={`odometer-form-${vehicle.odometer}`}
+              vehicle={vehicle}
+              onUpdated={(updated) => {
+                replaceVehicle(updated)
+                // 지남 판정이 차량의 현재 주행거리 기준
                 void queryClient.invalidateQueries({ queryKey: queryKeys.nextServices(id) })
-              }
-            }}
-          />
+              }}
+              conflict={odometerConflict}
+              onConflict={(message) => {
+                setOdometerConflict(message === null ? null : { message, staleOdometer: vehicle.odometer })
+                // 다른 곳에서 값이 오름. 최신 값을 받아 입력 기준도 맞춤
+                if (message !== null) {
+                  void queryClient.invalidateQueries({ queryKey: queryKeys.vehicleDetail(id) })
+                  void queryClient.invalidateQueries({ queryKey: queryKeys.nextServices(id) })
+                }
+              }}
+            />
+          )}
 
           {twoColumns && ownerCards}
 
@@ -296,19 +307,21 @@ export function VehicleDetailPage() {
             재조회는 캐시 무효화. 카드를 다시 만들지 않아 열어 둔 폼·필터·페이지 유지
             타던 차의 첫 단계 안내. 다 끝나면 스스로 사라짐
           */}
-          <GettingStartedCard
-            vehicle={vehicle}
-            onServicesSaved={() => {
-              clearOdometerConflict()
-              // 다른 종류로 저장된 기록이 안 보이면 실패로 오해. 첫 장·전체로
-              setMaintenanceView(ALL_MAINTENANCE)
-              // 그때 주행거리를 적었다면 차량 값이 올랐을 수 있음
-              void invalidateAfterMaintenance(queryClient, id)
-            }}
-          />
+          {!archived && (
+            <GettingStartedCard
+              vehicle={vehicle}
+              onServicesSaved={() => {
+                clearOdometerConflict()
+                // 다른 종류로 저장된 기록이 안 보이면 실패로 오해. 첫 장·전체로
+                setMaintenanceView(ALL_MAINTENANCE)
+                // 그때 주행거리를 적었다면 차량 값이 올랐을 수 있음
+                void invalidateAfterMaintenance(queryClient, id)
+              }}
+            />
+          )}
 
           {/* 넓은 화면은 오른쪽 열 맨 위. 폰은 왼쪽 열의 주행거리 바로 아래(같은 카드, 한쪽만 보임) */}
-          <div className="hidden lg:block">{quickRecord}</div>
+          {!archived && <div className="hidden lg:block">{quickRecord}</div>}
 
           {/* 계산 결과. 입력칸이 없다는 것을 묶음 이름으로 먼저 말함 */}
           <Group
@@ -317,20 +330,22 @@ export function VehicleDetailPage() {
             title={t.vehicles.detail.autoGroup}
             hint={t.vehicles.detail.autoGroupHint}
           >
-            <NextServiceCard vehicleId={vehicle.id} canEditIntervals={isOwner} />
-            <FuelSummaryCard vehicleId={vehicle.id} powertrain={vehicle.powertrain} />
+            {!archived && <NextServiceCard vehicleId={vehicle.id} canEditIntervals={isOwner} />}
+            <FuelSummaryCard vehicleId={vehicle.id} powertrain={vehicle.powertrain} readOnly={archived} />
             <AnnualReportCard vehicleId={vehicle.id} />
           </Group>
 
           {/* 직접 적는 앞날. 계산도 이력도 아니라 따로 묶음 */}
-          <Group
-            id="schedule-group"
-            icon={<CalendarClock aria-hidden="true" />}
-            title={t.vehicles.detail.scheduleGroup}
-            hint={t.vehicles.detail.scheduleGroupHint}
-          >
-            <RenewalCard vehicleId={vehicle.id} />
-          </Group>
+          {!archived && (
+            <Group
+              id="schedule-group"
+              icon={<CalendarClock aria-hidden="true" />}
+              title={t.vehicles.detail.scheduleGroup}
+              hint={t.vehicles.detail.scheduleGroupHint}
+            >
+              <RenewalCard vehicleId={vehicle.id} />
+            </Group>
+          )}
 
           <Group
             id="record-group"
@@ -348,6 +363,7 @@ export function VehicleDetailPage() {
                 view={maintenanceView}
                 onViewChange={setMaintenanceView}
                 onChanged={clearOdometerConflict}
+                readOnly={archived}
               />
             </div>
 
@@ -362,10 +378,11 @@ export function VehicleDetailPage() {
                 currency={vehicle.currency}
                 currentOdometer={vehicle.odometer}
                 onChanged={clearOdometerConflict}
+                readOnly={archived}
               />
             </div>
             <div id="expense-section" tabIndex={-1} className="scroll-mt-28 outline-none">
-              <ExpenseSection ref={expenseRef} vehicleId={vehicle.id} currency={vehicle.currency} />
+              <ExpenseSection ref={expenseRef} vehicleId={vehicle.id} currency={vehicle.currency} readOnly={archived} />
             </div>
           </Group>
 

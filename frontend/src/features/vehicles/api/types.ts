@@ -84,6 +84,8 @@ export interface VehicleResponse {
   ownerNickname: string | null
   /** 새 기록 금액의 통화. 기록은 주인의 통화를 따름 */
   currency: string
+  /** 중고로 넘긴 차. 보기와 삭제만(서버 409) */
+  archived: boolean
 }
 
 export type VehicleRole = 'OWNER' | 'MEMBER'

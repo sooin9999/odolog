@@ -29,6 +29,7 @@ const vehicle: VehicleResponse = {
   role: 'OWNER',
   ownerNickname: null,
   currency: 'KRW',
+  archived: false,
 }
 
 describe('OdometerForm — 앞서 뜬 409 안내', () => {

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { acceptInvitation, previewInvitation } from '@/features/shares/api/endpoints'
@@ -11,6 +11,7 @@ import { ApiError } from '@/shared/api/client'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { errorMessage } from '@/shared/i18n/errorMessage'
+import { useLinkToken } from '@/shared/lib/hooks/useLinkToken'
 
 /**
  * 공유 초대 링크. 로그인한 뒤에(보호 라우트) 어느 차인지 보이고 버튼을 눌러야 수락
@@ -18,20 +19,9 @@ import { errorMessage } from '@/shared/i18n/errorMessage'
  */
 export function AcceptInvitationPage() {
   const { t } = useI18n()
-  const [params] = useSearchParams()
   const navigate = useNavigate()
-  const location = useLocation()
   const queryClient = useQueryClient()
-  // 주소의 토큰은 읽자마자 history.state 로 옮김. 주소창에 남지 않고 새로고침에는 남게
-  const [token] = useState(
-    () => params.get('token') ?? (location.state as { token?: string } | null)?.token ?? '',
-  )
-
-  useEffect(() => {
-    if (params.has('token')) {
-      navigate(location.pathname, { replace: true, state: { token } })
-    }
-  }, [params, token, location.pathname, navigate])
+  const token = useLinkToken()
 
   const { data: preview, isPending, error: previewError } = useQuery({
     queryKey: ['vehicle-invitation', token],
