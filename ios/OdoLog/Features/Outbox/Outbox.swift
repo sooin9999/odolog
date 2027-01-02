@@ -160,15 +160,24 @@ final class Outbox {
         defer { sending = false }
 
         var delivered = false
+        // 차마다 한 번만 물음
+        var currencies: [String: String] = [:]
         let ids = entries.filter { $0.belongs(to: user) && $0.state == .waiting }.map(\.id)
         sendLoop: for id in ids {
             guard let entry = entries.first(where: { $0.id == id }), entry.state == .waiting else { continue }
-            // 서버는 차 주인의 지금 통화로 받음. 그사이 바꿨으면 금액이 다른 돈이 됨
-            if entry.hasMoney, entry.currency != (OfflineCache.vehicle(entry.vehicleId)?.currency ?? user.currency) {
-                mark(id, .rejected, status: nil, code: Self.currencyChanged, field: nil)
-                continue
-            }
             do throws(APIError) {
+                // 서버는 차 주인의 지금 통화로 받음. 그사이 바꿨으면 금액이 다른 돈이 됨
+                // 기기에 남은 차량 값은 통화를 바꾸기 전 것일 수 있어 서버에 물음
+                if entry.hasMoney {
+                    if currencies[entry.vehicleId] == nil {
+                        let vehicle = try await VehiclesAPI.fetch(entry.vehicleId)
+                        currencies[entry.vehicleId] = vehicle.currency ?? user.currency
+                    }
+                    if entry.currency != currencies[entry.vehicleId] {
+                        mark(id, .rejected, status: nil, code: Self.currencyChanged, field: nil)
+                        continue
+                    }
+                }
                 try await send(entry)
                 remove(id)
                 delivered = true
