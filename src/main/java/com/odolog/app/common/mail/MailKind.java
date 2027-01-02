@@ -7,6 +7,7 @@ public enum MailKind {
     PASSWORD_RESET(true),
     EMAIL_CHANGE(true),
     SHARE_INVITE(false),
+    VEHICLE_TRANSFER(false),
     REMINDER(false);
 
     private final boolean usesReserve;

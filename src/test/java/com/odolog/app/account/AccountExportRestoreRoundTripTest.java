@@ -40,6 +40,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -261,6 +262,12 @@ class AccountExportRestoreRoundTripTest {
     @DisplayName("새 계정에 넣고 다시 내보내면 처음 파일과 같다 — 내보내기에만 더하고 가져오기에 빠뜨린 칸이 있으면 갈린다")
     void reexportIsIdentical() throws Exception {
         User source = userRepository.save(new User("source@odolog.com", "encoded-pw", "원본"));
+        // 판 뒤에 같은 번호판으로 되산 차. 지난 차량과 지금 차가 합쳐지지 않는지
+        Vehicle sold = new Vehicle(source, "12가3456", "기아", "EV6", 2024);
+        sold.updateOdometer(30000);
+        sold.archive(LocalDateTime.of(2026, 2, 1, 10, 30));
+        vehicleRepository.save(sold);
+        expenseRepository.save(new Expense(sold, ExpenseCategory.WASH, 7000, "KRW", LocalDate.of(2026, 1, 1), null));
         Vehicle vehicle = new Vehicle(source, "12가3456", "기아", "EV6", 2024);
         // 직접 적은 값과 기록이 올린 값이 다른 차
         vehicle.updateOdometer(40100);
@@ -301,9 +308,14 @@ class AccountExportRestoreRoundTripTest {
                 AccountRestoreRequest.class));
 
         assertThat(exportedVehicles(target)).isEqualTo(first);
+        // 한 번 더 넣어도 지난 차량의 기록이 늘지 않음
+        accountRestoreService.restore(target.getId(), objectMapper.readValue(
+                objectMapper.writeValueAsString(accountExportService.export(source.getId(), Instant.now())),
+                AccountRestoreRequest.class));
+        assertThat(exportedVehicles(target)).isEqualTo(first);
         // 비어 있는 채로 같은 것이 아닌지
         assertThat(first).contains("BLUE", "#1F8A8C", "DIESEL", "PLUG_IN_HYBRID", "블랙박스 점검", "INSPECTION", "PARKING", "TIRE",
-                "\"intendedDay\":31");
+                "\"intendedDay\":31", "\"archivedAt\":\"2026-02-01T10:30");
     }
 
     /** 차량과 만든 종류. 넣은 시각은 계정마다 달라 뺌 */
@@ -329,7 +341,7 @@ class AccountExportRestoreRoundTripTest {
         Map<String, Set<String>> exported = Map.of(
                 "vehicles", Set.of("plate_number", "manufacturer", "model_name", "model_year", "odometer",
                         "stated_odometer", "color",
-                        "custom_color", "powertrain", "fuel_type", "body_type"),
+                        "custom_color", "powertrain", "fuel_type", "body_type", "archived_at"),
                 "maintenance_records", Set.of("type", "custom_type_id", "description", "cost", "currency",
                         "service_odometer", "service_date"),
                 "fuel_records", Set.of("fueled_at", "odometer", "liters", "total_cost", "currency", "memo",

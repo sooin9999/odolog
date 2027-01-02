@@ -104,7 +104,10 @@ class ApiAccessTest {
             Map.entry("POST /api/vehicles/{vehicleId}/shares/invitations", "{\"email\":\"x@odolog.com\"}"),
             Map.entry("DELETE /api/vehicles/{vehicleId}/shares/invitations/{invitationId}", NO_BODY),
             Map.entry("DELETE /api/vehicles/{vehicleId}/shares/members/{memberId}", NO_BODY),
-            Map.entry("DELETE /api/vehicles/{vehicleId}/shares/me", NO_BODY));
+            Map.entry("DELETE /api/vehicles/{vehicleId}/shares/me", NO_BODY),
+            Map.entry("GET /api/vehicles/{vehicleId}/transfer", NO_BODY),
+            Map.entry("POST /api/vehicles/{vehicleId}/transfer", "{\"email\":\"x@odolog.com\",\"purpose\":\"SALE\"}"),
+            Map.entry("DELETE /api/vehicles/{vehicleId}/transfer", NO_BODY));
 
     /** 공유받은 사람도 못 하는 것 */
     private static final Set<String> OWNER_ONLY = Set.of(
@@ -116,7 +119,10 @@ class ApiAccessTest {
             "GET /api/vehicles/{vehicleId}/shares",
             "POST /api/vehicles/{vehicleId}/shares/invitations",
             "DELETE /api/vehicles/{vehicleId}/shares/invitations/{invitationId}",
-            "DELETE /api/vehicles/{vehicleId}/shares/members/{memberId}");
+            "DELETE /api/vehicles/{vehicleId}/shares/members/{memberId}",
+            "GET /api/vehicles/{vehicleId}/transfer",
+            "POST /api/vehicles/{vehicleId}/transfer",
+            "DELETE /api/vehicles/{vehicleId}/transfer");
 
     @Autowired
     private WebApplicationContext context;

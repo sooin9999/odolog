@@ -18,6 +18,7 @@ public enum ErrorCode {
     COMMON_PASSWORD,
     SAME_EMAIL,
     SHARE_SELF,
+    TRANSFER_SELF,
     IMPORT_TOO_LARGE,
     PHOTO_INVALID,
     PHOTO_TOO_LARGE,
@@ -46,6 +47,8 @@ public enum ErrorCode {
     SHARE_NOT_FOUND,
     // 로그인한 채로 여는 링크라 401(세션 만료로 읽힘)이 아니라 404
     SHARE_LINK_INVALID,
+    TRANSFER_NOT_FOUND,
+    TRANSFER_LINK_INVALID,
     NOT_FOUND,
 
     // 405·415
@@ -58,6 +61,7 @@ public enum ErrorCode {
     // 409
     EMAIL_DUPLICATE,
     PLATE_DUPLICATE,
+    VEHICLE_ARCHIVED,
     SERVICE_TYPE_DUPLICATE,
     PHOTO_LIMIT,
     PHOTO_TOTAL_LIMIT,
@@ -75,6 +79,7 @@ public enum ErrorCode {
     TOO_MANY_EMAIL_CHANGE_REQUESTS,
     TOO_MANY_SHARE_INVITES,
     SHARE_INVITE_DAILY_LIMIT,
+    TOO_MANY_TRANSFER_REQUESTS,
     // 메일. 같은 주소로 1분 안에 다시 / 한 곳에서 하루 횟수 / 서비스 전체 하루 한도
     MAIL_RESEND_WAIT,
     MAIL_REQUEST_DAILY_LIMIT,

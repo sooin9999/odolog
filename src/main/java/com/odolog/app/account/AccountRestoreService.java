@@ -31,6 +31,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -93,15 +95,19 @@ public class AccountRestoreService {
         // 가장 먼저 잠금. 같은 파일을 동시에 두 번 넣어도 두 번째는 첫 번째가 넣은 기록을 보고 건너뜀
         User owner = userService.findByIdForUpdate(userId);
         // 있던 차량도 기록을 읽기 전에 한 번에 잠금. 루프 안에서 잠그면 뒤쪽 차량은 앞선 조회의 스냅숏에 묶임
-        vehicleRepository.findLockedByOwnerId(userId);
+        List<Vehicle> archived = vehicleRepository.findLockedByOwnerId(userId).stream()
+                .filter(Vehicle::isArchived).toList();
         rejectOversized(request);
-        rejectOutOfRangeDates(userToday.of(owner), request);
+        rejectOutOfRangeDates(userToday.of(owner), ZoneId.of(owner.getTimeZone()), request);
 
         Tally tally = new Tally();
         // 종류를 먼저. 기록이 이름으로 가리킴
         Map<String, CustomServiceType> serviceTypes = restoreServiceTypes(owner, request.customServiceTypes(), tally);
-        for (AccountRestoreRequest.VehicleData data : request.vehicles()) {
-            restoreVehicle(userId, owner, data, serviceTypes, tally);
+        // 지난 차량 먼저. 같은 번호판의 지금 차가 앞서 생기면 지난 차의 기록이 그 차에 붙음
+        List<AccountRestoreRequest.VehicleData> ordered = new ArrayList<>(request.vehicles());
+        ordered.sort(Comparator.comparing(data -> data.archivedAt() == null));
+        for (AccountRestoreRequest.VehicleData data : ordered) {
+            restoreVehicle(userId, owner, data, archived, serviceTypes, tally);
         }
 
         return new AccountRestoreResponse(tally.addedVehicles, tally.addedMaintenance, tally.addedFuel,
@@ -159,11 +165,20 @@ public class AccountRestoreService {
 
     /** 차량 하나. 같은 번호판이면 찾은 차에, 없으면 새로 만들어 기록·주기 추가 */
     private void restoreVehicle(Long userId, User owner, AccountRestoreRequest.VehicleData data,
-                                Map<String, CustomServiceType> serviceTypes, Tally tally) {
+                                List<Vehicle> archived, Map<String, CustomServiceType> serviceTypes, Tally tally) {
         String plateNumber = InputText.plateNumber(data.plateNumber(), "plateNumber");
         // 같은 차인지는 DB 정렬 규칙으로. 파일 안에서 앞서 만든 차도 찾음(IDENTITY 라 저장 즉시 INSERT)
-        Vehicle vehicle = vehicleRepository
-                .findLockedByOwnerIdAndPlateKey(userId, InputText.plateKey(plateNumber)).orElse(null);
+        String plateKey = InputText.plateKey(plateNumber);
+        Vehicle current = vehicleRepository.findLockedByOwnerIdAndPlateKey(userId, plateKey).orElse(null);
+        // 지난 차량은 비교용 번호판이 비어 적은 번호판으로 찾음. 팔기 전의 백업을 넣어도 같은 차가 둘이 되지 않게
+        LocalDateTime archivedAt = data.archivedAt() == null ? null
+                : data.archivedAt().atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
+        Vehicle past = archived.stream()
+                .filter(found -> InputText.plateKey(found.getPlateNumber()).equals(plateKey))
+                // 두 번 판 차. 넘긴 시각이 같은 쪽부터
+                .min(Comparator.comparing(found -> !found.getArchivedAt().equals(archivedAt))).orElse(null);
+        // 같은 번호판이 양쪽에 있으면(되산 차) 파일의 차와 같은 쪽
+        Vehicle vehicle = current == null || (archivedAt != null && past != null) ? past : current;
         boolean created = vehicle == null;
 
         if (created) {
@@ -210,6 +225,9 @@ public class AccountRestoreService {
             vehicle.updateOdometer(data.odometer());
         } else {
             vehicle.liftOdometerTo(addedHighest);
+        }
+        if (created && archivedAt != null) {
+            vehicle.archive(archivedAt);
         }
     }
 
@@ -400,8 +418,12 @@ public class AccountRestoreService {
     }
 
     /** 저장 전에 전부 검사. 하나라도 범위 밖(미래·1900년 이전)이면 아무것도 안 들어감. 오늘은 한 번만 계산 */
-    private void rejectOutOfRangeDates(LocalDate today, AccountRestoreRequest request) {
+    private void rejectOutOfRangeDates(LocalDate today, ZoneId zone, AccountRestoreRequest request) {
         for (AccountRestoreRequest.VehicleData data : request.vehicles()) {
+            if (data.archivedAt() != null) {
+                UserToday.rejectOutOfRange(today, data.archivedAt().atZoneSameInstant(zone).toLocalDate(),
+                        "archivedAt");
+            }
             for (AccountRestoreRequest.MaintenanceData record : data.maintenanceRecords()) {
                 UserToday.rejectOutOfRange(today, record.serviceDate(), "maintenanceRecords.serviceDate");
             }

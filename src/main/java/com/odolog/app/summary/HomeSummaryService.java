@@ -33,6 +33,8 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 홈 요약. vehicle·maintenance·fuel·expense·renewal 을 읽는 조회 전용 조율 층
@@ -73,19 +75,21 @@ public class HomeSummaryService {
 
     /** 홈과 같은 계산·순서, 건수 제한 없음 */
     public Upcoming findUpcoming(Long ownerId, LocalDate today) {
-        List<Vehicle> vehicles = vehicleRepository.findAllAccessibleBy(ownerId);
+        List<Vehicle> vehicles = current(vehicleRepository.findAllAccessibleBy(ownerId));
         Map<Long, List<NextService>> nextByVehicle = nextByVehicle(vehicles,
                 maintenanceRecordRepository.findAllAccessibleBy(ownerId),
                 fuelRecordRepository.findAllAccessibleBy(ownerId),
                 serviceIntervalRepository.findAllAccessibleBy(ownerId), today);
         return new Upcoming(upcoming(vehicles, nextByVehicle, today),
-                renewalLines(renewalRepository.findAllAccessibleBy(ownerId), vehicles, today));
+                renewalLines(currentRenewals(ownerId, vehicles), vehicles, today));
     }
 
     /** currency: 합계에 넣을 통화(사용자 설정). 다른 통화 기록은 금액 합계에서만 제외 */
     public HomeSummaryResponse summarize(Long ownerId, LocalDate today, String currency) {
         // 쿼리 6번(차량·정비·주유·지출·주기·일정)
-        List<Vehicle> vehicles = vehicleRepository.findAllAccessibleBy(ownerId);
+        // 지난 차량은 쓴 돈·최근 활동에만. 차를 팔았다고 올해 쓴 돈이 줄지 않게
+        List<Vehicle> everyVehicle = vehicleRepository.findAllAccessibleBy(ownerId);
+        List<Vehicle> vehicles = current(everyVehicle);
         List<MaintenanceRecord> records =
                 maintenanceRecordRepository.findAllAccessibleBy(ownerId);
         List<FuelRecord> fuels = fuelRecordRepository.findAllAccessibleBy(ownerId);
@@ -99,7 +103,7 @@ public class HomeSummaryService {
         Map<Long, List<NextService>> nextByVehicle = nextByVehicle(vehicles, records, fuels, overrides, today);
         List<UpcomingService> upcoming = upcoming(vehicles, nextByVehicle, today);
         // 마감 이른 순으로 읽음. 지난 것이 자연히 먼저
-        List<Renewal> renewals = renewalRepository.findAllAccessibleBy(ownerId);
+        List<Renewal> renewals = currentRenewals(ownerId, vehicles);
 
         return new HomeSummaryResponse(
                 vehicles.size(),
@@ -115,11 +119,23 @@ public class HomeSummaryService {
                 costs.byType(),
                 costs.byCategory(),
                 vehicleLines(ownerId, vehicles, records, fuels, nextByVehicle, today),
-                recent(records, fuels, expenses, vehicles),
+                recent(records, fuels, expenses, everyVehicle),
                 upcoming.stream().limit(UPCOMING_LIMIT).toList(),
                 upcoming.size(),
                 renewalLines(renewals.stream().limit(UPCOMING_LIMIT).toList(), vehicles, today),
                 renewals.size());
+    }
+
+    /** 지금 타는 차만. 지난 차량은 알릴 것이 없음 */
+    private static List<Vehicle> current(List<Vehicle> vehicles) {
+        return vehicles.stream().filter(vehicle -> !vehicle.isArchived()).toList();
+    }
+
+    private List<Renewal> currentRenewals(Long ownerId, List<Vehicle> current) {
+        Set<Long> ids = current.stream().map(Vehicle::getId).collect(Collectors.toSet());
+        return renewalRepository.findAllAccessibleBy(ownerId).stream()
+                .filter(renewal -> ids.contains(renewal.getVehicle().getId()))
+                .toList();
     }
 
     private Map<Long, List<NextService>> nextByVehicle(List<Vehicle> vehicles, List<MaintenanceRecord> records,

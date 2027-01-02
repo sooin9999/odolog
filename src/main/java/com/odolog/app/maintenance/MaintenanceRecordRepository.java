@@ -63,4 +63,10 @@ public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRe
     @Modifying(flushAutomatically = true)
     @Query("delete from MaintenanceRecord r where r.vehicle.id = :vehicleId")
     int deleteByVehicleId(@Param("vehicleId") Long vehicleId);
+
+    /** 차량 이전 전에 보여 줄 기록 수 */
+    long countByVehicleId(Long vehicleId);
+
+    /** 만든 종류의 기록 수. 중고로 팔 때 함께 넘길지 묻는 용도 */
+    long countByVehicleIdAndCustomTypeIsNotNull(Long vehicleId);
 }

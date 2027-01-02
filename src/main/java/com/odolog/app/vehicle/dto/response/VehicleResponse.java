@@ -34,7 +34,9 @@ public record VehicleResponse(
         /** 공유받은 차의 주인 닉네임. 내 차면 null */
         String ownerNickname,
         /** 새 기록 금액의 통화. 기록의 통화는 주인 설정을 따름 */
-        String currency
+        String currency,
+        /** 지난 차량. 화면이 쓰기 버튼을 가림 */
+        boolean archived
 ) {
 
     public static final String OWNER = "OWNER";
@@ -66,7 +68,8 @@ public record VehicleResponse(
                 dueSoonServiceCount,
                 mine ? OWNER : MEMBER,
                 mine ? null : vehicle.getOwner().getNickname(),
-                vehicle.getOwner().getCurrency()
+                vehicle.getOwner().getCurrency(),
+                vehicle.isArchived()
         );
     }
 }

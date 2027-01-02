@@ -78,6 +78,7 @@ users ─┬─ vehicles ─┬─ maintenance_records   정비 이력
        │            ├─ vehicle_members       함께 쓰는 사람(공유받은 계정. 차·계정이 지워지면 함께 지워짐)
        │            ├─ vehicle_photos        내 차 사진(한 대에 한 장. 차와 함께 지워짐)
        │            └─ vehicle_invitations   아직 수락하지 않은 공유 초대 링크
+       │            (vehicle_transfers)      아직 수락하지 않은 차량 이전 요청(한 대에 하나)
        │               record_photos         영수증 사진(정비·주유·지출 중 한 기록에 붙고, 기록과 함께 지워짐)
        ├─ custom_service_types               내가 만든 정비 종류(모든 차 공통, 정비 이력이 가리킴)
        ├─ password_reset_tokens              비밀번호 재설정 링크

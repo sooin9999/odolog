@@ -41,6 +41,11 @@ public interface VehicleInvitationRepository extends JpaRepository<VehicleInvita
     @Query("delete from VehicleInvitation i where i.vehicle.id = :vehicleId and i.email = :email")
     int deleteByVehicleIdAndEmail(@Param("vehicleId") Long vehicleId, @Param("email") String email);
 
+    /** 차가 다른 사람에게 넘어갈 때. 앞 주인이 보낸 초대를 모두 거둠 */
+    @Modifying
+    @Query("delete from VehicleInvitation i where i.vehicle.id = :vehicleId")
+    int deleteByVehicleId(@Param("vehicleId") Long vehicleId);
+
     @Modifying
     @Query("delete from VehicleInvitation i where i.publicId = :publicId and i.vehicle.id = :vehicleId")
     int deleteByPublicIdAndVehicleId(@Param("publicId") String publicId, @Param("vehicleId") Long vehicleId);

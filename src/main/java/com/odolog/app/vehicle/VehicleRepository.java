@@ -19,14 +19,17 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
     // 한 사용자의 전체 차량. 내보내기·홈 요약용. 페이지로 나누면 첫 장만 담김
     List<Vehicle> findAllByOwnerId(Long ownerId);
 
-    /** 내 차와 공유받은 차. 차량 목록용(정렬은 SortGuard 가 거른 것) */
-    @Query(value = "select v from Vehicle v where v.owner.id = :userId"
-            + " or exists (select 1 from VehicleMember m where m.vehicle = v and m.user.id = :userId)",
-            countQuery = "select count(v) from Vehicle v where v.owner.id = :userId"
-                    + " or exists (select 1 from VehicleMember m where m.vehicle = v and m.user.id = :userId)")
+    /** 내 차와 공유받은 차. 지난 차량 제외. 차량 목록용(정렬은 SortGuard 가 거른 것) */
+    @Query(value = "select v from Vehicle v where v.archivedAt is null and (v.owner.id = :userId"
+            + " or exists (select 1 from VehicleMember m where m.vehicle = v and m.user.id = :userId))",
+            countQuery = "select count(v) from Vehicle v where v.archivedAt is null and (v.owner.id = :userId"
+                    + " or exists (select 1 from VehicleMember m where m.vehicle = v and m.user.id = :userId))")
     Page<Vehicle> findAccessibleBy(@Param("userId") Long userId, Pageable pageable);
 
-    /** 위와 같은 범위 전부. 홈 요약용 */
+    /** 지난 차량. 최근에 넘긴 순. 함께 쓰던 사람은 넘길 때 빠져 주인만 */
+    List<Vehicle> findByOwnerIdAndArchivedAtIsNotNullOrderByArchivedAtDescIdDesc(Long ownerId);
+
+    /** 내 차와 공유받은 차 전부. 지난 차량 포함(쓴 돈의 합계에 필요). 홈 요약용 */
     @Query("select v from Vehicle v where v.owner.id = :userId"
             + " or exists (select 1 from VehicleMember m where m.vehicle = v and m.user.id = :userId)"
             + " order by v.id")

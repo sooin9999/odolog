@@ -95,7 +95,7 @@ npm run dev     # http://localhost:5173
 ## 4. 검사
 
 ```
-./gradlew test                  # 백엔드 1136개
+./gradlew test                  # 백엔드 1152개
 cd frontend && npm run test     # 프론트 938개 (vitest)
 cd frontend && npm run e2e      # 실제 브라우저 44개 (Playwright). 처음엔 npx playwright install chromium
 cd frontend && npm run lint     # oxlint

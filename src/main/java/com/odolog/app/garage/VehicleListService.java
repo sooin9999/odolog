@@ -65,6 +65,13 @@ public class VehicleListService {
         });
     }
 
+    /** 지난 차량. 알릴 정비가 없어 지남·곧은 세지 않음 */
+    public List<VehicleResponse> findArchived(Long ownerId) {
+        return vehicleRepository.findByOwnerIdAndArchivedAtIsNotNullOrderByArchivedAtDescIdDesc(ownerId).stream()
+                .map(vehicle -> VehicleResponse.of(vehicle, ownerId))
+                .toList();
+    }
+
     /** 홈 요약과 같은 NextService 계산 */
     private NextService.Counts countsOf(Vehicle vehicle, List<MaintenanceRecord> records,
                                List<ServiceInterval> intervals, LocalDate today) {

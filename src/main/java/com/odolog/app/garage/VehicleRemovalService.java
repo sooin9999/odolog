@@ -39,7 +39,7 @@ public class VehicleRemovalService {
 
     @Transactional
     public void delete(Long requesterId, String vehicleId) {
-        removeWithRecords(List.of(vehicleService.findOwnedVehicleForUpdate(requesterId, vehicleId)));
+        removeWithRecords(List.of(vehicleService.findOwnedVehicleForRemoval(requesterId, vehicleId)));
     }
 
     /** 한 사용자의 차량 일괄 삭제. 회원 탈퇴 전용 */

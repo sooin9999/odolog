@@ -35,6 +35,8 @@ class DependencyDirectionTest {
             Map.entry("renewal", Set.of("common", "user", "vehicle")),
             // 조율 층. 여러 기능을 동시에 알아도 되는 자리
             Map.entry("share", Set.of("common", "user", "vehicle")),
+            // 차를 넘기며 여러 기능의 기록을 세고, 앞 주인의 공유 초대를 거둠
+            Map.entry("transfer", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal", "share")),
             Map.entry("photo", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense")),
             Map.entry("garage", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal")),
             Map.entry("summary", Set.of("common", "user", "vehicle", "maintenance", "fuel", "expense", "renewal")),

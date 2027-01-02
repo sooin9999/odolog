@@ -138,6 +138,12 @@ export const ko = {
         `비밀번호를 너무 많이 틀렸습니다. ${minutes}분 후 다시 시도해 주세요.`,
       TOO_MANY_EMAIL_CHANGE_REQUESTS: (minutes: number) =>
         `이메일 변경 요청이 너무 많습니다. ${minutes}분 후 다시 시도해 주세요.`,
+      VEHICLE_ARCHIVED: '지난 차량은 고칠 수 없습니다.',
+      TRANSFER_SELF: '자기 차는 자신에게 넘길 수 없습니다.',
+      TRANSFER_NOT_FOUND: '기다리는 이전 요청이 없습니다.',
+      TRANSFER_LINK_INVALID: '차량 이전 링크가 만료되었거나 이미 사용되었습니다.',
+      TOO_MANY_TRANSFER_REQUESTS: (minutes: number) =>
+        `차량 이전 요청이 너무 많습니다. ${minutes}분 후 다시 시도해 주세요.`,
       SHARE_SELF: '자기 차는 자신에게 공유할 수 없습니다.',
       SHARE_NOT_FOUND: '이미 거둔 공유입니다.',
       SHARE_LINK_INVALID: '공유 초대 링크가 만료되었거나 이미 사용되었습니다.',

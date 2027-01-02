@@ -121,6 +121,7 @@ erDiagram
     vehicles ||--o{ vehicle_members : "함께 쓰는 사람"
     users ||--o{ vehicle_members : "공유받은 차"
     vehicles ||--o{ vehicle_invitations : "보낸 공유 초대"
+    vehicles ||--o| vehicle_transfers : "기다리는 이전 요청"
 
     users {
         bigint id PK
@@ -277,6 +278,14 @@ erDiagram
         varchar token_hash UK "SHA-256"
         datetime expires_at "7일"
     }
+    vehicle_transfers {
+        bigint id PK
+        bigint vehicle_id FK "차 한 대에 하나"
+        varchar email "받는 주소"
+        varchar purpose "SALE·FAMILY"
+        varchar token_hash UK "SHA-256"
+        datetime expires_at "7일"
+    }
     mail_send_counts {
         bigint id PK
         datetime hour_start UK "한 시간마다 한 줄"
@@ -299,6 +308,7 @@ flowchart TB
         SUM["summary<br/>홈 요약 · 연간 리포트"]
         RMD["reminder<br/>주 1회 알림 메일"] --> SUM
         SHA["share<br/>차량 공유"] --> VEH
+        TRF["transfer<br/>차량 이전"] --> SHA & FUEL & MNT & EXP & REN & VEH
         PHO["photo<br/>영수증·차 사진"] --> FUEL & MNT & EXP
         GAR --> FUEL["fuel"] & MNT["maintenance"] & EXP["expense"] & REN["renewal"] & VEH
         ACC --> FUEL & MNT & EXP & REN & VEH
@@ -332,6 +342,7 @@ flowchart TB
 | `garage` · `summary` | `common` · `user` · `vehicle` · `maintenance` · `fuel` · `expense` · `renewal` |
 | `account` | 위 전부 + `garage` |
 | `share` | `common` · `user` · `vehicle` |
+| `transfer` | `common` · `user` · `vehicle` · `maintenance` · `fuel` · `expense` · `renewal` · `share` |
 | `reminder` | `common` · `user` · `maintenance` · `renewal` · `summary` |
 
 프론트 기능 사이에서는 `vehicles → maintenance·fuel·expenses·renewals·shares·reports·photos`, `reports → summary·maintenance`(상세 화면이 그 카드들을 얹음), `maintenance·fuel·expenses → photos`(기록 수정 폼의 사진 구역), `account → auth·maintenance`(내 정보의 내 정비 종류), `summary → maintenance·expenses·renewals`(종류 타입·일정 문구만)가 허용된다.
@@ -681,6 +692,31 @@ flowchart TB
 - 차 한 대에 10명(보낸 초대 포함), 초대는 계정마다 10분에 10번(`share-invite:`), 하루 30통(`share-invite-day:`)까지
 - 만든 정비 종류·사진 총량은 **주인의 계정** 기준이다 — 공유받은 사람의 폼은 `…/maintenance-records/service-types` 로 주인의 종류를 받는다
 
+### `transfer` — 차량 이전
+
+화면은 아직 없고 서버만 있다(2027-01-02).
+
+| | |
+|---|---|
+| 하는 일 | 목적을 골라 주소로 이전 요청 · 취소 · 링크로 수락 |
+| 엔티티 | `VehicleTransfer`(`vehicle_transfers` — 목적·링크 해시, 7일, 차 한 대에 하나) |
+| 주요 파일 | `VehicleTransferService`(요청부터 수락까지의 순서), `SaleHandover`(중고), `FamilyHandover`(가족), `CustomTypeCopier` |
+| API | `GET·POST·DELETE /api/vehicles/{id}/transfer` · `POST /api/vehicle-transfers/preview`·`…/accept` |
+
+| | 중고(`SALE`) | 가족(`FAMILY`) |
+|---|---|---|
+| 방식 | 새 차를 만들어 복사 | 차의 주인을 바꿈 |
+| 넘어가는 것 | 차량 정보·권장 주기, 정비의 날짜·종류·주행거리 | 사진까지 전부 |
+| 만든 정비 종류 | 보낼 때 고름. 안 넘기면 그 기록도 빠짐 | 함께 넘어감 |
+| 내 차 | `지난 차량`에서 보기와 삭제만 | 목록에서 사라짐. 고르면 공유받은 사람으로 남음 |
+| 함께 쓰던 사람 | 내보냄 | 그대로 |
+| 같은 번호판 | 동의하면 그 차에 더함(이미 적은 정비는 건너뜀) | 409 `PLATE_DUPLICATE` |
+
+지키는 규칙:
+- 공유 초대처럼 **받는 주소의 가입 여부를 말하지 않는다**. 링크 실패는 404 `TRANSFER_LINK_INVALID`
+- 판 차에 쓴 돈은 홈 합계에 남는다 — 차를 팔았다고 올해 쓴 돈이 줄지 않게. 목록·일정·알림에서는 빠진다
+- 수락은 **사용자 둘(id 순) → 차량 → 요청 행** 순서로 잠근다. 앞 주인이 보낸 공유 초대는 거둔다
+
 ### `reminder` — 주 1회 정비 알림 메일
 
 | | |
@@ -828,6 +864,9 @@ vitest + Testing Library · **Playwright**(E2E) · 린터는 ESLint 가 아니�
 | 영수증 사진 올리기 | `POST …/{maintenance-records·fuel-records·expenses}/{recordId}/photos` — 본문은 `image/jpeg` 바이트, 기록당 3장(넘으면 409 `PHOTO_LIMIT`), 2MB |
 | 차량 공유 (주인) | `GET /api/vehicles/{vehicleId}/shares` · `POST …/shares/invitations`(늘 204) · `DELETE …/shares/invitations/{id}` · `DELETE …/shares/members/{id}` |
 | 공유 수락 / 그만두기 | `POST /api/vehicle-invitations/preview`·`/accept`(본문에 토큰, 로그인 필요) · `DELETE /api/vehicles/{vehicleId}/shares/me` |
+| 차량 이전 (주인) | `GET`(기다리는 요청·기록 수), `POST`(늘 204), `DELETE /api/vehicles/{vehicleId}/transfer` |
+| 이전 수락 | `POST /api/vehicle-transfers/preview`·`/accept`(본문에 토큰, 로그인 필요) — 같은 번호판이면 `mergeIntoExisting` |
+| 지난 차량 | `GET /api/vehicles/archived` — 중고로 넘긴 차. 상세·삭제 주소는 보통 차와 같음 |
 | 이 차의 정비 종류 | `GET …/maintenance-records/service-types` — 공유받은 차면 주인이 만든 종류 |
 | 내 차 사진 | `POST /api/vehicles/{vehicleId}/vehicle-photo`(본문 JPEG, 있으면 바꿈) · `DELETE` — 둘 다 주인만, 답은 고친 차량 · `GET …/vehicle-photo/{photoId}` |
 | 영수증 사진 목록/내용/삭제 | `GET /api/vehicles/{vehicleId}/photos`(공개 id 와 기록 id) · `GET`, `DELETE …/photos/{photoId}` — 내용은 JPEG, ETag 로 304 |

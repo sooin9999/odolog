@@ -24,6 +24,11 @@ public interface VehicleMemberRepository extends JpaRepository<VehicleMember, Lo
     @Query("delete from VehicleMember m where m.publicId = :publicId and m.vehicle.id = :vehicleId")
     int deleteByPublicIdAndVehicleId(@Param("publicId") String publicId, @Param("vehicleId") Long vehicleId);
 
+    /** 차를 팔 때 함께 쓰던 사람 모두 */
+    @Modifying
+    @Query("delete from VehicleMember m where m.vehicle.id = :vehicleId")
+    int deleteByVehicleId(@Param("vehicleId") Long vehicleId);
+
     /** 공유받은 사람이 그만둠 */
     @Modifying
     @Query("delete from VehicleMember m where m.vehicle.id = :vehicleId and m.user.id = :userId")

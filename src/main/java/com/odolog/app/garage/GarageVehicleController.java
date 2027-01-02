@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * 차량 목록·삭제. URL 은 vehicles 지만 다른 기능의 기록까지 다뤄 garage 담당
  * 나머지 차량 API 는 VehicleController
@@ -41,6 +43,12 @@ public class GarageVehicleController {
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
         return ResponseEntity.ok(PageResponse.from(vehicleListService.findMyVehicles(ownerId, pageable)));
+    }
+
+    /** 지난 차량. 공개 id 는 12자라 이 주소와 겹치지 않음 */
+    @GetMapping("/archived")
+    public ResponseEntity<List<VehicleResponse>> findArchived(@LoginUser Long ownerId) {
+        return ResponseEntity.ok(vehicleListService.findArchived(ownerId));
     }
 
     @DeleteMapping("/{vehicleId}")

@@ -30,4 +30,7 @@ public interface RenewalRepository extends JpaRepository<Renewal, Long> {
     @Modifying(flushAutomatically = true)
     @Query("delete from Renewal r where r.vehicle.id = :vehicleId")
     int deleteByVehicleId(@Param("vehicleId") Long vehicleId);
+
+    /** 차량 이전 전에 보여 줄 기록 수 */
+    long countByVehicleId(Long vehicleId);
 }

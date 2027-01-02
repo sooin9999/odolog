@@ -140,6 +140,12 @@ export const en: Messages = {
         `Too many wrong passwords. Try again in ${minutes} ${plural(minutes, 'minute', 'minutes')}.`,
       TOO_MANY_EMAIL_CHANGE_REQUESTS: (minutes: number) =>
         `Too many email change requests. Try again in ${minutes} ${plural(minutes, 'minute', 'minutes')}.`,
+      VEHICLE_ARCHIVED: 'Past vehicles can’t be changed.',
+      TRANSFER_SELF: 'You can’t transfer your own car to yourself.',
+      TRANSFER_NOT_FOUND: 'There is no pending transfer.',
+      TRANSFER_LINK_INVALID: 'This transfer link has expired or was already used.',
+      TOO_MANY_TRANSFER_REQUESTS: (minutes: number) =>
+        `Too many transfer requests. Try again in ${minutes} min.`,
       SHARE_SELF: 'You can’t share your own car with yourself.',
       SHARE_NOT_FOUND: 'That share was already removed.',
       SHARE_LINK_INVALID: 'This invitation link has expired or was already used.',

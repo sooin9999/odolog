@@ -285,7 +285,7 @@
       IPv6 는 **앞 64비트로 묶어** 센다(`ClientIp`).
     - **리미터 키에는 반드시 용도 접두사를 붙인다.** 접두사가 없던 로그인 키에 `password-check:1` 을 넣어
       남의 비밀번호 변경·탈퇴를 잠글 수 있었다. 지금은 `login:`·`login-ip:`·`password-reset:`·`password-reset-ip:`·
-      `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`·`share-invite-day:`(둘 다 세션 사용자 id)·`email-change-day:`(하루 10번)·`mail-ip-day:`·`mail-wait:`·`kakao-ip:`·`google-ip:`·`naver-ip:` 열여섯이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
+      `signup:`·`signup-ip:`·`password-check:`·`email-change:`·`share-invite:`·`share-invite-day:`(둘 다 세션 사용자 id)·`email-change-day:`(하루 10번)·`vehicle-transfer:`·`vehicle-transfer-day:`(하루 10번)·`mail-ip-day:`·`mail-wait:`·`kakao-ip:`·`google-ip:`·`naver-ip:` 열여덟이다. 로그인 IP 키는 여러 사람이 한 IP 를 쓰므로 한도가 다섯 배(`acquireShared`)이고,
       **이메일 키는 IP 와의 짝(`login:이메일 IP`, 구분자는 이메일에 못 오는 공백)으로 10번, 계정 전체는 다섯 배**다 — 남의 주소로 한 곳에서 틀려도 잠기는 건
       그 짝뿐이고, 계정 전체를 잠그려면 다섯 곳 이상이 필요하다. **짝 구분자는 이메일에 올 수 없는 공백**이다 — `|` 였을 때는
       이메일 칸에 `주소|IP` 를 적어 남의 짝 키를 올릴 수 있었다. 재설정 요청·가입 링크 요청도 같다(셋 다 `acquirePaired`).
@@ -431,6 +431,9 @@
                    개월 배수로 오늘 뒤까지 넘기고 한 번뿐이면 지운다. 짧은 달이라 앞당겨진 마감은 원래 날을 `intended_day` 에 두었다가 긴 달에서 되돌린다(31 → 2/28 → 3/31). 마감일 당일은 지남이 아니다. 정비 판정·차량 목록 수와는 따로
     share/         차량 공유 — 초대(주소로 링크, 가입 여부와 무관하게 204, 7일)·수락(로그인 필요, 차량 행 → 초대 행 순으로 잠금)·내보내기·그만두기. 차 한 대 10명.
                    멤버·초대 FK 는 ON DELETE CASCADE 라 차량 삭제·탈퇴가 공유를 모른다. 링크 실패는 404 SHARE_LINK_INVALID(로그인한 채로 열어 401 이면 세션 만료로 읽힘)
+    transfer/      차량 이전 — 주인이 목적(TransferPurpose)을 골라 주소로 요청(늘 204, 7일, 차 한 대에 하나)·취소·안내·수락. **SALE**(SaleHandover)은 차량 정보·권장 주기와 정비의 날짜·종류·주행거리만 새로 적고
+                   내 차는 지난 차량(`vehicles.archived_at`)으로, 함께 쓰던 사람은 내보냄. **FAMILY**(FamilyHandover)는 주인만 바꿔 전부 따라감. 만든 종류는 둘 다 복사(CustomTypeCopier). 같은 번호판이면 SALE 은 동의(`mergeIntoExisting`) 뒤 더하고 FAMILY 는 409.
+                   넘길 칸을 더할지는 SaleHandover 에서 정함 — 중고로 새면 안 되는 것이 기본이라 적지 않은 칸은 안 넘어감
     reminder/      주 1회 정비 알림 메일. 매시 5분 예약 작업이 사용자 시간대의 월요일 9시 이후 첫 확인에서 홈 요약과 같은 계산(`findUpcoming`)의 지남·곧을 모두 보낸다(홈의 5건 제한은 `summarize` 에만).
                    보내기 전 reminder_sent_on 을 UPDATE 로 차지(1 이면 이 실행이 보냄 — 두 번·두 서버 방지). MAIL_USERNAME 이 없으면 예약 작업째 안 뜬다.
                    수신 거부는 로그인 무관(POST /api/reminders/unsubscribe, 없는 토큰도 204). 토큰은 알림 끄기만 하므로 해시하지 않고 껐다 켜도 같다
@@ -491,6 +494,9 @@
 - **정비 기록을 읽는 조회는 `customType` 을 같이 읽는다**(`@EntityGraph`) — `open-in-view: false` 라 응답을 만들 때 LAZY 이름을 못 읽고,
   같이 안 읽으면 목록 한 쪽에 종류 수만큼 쿼리가 더 돈다. 만든 종류를 지울 때는 그 행을 잠그고(쓰기), 기록에 붙일 때는 공유 잠금으로 읽는다 —
   지우는 중에 붙은 기록이 FK 로 500 이 되지 않게
+- **지난 차량**(`Vehicle.isArchived`): 보기와 삭제만. 쓰기는 모두 `find…VehicleForUpdate` 를 지나므로 `VehicleService.writable` 한 곳이 409 `VEHICLE_ARCHIVED` 로 막는다 — 차량에 쓰는 API 를 더하면 이 조회를 쓴다(삭제만 `findOwnedVehicleForRemoval`).
+  목록·다가오는 정비·일정·알림 메일에서 빠지고 **쓴 돈과 최근 활동에는 남는다**. 비교용 번호판(`plate_key`)을 비켜 두어 같은 차를 되사서 등록할 수 있다
+- **이전 수락의 잠금**은 사용자 둘(id 순) → 차량 → 요청 행. 공유 초대와 달리 계정 둘을 바꾼다
 - **내 차 사진**(`photo/VehiclePhotoService`): 차량의 `photoId` 는 사진 표의 공개 id 사본이다 — `changePhotoId` 는 이 서비스만 부르고, 사진 행과 **한 트랜잭션·차량 행 잠금 안에서** 같이 바꾼다. 바꾸기는 지우고 새로 넣는다(번호가 달라져야 화면이 옛 사진을 안 씀). 내보내기에 넣지 않는다
 - **영수증 사진**(`photo/`): 기록 삭제·차량 삭제·탈퇴는 사진을 부르지 않는다 — 세 기록 FK 가 `ON DELETE CASCADE`(엔티티는 `@OnDelete`)라
   기록을 지우면 DB 가 따라 지운다. 그래서 기록을 JPQL 한 문장으로 지워도 사진이 남지 않는다. 세 칸 중 정확히 하나만 차는 것은 CHECK(`ck_record_photos_one_record`).
@@ -516,7 +522,7 @@
                                              APP_BASE_URL 은 https:// 로 시작하고 / 로 끝나지 않아야 한다
     src/main/resources/db/migration/         V1 기준점 · V2 정비 종류 CHECK 삭제(표 단위 — 운영에선 효과 없음) · V3 세션 표 ·
                                              V4 정비 종류 CHECK 삭제(컬럼 단위, 실제로 지움) · V5 공개 id 대소문자 구분
-                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color) · V25 내 차 사진(vehicle_photos, vehicles.photo_id) · V26 번호판 비교용 값(vehicles.plate_key) · V27 직접 적은 주행거리(vehicles.stated_odometer) · V28 일정의 원래 날과 새 일정의 번호(renewals.intended_day·client_key) · V29 계정 번호(users.public_id). 다음은 V30
+                                             (utf8mb4_bin)·만료 토큰 인덱스 · V6 주유 가득 여부(full_tank) · V7 가입 토큰(signup_tokens) · V8 기타 지출(expenses) · V9 차체 색(vehicles.color) · V10 일정(renewals) · V11 만든 정비 종류(custom_service_types, maintenance_records.custom_type_id) · V12 전기차 충전(vehicles.powertrain, fuel_records.energy·kwh) · V13 영수증 사진(record_photos) · V14 주소 변경 토큰(email_change_tokens) · V15 차량 공유(vehicle_members·vehicle_invitations) · V16 알림 메일(users.reminder_email·reminder_token·reminder_sent_on) · V17 캐릭터(users.companion_shape·companion_color) · V18 시간별 메일 수(mail_send_counts) · V19 유종(vehicles.fuel_type, fuel_records.fuel_type) · V20 외부 로그인 연결(social_accounts) · V21 비밀번호를 정했는지(users.password_set) · V22 새 기록의 번호(세 기록 표의 client_key). V23 차 종류(vehicles.body_type) · V24 직접 고른 차 색(vehicles.custom_color) · V25 내 차 사진(vehicle_photos, vehicles.photo_id) · V26 번호판 비교용 값(vehicles.plate_key) · V27 직접 적은 주행거리(vehicles.stated_odometer) · V28 일정의 원래 날과 새 일정의 번호(renewals.intended_day·client_key) · V29 계정 번호(users.public_id) · V30 차량 이전(vehicle_transfers, vehicles.archived_at). 다음은 V31
     src/test/resources/application.yml       odolog_test, create-drop, Flyway 끔(세션 표만 V3 를 sql.init 으로), CSRF 끔
 
 **테스트 설정은 운영 `application.yml` 을 통째로 가린다** — 테스트가 운영 DB 에 붙을 길을 아예 없애려고 일부러 그랬다.
@@ -524,10 +530,10 @@
 테스트 쪽에서 DB 주소 한 줄만 빠져도 테스트(create-drop)가 운영 DB 에 붙는다.
 대가로 세션·쿠키·페이지 상한처럼 양쪽이 같아야 하는 키는 두 번 적고 **`ConfigParityTest` 가 같은지 본다.**
 
-테스트 종류 (`./gradlew test`, 1136개):
+테스트 종류 (`./gradlew test`, 1152개):
 
 - Mockito 단위 테스트 · `@WebMvcTest`(서비스는 `@MockitoBean`) · `@DataJpaTest`(`@Import(JpaAuditingConfig.class)`)
-- **`@SpringBootTest` 스물하나** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
+- **`@SpringBootTest` 스물둘** — Mockito 는 스프링 프록시를 안 거치므로 `@Transactional` 이 적용되지 않고, `@WebMvcTest` 는
   진짜 서비스가 돌지 않는다. 트랜잭션·잠금·FK·데드락·마이그레이션은 이것들만 본다. 잠금 테스트들은 **잠금을 빼고 돌려
   실패하는 것까지 확인**하고 넣었다. **세션 쿠키를 보는 `LoginSessionFlowTest` 는 실제 포트로 띄운다**(`RANDOM_PORT`) —
   웹 서버 없이 뜨면 `server.servlet.session.cookie.*` 가 세션 쿠키에 안 붙어 이름이 `SESSION` 이 된다(운영은 붙는다)
@@ -763,6 +769,7 @@ API 래퍼(`endpoints.ts`)·소개·약관 화면은 vitest 가 아니라 E2E �
              {account, garage, summary} → {fuel, maintenance, expense, renewal, vehicle, user},  전부 common 을 쓴다
              photo → {fuel, maintenance, expense, vehicle, user}
              share → vehicle → user
+             transfer → {share, maintenance, fuel, expense, renewal, vehicle, user}
              reminder → {summary, maintenance, renewal, user}   홈 요약의 판정을 그대로 쓴다
              fuel → vehicle → user
              expense → vehicle → user

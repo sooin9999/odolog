@@ -193,6 +193,12 @@ public class VehicleService {
      */
     @Transactional
     public Vehicle findOwnedVehicleForUpdate(Long requesterId, String vehicleId) {
+        return writable(owned(requesterId, vehicleId, vehicleRepository.findLockedByPublicId(vehicleId)));
+    }
+
+    /** 위와 같고 지난 차량도. 삭제 전용 */
+    @Transactional
+    public Vehicle findOwnedVehicleForRemoval(Long requesterId, String vehicleId) {
         return owned(requesterId, vehicleId, vehicleRepository.findLockedByPublicId(vehicleId));
     }
 
@@ -204,7 +210,15 @@ public class VehicleService {
     /** 위와 같고 행을 잠금. 기록 등록·수정·삭제, 주행거리 올리기. 첫 조회여야 함 */
     @Transactional
     public Vehicle findAccessibleVehicleForUpdate(Long requesterId, String vehicleId) {
-        return accessible(requesterId, vehicleId, vehicleRepository.findLockedByPublicId(vehicleId));
+        return writable(accessible(requesterId, vehicleId, vehicleRepository.findLockedByPublicId(vehicleId)));
+    }
+
+    /** 지난 차량은 보기만. 쓰기가 모두 위의 잠금 조회를 지나므로 여기 한 곳에서 막음 */
+    private static Vehicle writable(Vehicle vehicle) {
+        if (vehicle.isArchived()) {
+            throw new ConflictException(ErrorCode.VEHICLE_ARCHIVED, "지난 차량은 고칠 수 없습니다: " + vehicle.getPublicId());
+        }
+        return vehicle;
     }
 
     private Vehicle owned(Long requesterId, String vehicleId, Optional<Vehicle> found) {

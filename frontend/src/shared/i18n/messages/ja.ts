@@ -135,6 +135,12 @@ export const ja: Messages = {
         `パスワードの入力ミスが多すぎます。${minutes}分後にもう一度お試しください。`,
       TOO_MANY_EMAIL_CHANGE_REQUESTS: (minutes: number) =>
         `メールアドレス変更の申し込みが多すぎます。${minutes}分後にもう一度お試しください。`,
+      VEHICLE_ARCHIVED: '過去の車は変更できません。',
+      TRANSFER_SELF: '自分の車を自分に引き継ぐことはできません。',
+      TRANSFER_NOT_FOUND: '承諾待ちの引き継ぎはありません。',
+      TRANSFER_LINK_INVALID: '引き継ぎのリンクが期限切れか、すでに使われています。',
+      TOO_MANY_TRANSFER_REQUESTS: (minutes: number) =>
+        `引き継ぎの依頼が多すぎます。${minutes}分後にもう一度お試しください。`,
       SHARE_SELF: '自分の車を自分に共有することはできません。',
       SHARE_NOT_FOUND: 'すでに取り消された共有です。',
       SHARE_LINK_INVALID: '共有の招待リンクが期限切れか、すでに使われています。',

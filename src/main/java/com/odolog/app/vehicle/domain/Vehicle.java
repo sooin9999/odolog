@@ -21,6 +21,7 @@ import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Entity
@@ -58,7 +59,7 @@ public class Vehicle extends BaseTimeEntity {
     @Column(name = "plate_number", nullable = false, length = 20)
     private String plateNumber;
 
-    /** 공백을 지운 번호판. 같은 차인지 가르는 데만. 번호판과 늘 함께 바뀜 */
+    /** 공백을 지운 번호판. 같은 차인지 가르는 데만. 번호판과 늘 함께 바뀌고, 지난 차량이 되면 번호판을 놓아줌 */
     @Column(name = "plate_key", nullable = false, length = 20)
     private String plateKey;
 
@@ -106,6 +107,10 @@ public class Vehicle extends BaseTimeEntity {
     /** 내 차 사진의 공개 id. 내용은 photo 기능의 표에. 없으면 null(화면이 3D 그림) */
     @Column(name = "photo_id", length = PublicId.LENGTH, columnDefinition = PublicId.COLUMN_DEFINITION)
     private String photoId;
+
+    /** 중고로 넘긴 시각. null 이면 지금 타는 차. 있으면 보기와 삭제만 */
+    @Column(name = "archived_at")
+    private LocalDateTime archivedAt;
 
     /**
      * 낙관적 잠금. 행 전체를 다시 쓰므로 동시 수정 시 늦게 커밋한 쪽이 올라간 주행거리를 되돌림
@@ -229,6 +234,28 @@ public class Vehicle extends BaseTimeEntity {
         this.photoId = photoId;
     }
 
+    /**
+     * 지난 차량으로. 되돌리지 않음
+     * 비교용 번호판을 비켜 줌. 같은 차를 되사서 다시 등록할 수 있게
+     */
+    public void archive(LocalDateTime at) {
+        this.archivedAt = at;
+        this.plateKey = "#" + publicId;
+    }
+
+    public boolean isArchived() {
+        return archivedAt != null;
+    }
+
+    public LocalDateTime getArchivedAt() {
+        return archivedAt;
+    }
+
+    /** 가족에게 넘김. 기록·사진은 차량을 가리키므로 함께 따라감. 번호판 중복은 부르는 쪽이 확인 */
+    public void handOverTo(User newOwner) {
+        this.owner = newOwner;
+    }
+
     public String getPhotoId() {
         return photoId;
     }
@@ -251,6 +278,10 @@ public class Vehicle extends BaseTimeEntity {
 
     public String getPlateNumber() {
         return plateNumber;
+    }
+
+    public String getPlateKey() {
+        return plateKey;
     }
 
     public String getManufacturer() {

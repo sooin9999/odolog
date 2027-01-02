@@ -53,7 +53,7 @@ class VehicleRemovalServiceTest {
     @DisplayName("차량 삭제 시 정비·주유 기록을 먼저 지운 뒤 차량을 지운다")
     void deleteRemovesRecordsBeforeVehicle() {
         Vehicle vehicle = createVehicle(10L);
-        when(vehicleService.findOwnedVehicleForUpdate(1L, "V10")).thenReturn(vehicle);
+        when(vehicleService.findOwnedVehicleForRemoval(1L, "V10")).thenReturn(vehicle);
 
         vehicleRemovalService.delete(1L, "V10");
 

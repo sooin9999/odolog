@@ -60,4 +60,7 @@ public interface FuelRecordRepository extends JpaRepository<FuelRecord, Long>, O
     @Modifying(flushAutomatically = true)
     @Query("delete from FuelRecord r where r.vehicle.id = :vehicleId")
     int deleteByVehicleId(@Param("vehicleId") Long vehicleId);
+
+    /** 차량 이전 전에 보여 줄 기록 수 */
+    long countByVehicleId(Long vehicleId);
 }

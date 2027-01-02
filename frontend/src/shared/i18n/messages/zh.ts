@@ -130,6 +130,12 @@ export const zh: Messages = {
       TOO_MANY_RESET_REQUESTS: (minutes: number) => `重置密码的请求过多。请在 ${minutes} 分钟后重试。`,
       TOO_MANY_PASSWORD_ATTEMPTS: (minutes: number) => `密码输错次数过多。请在 ${minutes} 分钟后重试。`,
       TOO_MANY_EMAIL_CHANGE_REQUESTS: (minutes: number) => `邮箱更改申请过多。请在 ${minutes} 分钟后重试。`,
+      VEHICLE_ARCHIVED: '过往车辆无法修改。',
+      TRANSFER_SELF: '不能把自己的车转移给自己。',
+      TRANSFER_NOT_FOUND: '没有等待接受的转移请求。',
+      TRANSFER_LINK_INVALID: '车辆转移链接已过期或已被使用。',
+      TOO_MANY_TRANSFER_REQUESTS: (minutes: number) =>
+        `车辆转移请求过多。请在 ${minutes} 分钟后重试。`,
       SHARE_SELF: '不能把自己的车共享给自己。',
       SHARE_NOT_FOUND: '该共享已被撤销。',
       SHARE_LINK_INVALID: '共享邀请链接已过期或已被使用。',
