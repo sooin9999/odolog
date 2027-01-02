@@ -74,6 +74,11 @@ describe('날짜 표기', () => {
     expect(american.date('2026-07-15')).toBe('7/15/2026')
   })
 
+  it('월·일만. 한국어는 점, 미국은 월/일', () => {
+    expect(korean.shortDate('2026-07-05')).toBe('7. 5.')
+    expect(american.shortDate('2026-07-05')).toBe('7/5')
+  })
+
   it('월 이름', () => {
     expect(korean.month('2026-07')).toBe('2026년 7월')
     expect(american.month('2026-01')).toBe('January 2026')

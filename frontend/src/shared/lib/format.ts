@@ -63,6 +63,11 @@ export function createFormatter(settings: FormatSettings) {
     return new Date(Date.UTC(year, month - 1, day))
   }
 
+  /** 한국어 숫자 날짜. Intl 은 버전에 따라 2026. 7. 15. 과 2026/7/15 로 갈림 */
+  function koreanDate(parts: number[]) {
+    return parts.map((part) => `${part}.`).join(' ')
+  }
+
   /** 최소 단위 금액. 통화 생략 시 사용자 통화 */
   function money(minor: number, currency = settings.currency) {
     const unit = nativeUnit(currency)
@@ -140,12 +145,16 @@ export function createFormatter(settings: FormatSettings) {
 
     /** 'YYYY-MM-DD'. 한국어 2026. 7. 15. · 미국 7/15/2026 */
     date: (value: string) =>
-      new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' })
-        .format(calendar(value)),
+      language === 'KO'
+        ? koreanDate(value.split('-').map(Number))
+        : new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' })
+            .format(calendar(value)),
 
     /** 'YYYY-MM-DD' 의 월·일만. 좁은 차트 눈금용. 한국어 7. 15. · 미국 7/15 */
     shortDate: (value: string) =>
-      new Intl.DateTimeFormat(locale, { month: 'numeric', day: 'numeric', timeZone: 'UTC' }).format(calendar(value)),
+      language === 'KO'
+        ? koreanDate(value.split('-').map(Number).slice(1))
+        : new Intl.DateTimeFormat(locale, { month: 'numeric', day: 'numeric', timeZone: 'UTC' }).format(calendar(value)),
 
     /** 'YYYY-MM' 의 달만. 월별 차트 눈금. 한국어 7월 · 영어 Jul */
     monthTick: (value: string) =>
